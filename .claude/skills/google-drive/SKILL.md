@@ -114,9 +114,15 @@ For small changes to a Doc people are also working in. Whole-Doc refreshes still
 - **Replying to or resolving Doc comments** (reading them works), **sharing with specific people**, listing or changing permissions,
   renaming, moving or deleting files, and writing **Slides**.
 - Chunked/streamed download of very large files (everything is read into memory).
-- Conversion and the Doc edits have been tested against fakes (plus a real pandoc run), and only the _read_ calls
-  (`outline`, `comments`) against live Drive. **No live edit or conversion has been run yet.** On the first
-  real `--convert`, use `--dry-run`, then upload to a scratch folder and open the result before relying on it.
+- Verified live on 2026-12-02 (scratch folder in the user's My Drive, then trashed): `create_doc`, `convert_to="doc"` and
+  `"sheet"`, `on_exists` fail/update/trash, `read_text`, `read_sheet` (values, formulas, other tabs), exports,
+  `replace_text` (count guard, dry run, real edit), `insert_after_heading`, stale-revision rejection and `comments`.
+  Not exercised live: `--share`, comments that exist, and Docs over about 10 MB.
+- Doc **headings** only exist where the Doc has heading styles. A Doc converted from a `.docx` keeps them if the Word file
+  used real Heading styles; `outline` is empty for one that did not (the RRU response Docs have none), and
+  `insert_after_heading` then cannot find its target. Use `replace_text` there.
+- Reading a Drive `.xlsx` returns the values Excel last saved; a file written by openpyxl has no computed values yet
+  (formula cells read as empty). Convert it with `convert_to="sheet"`, or read the native Sheet, to get computed values.
 
 ## Trigger words
 

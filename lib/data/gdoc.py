@@ -204,27 +204,24 @@ def insert_after_heading(ref: str, heading: str, text: str, *, dry_run: bool = F
         listing = ", ".join(repr(h.text) for h in headings(doc)) or "none"
         raise DocError(f"Expected exactly one heading {heading!r}, found {len(found)}. Headings: {listing}.")
     target = found[0]
-    end_of_body = doc["body"]["content"][-1]["endIndex"]
-    new_paragraph = text.rstrip("\n") + "\n"
-    if target.end >= end_of_body:  # the heading is the last paragraph: its final newline cannot take an insert after it
-        at, inserted = target.end - 1, "\n" + new_paragraph.rstrip("\n")
-    else:
-        at, inserted = target.end, new_paragraph
-    requests: list[dict[str, Any]] = [{"insertText": {"location": {"index": at}, "text": inserted}}]
-    first = at + (1 if inserted.startswith("\n") else 0)
-    requests.append(
+    # Split the heading's own paragraph just before its final newline. That index is always valid (unlike the start
+    # of whatever follows, which can be a table), and the new paragraph is then restyled as normal text.
+    at = target.end - 1
+    new_text = text.rstrip("\n")
+    requests: list[dict[str, Any]] = [
+        {"insertText": {"location": {"index": at}, "text": "\n" + new_text}},
         {
             "updateParagraphStyle": {
-                "range": {"startIndex": first, "endIndex": first + len(new_paragraph)},
+                "range": {"startIndex": at + 1, "endIndex": at + 1 + len(new_text) + 1},
                 "paragraphStyle": {"namedStyleType": "NORMAL_TEXT"},
                 "fields": "namedStyleType",
             }
-        }
-    )
+        },
+    ]
     revision = doc["revisionId"]
     if not dry_run:
         _apply(gdrive.file_id_from(ref), revision, requests)
-    return EditResult("insert-after-heading", not dry_run, 1, revision, [f"after {heading!r}: {new_paragraph.strip()}"])
+    return EditResult("insert-after-heading", not dry_run, 1, revision, [f"after {heading!r}: {new_text}"])
 
 
 def comments(ref: str, *, include_resolved: bool = True) -> list[Comment]:

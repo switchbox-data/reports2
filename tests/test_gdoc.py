@@ -120,18 +120,19 @@ def test_edit_after_someone_else_changed_the_doc_raises_doc_changed(monkeypatch)
         gdoc.replace_text("DOC1", "Details", "Notes")
 
 
-def test_insert_after_heading_puts_a_normal_paragraph_right_under_it(monkeypatch):
+def test_insert_after_heading_splits_the_heading_paragraph_and_restyles_the_new_one(monkeypatch):
     svc = use(monkeypatch, make_doc())
     result = gdoc.insert_after_heading("DOC1", "Overview", "A new paragraph.")
     assert result.applied
     insert, style = sent(svc)["body"]["requests"]
-    assert insert == {"insertText": {"location": {"index": 10}, "text": "A new paragraph.\n"}}
-    assert style["updateParagraphStyle"]["range"] == {"startIndex": 10, "endIndex": 10 + len("A new paragraph.\n")}
+    # "Overview\n" spans 1-10; the insert goes before its final newline (index 9), so it never depends on what follows
+    assert insert == {"insertText": {"location": {"index": 9}, "text": "\nA new paragraph."}}
+    assert style["updateParagraphStyle"]["range"] == {"startIndex": 10, "endIndex": 10 + len("A new paragraph.") + 1}
     assert style["updateParagraphStyle"]["paragraphStyle"] == {"namedStyleType": "NORMAL_TEXT"}
     assert sent(svc)["body"]["writeControl"] == {"requiredRevisionId": "rev1"}
 
 
-def test_insert_under_the_last_heading_starts_the_paragraph_with_a_newline(monkeypatch):
+def test_insert_under_the_last_heading_uses_the_same_split(monkeypatch):
     doc = make_doc(last_is_heading=True)
     svc = use(monkeypatch, doc)
     gdoc.insert_after_heading("DOC1", "Appendix", "Closing note.")

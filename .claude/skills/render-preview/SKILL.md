@@ -1,22 +1,27 @@
 ---
 name: render-preview
 description: >-
-  Render a reports2 Quarto document with just render into the gitignored
-  docs/ folder, serve it locally, and open it for the user. Use when the
-  user asks to render, preview, or show a .qmd, including "just render this
-  document and show me the result."
+  Render a reports2 Quarto document through the repo's own pipeline (just
+  render / lib.just.watch) into the gitignored docs/ folder, check the output,
+  and show it to the user. Use whenever you need to see or verify how a .qmd
+  renders, after editing one, or when the user asks to render, preview, or show
+  a document.
 ---
 
 # Render and preview a Quarto document
 
-Render with the report's `just render`, confirm the HTML landed in gitignored `docs/`, serve that folder, and open the page through Cursor's port forward.
+Two tools, one pipeline (`lib/just/render.py`: output in `docs/`, `fig-format` forwarded, SVGs inlined, no litter beside the source):
 
-Do not `just publish`. Publish copies into the committed GitHub Pages tree.
+- **`just render`** for a one-shot check. Cold kernel, authoritative, exits when done.
+- **`lib.just.watch`** to show the user a page. Renders, serves `docs/`, live-reloads after every re-render, and prints `SB_PREVIEW_URL=<url>`.
 
-## Render
+Do not `just publish`. Publish copies into the committed GitHub Pages tree. Do not use the stock `quarto render` or `quarto preview`: they skip the pipeline and leave `.html` and `*.quarto_ipynb*` files beside the source.
 
-1. Find the report directory: the nearest ancestor of the `.qmd` that has a `Justfile` with a `render` recipe and a `_quarto.yml`. Run every command from that directory.
-2. Pass the `.qmd` path relative to the report directory. A file in a subdirectory stays a subdirectory path.
+## Find the report directory
+
+The nearest ancestor of the `.qmd` that has a `_quarto.yml`. Run every command from there, and pass the `.qmd` path relative to it (a file in a subdirectory stays a subdirectory path).
+
+## Check a render (no one is watching)
 
 ```bash
 unset UV_CACHE_DIR
@@ -26,46 +31,34 @@ just render                                     # whole project
 
 `unset UV_CACHE_DIR` is required. A leftover sandbox cache path makes `uv` exit immediately. Run the command outside the sandbox (`required_permissions: ["all"]`).
 
-Renders that read S3 can take several minutes. Start the command in the background and poll its terminal. A quiet first minute is not a failure.
+Renders that read S3 can take several minutes. Start the command in the background and poll its terminal. A quiet first minute is not a failure. The last line reports timing: `⏱️ Ns total (quarto Ns, other Ns)`.
 
-`just render` writes HTML beside the source, then `lib/just/render.py` moves the `.html` and `*_files/` into `docs/`, mirroring the relative path, and inlines SVGs. Example: `ciec_requests/ciec_request_1.qmd` becomes `docs/ciec_requests/ciec_request_1.html`.
+The HTML lands at `docs/<path>.html`, mirroring the relative path. Example: `ciec_requests/ciec_request_1.qmd` becomes `docs/ciec_requests/ciec_request_1.html`.
 
-## Confirm it will not be committed
-
-Repo `.gitignore` ignores `docs/`, `.quarto/`, and `_freeze`. After the render:
+Confirm it will not be committed:
 
 - `git check-ignore -v <report>/docs/<path>.html` matches `docs/`.
-- No `.html` or `*_files/` remains next to the source.
+- No `.html`, `*_files/` or `*.quarto_ipynb*` remains next to the source (the pipeline removes them; if one does, the render is broken).
 - `git status --short` does not list the rendered HTML.
 
 If `docs/` is not ignored, stop and say so. Do not invent another output directory.
 
-## Serve
+## Show the user the page
 
-Serve the report's `docs/` directory, not the report root. Reuse a server already serving that directory.
+Prefer the SB Quarto extension when the user has the file open in Positron: with the `.qmd` as their active editor, `sbQuarto.previewDocument` (or `sbQuarto.previewProject`) renders, opens the Viewer pane and re-renders on save. Run it with the Positron `run_positron_command` tool. It does nothing useful when no `.qmd` is the active editor, so otherwise use the watcher.
 
-```bash
-python3 -m http.server 8765 --bind 127.0.0.1 \
-  --directory <report>/docs
-```
-
-Pick another port if 8765 is taken. Bind `127.0.0.1` only. Confirm with `curl` that the page returns 200. The URL path is the path under `docs/`:
-
-`http://127.0.0.1:8765/ciec_requests/ciec_request_1.html`
-
-Leave the server running.
-
-## Show the page
-
-The in-editor browser cannot reach this machine. Do not retry `browser_navigate` against `127.0.0.1` or a private IP.
-
-Open the localhost URL with Cursor's helper so the port is forwarded and Simple Browser opens:
+Watcher, from the report directory, in the background:
 
 ```bash
-helper=$(find "$HOME/.cursor-server/bin" -path '*/helpers/browser.sh' -type f | head -1)
-"$helper" "http://127.0.0.1:<port>/<path-under-docs>"
+unset UV_CACHE_DIR
+uv run python -m lib.just.watch ciec_requests/ciec_request_1.qmd   # or no argument for the project
 ```
 
-Then tell the user the localhost URL. If no window appeared, they can open that URL from the Ports panel or Simple Browser.
+- It does its own first render, so do not run `just render` first.
+- Wait for `SB_PREVIEW_URL=http://127.0.0.1:<port>/<path>.html` in its output, confirm with `curl` that the URL returns 200, and give the user that URL.
+- It re-renders when you edit the sources and the page refreshes by itself, so keep it running while you iterate. A failed render shows a red banner on the page and keeps the last good output; the error is in the watcher's output.
+- Stop it when you are done (kill the process you started, never `pkill -f` a pattern that matches your own command) and tell the user it is stopped.
+
+Opening the page: the in-editor browser tool cannot reach this machine, so do not retry `browser_navigate` against `127.0.0.1`. Give the user the `SB_PREVIEW_URL`; Positron forwards the port, and the user can open it from the Ports panel. If a `.qmd` is their active editor, the extension route above opens the Viewer pane for them instead.
 
 Say where the HTML file is and that `git status` does not list it.

@@ -6,7 +6,7 @@ from datetime import datetime
 
 import polars as pl
 import pytest
-from openpyxl import Workbook, load_workbook
+from openpyxl import load_workbook
 
 from lib.rates_analysis.rate_case_funcs import MONTH_ORDER
 from lib.workbooks.bill_decrease_share import build_bill_decrease_share_workbook
@@ -307,50 +307,3 @@ def test_bill_decrease_share_refuses_a_different_percentage(tmp_path) -> None:
             note="Fossil-fuel homes.",
         )
     assert not path.exists()
-
-
-def test_upload_xlsx_trashes_the_previous_file(monkeypatch, tmp_path) -> None:
-    calls: list[tuple[str, dict]] = []
-
-    class _Result:
-        def __init__(self, payload: dict) -> None:
-            self.payload = payload
-
-        def execute(self) -> dict:
-            return self.payload
-
-    class _Files:
-        def list(self, **kwargs):
-            calls.append(("list", kwargs))
-            return _Result({"files": [{"id": "old-id", "name": "book.xlsx"}]})
-
-        def update(self, **kwargs):
-            calls.append(("update", kwargs))
-            return _Result({})
-
-        def create(self, **kwargs):
-            calls.append(("create", kwargs))
-            return _Result({"id": "new-id", "webViewLink": "https://drive.google.com/file/d/new-id/view"})
-
-    class _Drive:
-        def files(self) -> _Files:
-            return _Files()
-
-    monkeypatch.setattr("lib.data.gsheets.get_user_credentials", lambda: object())
-    import googleapiclient.discovery as discovery
-
-    monkeypatch.setattr(discovery, "build", lambda *args, **kwargs: _Drive())
-
-    workbook = Workbook()
-    path = tmp_path / "book.xlsx"
-    workbook.save(path)
-
-    from lib.data.gsheets import upload_xlsx
-
-    link = upload_xlsx(path, "folder-id")
-
-    assert link == "https://drive.google.com/file/d/new-id/view"
-    assert calls[1][0] == "update"
-    assert calls[1][1]["fileId"] == "old-id"
-    assert calls[1][1]["body"] == {"trashed": True}
-    assert calls[2][1]["body"] == {"name": "book.xlsx", "parents": ["folder-id"]}

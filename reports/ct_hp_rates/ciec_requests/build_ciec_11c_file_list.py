@@ -206,9 +206,11 @@ def main() -> None:
     print(f"{len(rows)} files -> {path_xlsx}")
 
     if args.upload_xlsx:
-        from build_ciec_1a_workbook import DRIVE_FOLDER_ID, upload_xlsx
+        from build_ciec_1a_workbook import DRIVE_FOLDER_ID
 
-        print(upload_xlsx(path_xlsx, DRIVE_FOLDER_ID, XLSX_NAME))
+        from lib.data import gdrive
+
+        print(gdrive.upload_file(path_xlsx, DRIVE_FOLDER_ID, name=XLSX_NAME).url)
 
 
 if __name__ == "__main__":

@@ -117,6 +117,33 @@ sources-backfill-catalog *flags:
 google-login:
     uv run python -m lib.data.gsheets
 
+# e.g. just drive-upload https://drive.google.com/drive/folders/<id> "reports/ct_hp_rates/filing/CT 26-05-10_RRU-229 Response.docx" [--convert doc]
+# Add --update (replace contents, same URL) or --trash (new file, new URL) to proceed past an existing file; --share for "anyone with the link"; --dry-run to preview.
+# Upload files to a Google Drive folder (ID or URL): private, md5-verified, refuses if a file of that name is already there; --convert doc|sheet makes a native Google file
+[positional-arguments]
+drive-upload *args:
+    uv run python -m lib.data.gdrive upload "$@"
+
+# List the files in a Google Drive folder (ID or URL)
+drive-ls folder:
+    uv run python -m lib.data.gdrive ls {{ folder }}
+
+# e.g. just drive-get https://docs.google.com/document/d/<id>/edit   |   just drive-get <id> --format docx --out /tmp/x.docx
+# Read a Google Doc (printed as Markdown), a Sheet (as CSV) or a text file from Drive; --out PATH saves any file; --format exports as docx, pdf, xlsx, ...
+[positional-arguments]
+drive-get *args:
+    uv run python -m lib.data.gdrive get "$@"
+
+# Print one tab of a Google Sheet (or a Drive .xlsx/.csv) as CSV; --tab NAME, --formulas for formula text
+[positional-arguments]
+drive-sheet *args:
+    uv run python -m lib.data.gdrive sheet "$@"
+
+# Write a new Google Doc from a Markdown file (private; refuses if a Doc of that name is there; --update keeps the same URL, --trash makes a new one)
+[positional-arguments]
+drive-create-doc *args:
+    uv run python -m lib.data.gdrive create-doc "$@"
+
 # Check credentials, Zotero write access, collections, tools and push access to the short-link repo
 sources-doctor:
     uv run python -m lib.sources.cli doctor

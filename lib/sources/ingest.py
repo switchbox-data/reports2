@@ -21,12 +21,12 @@ from typing import Any
 
 from rapidfuzz import fuzz
 
+from lib.data import gdrive
 from lib.sources import (
     documentcloud,
     env,
     extra,
     frontmatter,
-    gdrive,
     indexes,
     metadata,
     projects,
@@ -54,6 +54,27 @@ DONE, ALREADY, SKIPPED, PENDING, FAILED = "done", "already", "skipped", "pending
 
 class IngestError(RuntimeError):
     """A step failed in a way the person should read (a duplicate, an unknown project, ...)."""
+
+
+def _public_drive_copy(
+    path: Path, project: str, citekey: str, md5: str, file_id: str | None = None
+) -> gdrive.DriveFile:
+    """The public Drive copy of ``path`` under ``<GDRIVE_PUBLIC_FOLDER_ID>/<project>/``, uploaded at most once.
+
+    A rerun reuses the file already recorded for ``citekey`` (by Drive ID, else by its ``citekey`` tag), checks
+    that its md5 is still ``md5``, and makes sure anyone with the link can view it. Never creates a second copy.
+    """
+    existing = gdrive.get_file(file_id) if file_id else None
+    existing = existing or gdrive.find_by_property("citekey", citekey)
+    if existing is None:
+        env.require("GDRIVE_PUBLIC_FOLDER_ID")
+        folder = gdrive.ensure_folder(project, env.get("GDRIVE_PUBLIC_FOLDER_ID") or "")
+        return gdrive.upload_file(path, folder, share=True, app_properties={"citekey": citekey, "md5": md5})
+    if existing.md5 and existing.md5 != md5:
+        raise IngestError(f"Drive file {existing.id} has md5 {existing.md5}, expected {md5}")
+    if not gdrive.is_public(existing.id):
+        gdrive.share_anyone(existing.id)
+    return existing
 
 
 @dataclass
@@ -340,7 +361,7 @@ class Ingest:
         path = self.local_file()
         md5 = self.md5 or zotero.file_md5(path)
         project = meta.projects[0]
-        result = gdrive.upload(path, project, meta.citekey, md5, file_id=known)
+        result = _public_drive_copy(path, project, meta.citekey, md5, file_id=known)
         if known != result.id:
             zotero.set_extra_fields(self.item_key, {zotero.DRIVE_ID: result.id})
         meta.drive_url = result.url

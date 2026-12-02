@@ -16,12 +16,13 @@ from typing import Any
 
 import pytest
 
+from lib.data import gdrive
 from lib.sources import (
     citekeys,
     documentcloud,
     env,
     extra,
-    gdrive,
+    ingest,
     metadata,
     shortlinks,
     webpage,
@@ -312,12 +313,10 @@ class World:
         ) -> gdrive.DriveFile:
             w._call("drive_upload")
             if citekey not in w.drive:
-                w.drive[citekey] = gdrive.DriveFile(
-                    f"DRV{len(w.drive) + 1}", f"https://drive.google.com/file/d/DRV{len(w.drive) + 1}/view", md5
-                )
+                w.drive[citekey] = gdrive.DriveFile(f"DRV{len(w.drive) + 1}", path.name, md5)
             return w.drive[citekey]
 
-        monkeypatch.setattr(gdrive, "upload", drive_upload)
+        monkeypatch.setattr(ingest, "_public_drive_copy", drive_upload)
 
         # Web
         def capture(url: str, out_dir: Path, stem: str, timeout_ms: int = 0) -> webpage.Capture:

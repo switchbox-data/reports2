@@ -2,7 +2,7 @@
 
 ``ciec_request_6.qmd`` loads the year-by-year net revenue reductions and the
 residential customers who remain from CIEC-3(c) and calls :func:`build_workbook`.
-Upload uses :func:`build_ciec_1a_workbook.upload_xlsx`. Yellow cells are inputs.
+Upload uses :func:`lib.data.gdrive.upload_file`. Yellow cells are inputs.
 Every other number is a formula.
 
 Sheets

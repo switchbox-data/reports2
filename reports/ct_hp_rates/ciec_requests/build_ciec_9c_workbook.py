@@ -21,7 +21,6 @@ hourly
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 
 import polars as pl
 from openpyxl import Workbook
@@ -177,10 +176,3 @@ def build_workbook(inp: Inputs) -> Workbook:
     _write_readme(wb, inp)
     _write_hourly(wb, inp)
     return wb
-
-
-def upload_xlsx(path: Path, folder_id: str, name: str) -> str:
-    """Upload the workbook to Drive, overwriting a file of the same name."""
-    from build_ciec_1a_workbook import upload_xlsx as _upload
-
-    return _upload(path, folder_id, name)

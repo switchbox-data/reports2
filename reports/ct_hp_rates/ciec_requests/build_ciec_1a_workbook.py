@@ -1,7 +1,7 @@
 """Helpers for the CIEC-1(a) Excel workpaper.
 
 ``ciec_request_1.qmd`` passes the per-customer values and enrollment inputs,
-then calls :func:`build_workbook` and :func:`upload_xlsx`. Yellow cells in the
+then calls :func:`build_workbook` and :func:`lib.data.gdrive.upload_file`. Yellow cells in the
 workbook are inputs. Every other number is a formula.
 
 Sheets
@@ -21,7 +21,6 @@ revenue
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
 from openpyxl import Workbook
@@ -455,53 +454,3 @@ def build_workbook(case: Case) -> Workbook:
     enrollment = _write_enrollment(wb, case.enrollment)
     _write_revenue(wb, case, enrollment)
     return wb
-
-
-def upload_xlsx(path: Path, folder_id: str, name: str) -> str:
-    """Upload the workbook to Drive, overwriting a file of the same name in place.
-
-    Overwriting keeps the file id, so links to the workbook in the responses stay valid.
-    """
-    from googleapiclient.discovery import build
-    from googleapiclient.http import MediaFileUpload
-
-    from lib.data.gsheets import get_gspread_client
-
-    gc, _ = get_gspread_client()
-    drive = build("drive", "v3", credentials=gc.http_client.auth, cache_discovery=False)
-    existing = (
-        drive.files()
-        .list(
-            q=f"name = '{name}' and '{folder_id}' in parents and trashed = false",
-            fields="files(id, name)",
-            supportsAllDrives=True,
-            includeItemsFromAllDrives=True,
-        )
-        .execute()
-    ).get("files", [])
-    media = MediaFileUpload(
-        str(path),
-        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        resumable=True,
-    )
-    if existing:
-        keep, *duplicates = existing
-        for old in duplicates:
-            drive.files().update(fileId=old["id"], body={"trashed": True}, supportsAllDrives=True).execute()
-        updated = (
-            drive.files()
-            .update(fileId=keep["id"], media_body=media, fields="id, webViewLink", supportsAllDrives=True)
-            .execute()
-        )
-        return str(updated["webViewLink"])
-    uploaded = (
-        drive.files()
-        .create(
-            body={"name": name, "parents": [folder_id]},
-            media_body=media,
-            fields="id, webViewLink",
-            supportsAllDrives=True,
-        )
-        .execute()
-    )
-    return str(uploaded["webViewLink"])

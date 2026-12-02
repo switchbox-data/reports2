@@ -4,7 +4,7 @@
     uv run python -m lib.just.install_extension            # build + install if needed
     uv run python -m lib.just.install_extension --build-only
 
-Run by ``just install`` (via ``just install-editor-extension``). A .vsix is a zip with a
+Run by ``just install`` (via ``just install-editor-extension``) and safe to run from any shell or login script. A .vsix is a zip with a
 small XML manifest, so this needs neither node nor ``vsce``. The install never fails the
 caller: when no Positron CLI is reachable it prints the manual command and exits 0.
 """
@@ -14,13 +14,11 @@ from __future__ import annotations
 import argparse
 import glob
 import json
-import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
-from collections.abc import Mapping
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -81,19 +79,19 @@ def build_vsix(ext_dir: Path, out_dir: Path) -> Path:
     return out
 
 
-def find_positron_cli(env: Mapping[str, str] | None = None) -> str | None:
-    """Return a Positron CLI that can install extensions into the running editor.
+def find_positron_cli() -> str | None:
+    """Return a Positron CLI that can install extensions.
 
-    ``positron`` on PATH is used as-is. On a remote host (SSH/EC2) the CLI lives in the
-    server install and only works from a Positron terminal, which sets VSCODE_IPC_HOOK_CLI.
+    On a remote host (EC2) the editor's server install provides ``positron-server``. Unlike
+    the terminal-only ``positron`` shim on PATH (``remote-cli``, which refuses to run
+    outside a Positron terminal yet still exits 0) it works from any shell, so login
+    scripts can use it. It exists once Positron has connected to the host at least once.
+    A local Positron falls back to ``positron`` on PATH.
     """
-    env = os.environ if env is None else env
-    if (found := shutil.which("positron")) is not None:
-        return found
-    candidates = glob.glob(str(Path.home() / ".positron-server/bin/*/bin/remote-cli/positron"))
-    if candidates and env.get("VSCODE_IPC_HOOK_CLI"):
-        return max(candidates, key=lambda p: Path(p).stat().st_mtime)
-    return None
+    servers = glob.glob(str(Path.home() / ".positron-server/bin/*/bin/positron-server"))
+    if servers:
+        return max(servers, key=lambda p: Path(p).stat().st_mtime)
+    return shutil.which("positron")
 
 
 def installed_version(cli: str, ext_id: str) -> str | None:
@@ -122,12 +120,12 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         cli = find_positron_cli()
-        manual = f"positron --install-extension {vsix.name} --force   (run from a Positron terminal)"
+        manual = f"positron --install-extension {vsix.name} --force"
         if cli is None:
             kept = Path.cwd() / vsix.name
             shutil.copy2(vsix, kept)
             print(
-                f"⚠️  No Positron CLI reachable (run this from a Positron terminal). Built {kept}; install with:\n    {manual}"
+                f"⚠️  No Positron CLI reachable (Positron has not connected to this host yet, or is not installed). Built {kept}; install with:\n    {manual}"
             )
             return 0
 
@@ -136,8 +134,9 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         result = subprocess.run([cli, "--install-extension", str(vsix), "--force"])
-        if result.returncode != 0:
-            print(f"⚠️  Install failed (exit {result.returncode}); try manually: {manual}", file=sys.stderr)
+        # Trust the extension list, not the exit code: some CLIs print an error and exit 0.
+        if result.returncode != 0 or installed_version(cli, ext_id) != pkg["version"]:
+            print(f"⚠️  Install did not take effect; try manually: {manual}", file=sys.stderr)
             return 0
         print(f"✅ Installed {ext_id} {pkg['version']}. Reload the window if the commands don't appear.")
     return 0

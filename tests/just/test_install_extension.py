@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import zipfile
 from pathlib import Path
@@ -66,20 +67,32 @@ def test_installed_version_parses_list_output(monkeypatch: pytest.MonkeyPatch) -
     assert ie.installed_version("positron", "other.thing") is None
 
 
-def test_find_cli_prefers_path_then_requires_ipc_for_remote_cli(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    cli = tmp_path / ".positron-server/bin/abc/bin/remote-cli/positron"
-    cli.parent.mkdir(parents=True)
-    cli.write_text("#!/bin/sh\n")
+def test_find_cli_prefers_newest_server_binary_over_path_shim(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    old = tmp_path / ".positron-server/bin/aaa/bin/positron-server"
+    new = tmp_path / ".positron-server/bin/bbb/bin/positron-server"
+    for path, mtime in ((old, 1_000), (new, 2_000)):
+        path.parent.mkdir(parents=True)
+        path.write_text("#!/bin/sh\n")
+        os.utime(path, (mtime, mtime))
+    monkeypatch.setattr(ie.Path, "home", lambda: tmp_path)
+    # The `positron` shim on PATH inside a Positron terminal needs IPC; it must lose to the server binary
+    monkeypatch.setattr(ie.shutil, "which", lambda _name: "/x/remote-cli/positron")
+
+    assert ie.find_positron_cli() == str(new)
+
+
+def test_find_cli_falls_back_to_positron_on_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ie.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(ie.shutil, "which", lambda _name: "/usr/local/bin/positron")
+
+    assert ie.find_positron_cli() == "/usr/local/bin/positron"
+
+
+def test_find_cli_none_when_positron_never_connected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(ie.Path, "home", lambda: tmp_path)
     monkeypatch.setattr(ie.shutil, "which", lambda _name: None)
 
-    assert ie.find_positron_cli({}) is None  # remote CLI is useless outside a Positron terminal
-    assert ie.find_positron_cli({"VSCODE_IPC_HOOK_CLI": "/run/x.sock"}) == str(cli)
-
-    monkeypatch.setattr(ie.shutil, "which", lambda _name: "/usr/local/bin/positron")
-    assert ie.find_positron_cli({}) == "/usr/local/bin/positron"
+    assert ie.find_positron_cli() is None
 
 
 def test_main_skips_when_current_version_installed(
@@ -105,3 +118,16 @@ def test_main_never_fails_when_no_cli(
     assert ie.main([]) == 0
     assert "No Positron CLI" in capsys.readouterr().out
     assert list(tmp_path.glob("sb-quarto-*.vsix"))
+
+
+def test_main_reports_failure_when_cli_exits_zero_but_nothing_installed(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(ie, "find_positron_cli", lambda: "positron")
+    monkeypatch.setattr(ie, "installed_version", lambda *_: None)
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=0))
+
+    assert ie.main([]) == 0
+    captured = capsys.readouterr()
+    assert "did not take effect" in captured.err
+    assert "Installed" not in captured.out

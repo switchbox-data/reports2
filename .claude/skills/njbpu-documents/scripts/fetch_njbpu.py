@@ -16,7 +16,7 @@ order     2024-10-09 "2A ORDER PS 23 BRC" [-o DIR]
 
 Examples
 --------
-  S=.cursor/skills/njbpu-documents/scripts/fetch_njbpu.py
+  S=.claude/skills/njbpu-documents/scripts/fetch_njbpu.py
   uv run python $S case ER23120924
   uv run python $S fetch 1359943 -o /tmp/nj
   uv run python $S search ER23120924 --type docket

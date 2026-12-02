@@ -42,7 +42,7 @@ Ask in Cursor, for example:
 - "Find sources on seasonal heat pump rates for the ma_hp_rates project."
 - "Find PURA's final decision in the Eversource rate case and any related compliance filings."
 
-The [`discover-sources`](../../.cursor/skills/discover-sources/SKILL.md) skill searches the web, downloads candidates to a scratch folder on your machine (`~/.cache/switchbox_sources/inbox/<date>_<topic>/`, never the repo), checks each one against the library, and replies with a table like this:
+The [`discover-sources`](../../.claude/skills/discover-sources/SKILL.md) skill searches the web, downloads candidates to a scratch folder on your machine (`~/.cache/switchbox_sources/inbox/<date>_<topic>/`, never the repo), checks each one against the library, and replies with a table like this:
 
 | # | Title                                                       | Issuer        | Date       | Docket | Relevance                                                          | Recommendation                                       |
 | - | ----------------------------------------------------------- | ------------- | ---------- | ------ | ------------------------------------------------------------------ | ---------------------------------------------------- |

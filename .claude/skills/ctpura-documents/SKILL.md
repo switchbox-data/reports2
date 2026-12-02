@@ -102,7 +102,7 @@ the browser and the handoff above, then `--merge` the uploaded files with
 `pypdf` if a set needs merging:
 
 ```bash
-S=.cursor/skills/ctpura-documents/scripts/fetch_pura_filing.py
+S=.claude/skills/ctpura-documents/scripts/fetch_pura_filing.py
 
 # One filing: metadata as JSON (filer, law firm, company, dates, interrogatory
 # range answered or issued, attachments)
@@ -174,4 +174,4 @@ The JSON metadata maps straight onto the details card:
 - [reference.md](reference.md): URL patterns, the docket views and how they
   expand, filing page layouts, and parsing notes.
 - `scripts/fetch_pura_filing.py`: the tested helper above.
-- `.cursor/skills/ingest-source/SKILL.md`: everything after the download.
+- `.claude/skills/ingest-source/SKILL.md`: everything after the download.

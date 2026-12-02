@@ -56,7 +56,7 @@ guess a `pdfview/Public/...` DMS path from a filing index.
 **Helper script (preferred):**
 
 ```bash
-uv run python .cursor/skills/mdpuc-documents/scripts/fetch_maillog_pdf.py \
+uv run python .claude/skills/mdpuc-documents/scripts/fetch_maillog_pdf.py \
   <ML_NUMBER> \
   -o context/sources/md_hp_rates/mdpuc_<ML>_<slug>.pdf
 ```

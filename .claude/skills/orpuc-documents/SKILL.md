@@ -67,7 +67,7 @@ Have an order number (26-154)?
 ## Fetching
 
 ```bash
-S=.cursor/skills/orpuc-documents/scripts/fetch_orpuc.py
+S=.claude/skills/orpuc-documents/scripts/fetch_orpuc.py
 
 # Docket number -> internal DocketID (via the site's own search form)
 uv run python $S docket-id "UM 2377"                      # 24470
@@ -236,6 +236,6 @@ them. Recorded here so the facts are captured at discovery time.
 - [reference.md](reference.md): URL patterns, redirects, the FileType codes,
   and how the docket page is laid out.
 - `scripts/fetch_orpuc.py`: the tested helper above.
-- `.cursor/skills/discover-sources/SKILL.md`: the parent workflow (purpose,
+- `.claude/skills/discover-sources/SKILL.md`: the parent workflow (purpose,
   inbox, `candidates.json`, de-duplication, triage table).
-- `.cursor/skills/ingest-source/SKILL.md`: only for candidates the user approves.
+- `.claude/skills/ingest-source/SKILL.md`: only for candidates the user approves.

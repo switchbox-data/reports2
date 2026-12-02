@@ -144,7 +144,7 @@ The closing is always:
 
 ## How to cite things
 
-Switchbox testimony follows one set of citation conventions in every docket: `.cursor/skills/expert-testimony/citations.md`, taken from the paralegal-formatted filing in Maryland PSC Case No. 9888. The Rhode Island exemplars above cite differently ("Gorman Direct, p. 39, lines 17–19"); do not copy their citation format. In short:
+Switchbox testimony follows one set of citation conventions in every docket: `.claude/skills/expert-testimony/citations.md`, taken from the paralegal-formatted filing in Maryland PSC Case No. 9888. The Rhode Island exemplars above cite differently ("Gorman Direct, p. 39, lines 17–19"); do not copy their citation format. In short:
 
 > Direct Testimony of Jennifer A. Karas on behalf of Baltimore Gas and Electric Company ("Karas Direct"), at 4:13–14 (July 2, 2026).
 

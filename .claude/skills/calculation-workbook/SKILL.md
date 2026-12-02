@@ -32,10 +32,10 @@ Do not add a note that restates the workbook: which schedules, which riders, whi
 1. List each cited number and the notebook variable it comes from.
 2. One workbook per data source. A testimony table with two columns becomes two workbooks.
 3. Assert the formula steps against the report variables before writing. After writing, read the workbook back. Assert the stored inputs against the notebook frames, and assert each intermediate evaluated from those stored cells against the notebook variable. Those asserts live in the notebook. Upload only after they pass.
-4. Upload with `upload_xlsx` from `lib.data.gsheets`. That trashes any file of the same name in the folder and uploads an Excel file, so the formulas survive download. `xlsx_to_gsheet` writes into a native Google Sheet; do not use it for this.
+4. Upload with `gdrive.upload_file(path, folder_id).url` from `lib.data.gdrive`. The file goes up unchanged, so the formulas survive download, and it is private unless you pass `share=True`. **It refuses when a file of that name is already in the folder**, because replacing a file Drive is serving can break live links; the error shows what is there and whether it is the same content. Replacing is a deliberate choice: `on_exists="update"` keeps the same URL, `on_exists="trash"` makes a new one. `xlsx_to_gsheet` writes into a native Google Sheet; do not use it for this.
 5. Print the Drive link. Delete the local cache copy only after the upload succeeds.
 
-`upload_xlsx(path, folder_id)` needs a cached Google login (`just google-login`). It raises `GoogleLoginRequired` when the login is missing, and leaves the xlsx in place.
+`upload_file` needs a cached Google login (`just google-login`). It raises `GoogleLoginRequired` when the login is missing, and leaves the xlsx in place. The same function is a command: `just drive-upload <folder id or url> <files...>` (add `--update`, `--trash`, `--share` or `--dry-run`).
 
 Worked examples:
 

@@ -55,7 +55,7 @@ Have a document_id?
 ## Fetching
 
 ```bash
-S=.cursor/skills/njbpu-documents/scripts/fetch_njbpu.py
+S=.claude/skills/njbpu-documents/scripts/fetch_njbpu.py
 
 # List all documents in a docket (prints document_id, folder, date, title)
 uv run python $S case ER23120924
@@ -180,6 +180,6 @@ Example: `ER23120924-` = Electric + Rates + Dec 2023 + case 0924.
 - [reference.md](reference.md): URL patterns, form fields, WAF details,
   docket format decoder, all 79 documents in ER23120924.
 - `scripts/fetch_njbpu.py`: the tested helper above.
-- `.cursor/skills/discover-sources/SKILL.md`: the parent workflow.
-- `.cursor/skills/ingest-source/SKILL.md`: only for candidates the user
+- `.claude/skills/discover-sources/SKILL.md`: the parent workflow.
+- `.claude/skills/ingest-source/SKILL.md`: only for candidates the user
   approves.

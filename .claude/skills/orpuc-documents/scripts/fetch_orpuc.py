@@ -22,7 +22,7 @@ fetch      <FileName|URL> [-o DIR]      -> download one eDocket filing, e.g.
 
 Examples
 --------
-  S=.cursor/skills/orpuc-documents/scripts/fetch_orpuc.py
+  S=.claude/skills/orpuc-documents/scripts/fetch_orpuc.py
   uv run python $S docket-id "UM 2377"
   uv run python $S docket "UM 2377" --match "Surrebuttal" --action "TESTIMONY"
   uv run python $S tariffs --company "portland general" --since 2026-01-01 --match "SCHEDULE 7"

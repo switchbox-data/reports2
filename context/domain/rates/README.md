@@ -39,7 +39,7 @@ Where the next step is to download workbooks and filings, note these access limi
 - **Maine PUC** case pages did not render in WebFetch; `cmpco.com` timed out from the research host.
 - **WV PSC**: no e-docket page was read; all WV case numbers come from tariffs, public notices, and one order PDF, so verify them in the WV PSC docket system.
 - **Vermont ePUC** documents are reachable by `downloadfile` URLs, which are cited in the entries.
-- Maryland PSC documents: see the [`mdpuc-documents` skill](../../../.cursor/skills/mdpuc-documents/SKILL.md).
+- Maryland PSC documents: see the [`mdpuc-documents` skill](../../../.claude/skills/mdpuc-documents/SKILL.md).
 
 ## What NEEP covers that these files do not
 

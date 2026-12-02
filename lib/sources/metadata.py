@@ -1,6 +1,6 @@
 """The approved details card for one source, and its validation against the conventions.
 
-The agent drafts a card (see ``.cursor/skills/ingest-source``), the person approves it, and the card is
+The agent drafts a card (see ``.claude/skills/ingest-source``), the person approves it, and the card is
 saved as YAML for ``just sources-ingest``. Validation enforces what ``context/code/source_metadata_conventions.md``
 says in code: the citation key is the rule's key (or a free suffix of it), abbreviations sit on organization
 authors, proceeding documents are titled ``Docket <number>: <title>``, titles are not in capitals, publishers do

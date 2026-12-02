@@ -212,7 +212,12 @@ install:
     @.devcontainer/install-r-deps.sh ./DESCRIPTION
     @.devcontainer/install-prek.sh
     @.devcontainer/install-prek-deps.sh
+    @just install-editor-extension
     @echo "✨ Development environment ready!\n"
+
+# Install the SB Quarto preview extension (tools/sb-quarto) into Positron; run from a Positron terminal
+install-editor-extension:
+    uv run python -m lib.just.install_extension
 
 # Clean generated files and caches
 clean:

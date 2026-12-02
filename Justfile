@@ -139,6 +139,12 @@ drive-get *args:
 drive-sheet *args:
     uv run python -m lib.data.gdrive sheet "$@"
 
+# e.g. just doc-edit replace <doc url> "old phrase" "new phrase" --dry-run   |   just doc-edit insert-after-heading <doc> "Heading" "New paragraph"   |   just doc-edit comments <doc>
+# Edit a Google Doc in place (direct edits, revision-checked, exact-count replacements; --dry-run first) or read its outline and comments
+[positional-arguments]
+doc-edit *args:
+    uv run python -m lib.data.gdoc "$@"
+
 # Write a new Google Doc from a Markdown file (private; refuses if a Doc of that name is there; --update keeps the same URL, --trash makes a new one)
 [positional-arguments]
 drive-create-doc *args:

@@ -19,6 +19,7 @@ interrogatory_responses:
   source_extract: context/sources/ct_hp_rates/pura_260510_pura_ir22_rru221_241.md
   testimony_extract: context/sources/ct_hp_rates/pura_260510_direct_testimony_clf_velez.md
   expected_responses: 5
+  draft: false
 ---
 
 ## RRU-229
@@ -72,12 +73,129 @@ RRU-229 (HEAT PUMP RATE) Velez PFT. Explain whether the proposed rate design wou
 :::
 
 ::: {.response}
+```{python}
+#| include: false
+
+import pickle
+from pathlib import Path
+from types import SimpleNamespace
+
+
+def _load(name: str) -> SimpleNamespace:
+    path = Path(f"cache/{name}.pkl")
+    if not path.exists():
+        raise FileNotFoundError(f"Missing {path}: render the notebook that writes it first")
+    return SimpleNamespace(**pickle.loads(path.read_bytes()))
+
+
+r = _load("representative_home_vars")
+a = _load("report_variables")
+c2d = _load("ciec_2d_vars")  # ciec_requests/ciec_request_2d.qmd
+c3 = _load("ciec_3_vars")  # ciec_requests/ciec_request_3.qmd
+
+
+def dollar(x, accuracy=0):
+    return f"${x:,.{accuracy}f}"
+
+
+def pct(x, accuracy=0):
+    return f"{x * 100:,.{accuracy}f}%"
+
+
+def num(x, accuracy=0):
+    return f"{x:,.{accuracy}f}"
+
+
+def cents(x, accuracy=3):
+    return f"{x * 100:,.{accuracy}f}¢"
+
+
+# Filed Rate 1 component rates (Exhibit CLP-RATES-3), as in expert_testimony.qmd.
+FILED_DIST_EC = 0.12196
+FILED_TX = 0.05050
+FILED_TOTAL_DEL = 0.16335
+FILED_RIDERS = FILED_TOTAL_DEL - FILED_DIST_EC - FILED_TX
+hp_winter_dist_ec = r.fair_hp_winter_rate_dist - FILED_RIDERS
+hp_winter_tx = r.fair_hp_winter_rate_tx
+
+# Representative fossil-heated home (testimony Section III). T&D bills include the customer charge (n.19).
+inc_td = r.all_fossil_annual_delivery_charges_delta
+inc_mc = r.all_fossil_annual_mc_dist_delta + r.all_fossil_annual_mc_tx_delta
+overpay = r.all_fossil_annual_total_overcharge
+post_td_rate1 = r.all_fossil_annual_delivery_charges_after
+pre_td = post_td_rate1 - inc_td
+post_td_rate_hp = post_td_rate1 - overpay
+td_to_mc_multiple = inc_td / inc_mc
+added_kwh = r.all_fossil_annual_kwh_after - r.all_fossil_annual_kwh_before
+
+# Winter rates halfway between Rate HP and Rate 1. Only winter rates move and post-heat-pump
+# kWh are fixed, so the overpayment is linear in the winter rate: zero at Rate HP, the full
+# overpayment at Rate 1.
+HALFWAY = 0.5
+halfway_overpay = HALFWAY * overpay
+```
+
+No, not as designed. Rate HP is designed so that each customer who installs a heat pump pays for the new costs the heat pump causes, and no more. Collecting more than that is the only way a heat pump rate could put downward pressure on other customers' rates, and that excess is exactly the overpayment Rate HP is designed to remove.
+
+By "new heat pump customers," I mean customers who heat with fossil fuels today and would install a heat pump and enroll in Rate HP at the time of installation, as opposed to "existing heat pump customers," who already have heat pumps under Rate 1.[^229-define]
+
+The Company would in fact collect more revenue from a new heat pump customer on Rate HP than it does today. Before installing a heat pump, the average fossil fuel–heated customer pays `{python} dollar(pre_td)` a year in T&D charges, including the customer charge. After installing one and enrolling in Rate HP, that customer would pay `{python} dollar(post_td_rate_hp)` a year, or `{python} dollar(post_td_rate_hp - pre_td)` more.[^229-bills]
+
+[^229-define]: [CLF and Sierra Club Response to CIEC-1(a)](https://pub.switch.box/clf_Docket260510Responses_2026), at 1 (Nov. 16, 2026) ("Customers who currently heat with fossil fuels and choose to install heat pumps in the future (“new heat pump customers”) and are automatically switched from Rate 1 to Rate HP at the time of installation would actually produce slightly more revenue for the Company upon enrolling in Rate HP, on average, not less.") [@clf_Docket260510Responses_2026].
+
+[^229-bills]: [Direct Testimony of Juan-Pablo Velez on behalf of Conservation Law Foundation and Sierra Club](https://pub.switch.box/velez_Docket260510Direct_2026) ("Velez Direct"), at 23:2–5 (Oct. 21, 2026) (under Rate 1, T&D charges rise by `{python} dollar(inc_td)` a year after a heat pump), 23:9–10 (an overpayment of `{python} dollar(overpay)` a year), 23 n.19 (a post-heat-pump T&D bill of `{python} dollar(post_td_rate1)` under Rate 1) [@velez_Docket260510Direct_2026]. The bill before the heat pump is the Rate 1 bill after it less the increase: `{python} dollar(post_td_rate1)` − `{python} dollar(inc_td)` = `{python} dollar(pre_td)`. The Rate HP bill is the Rate 1 bill less the overpayment, which Rate HP is designed to remove: `{python} dollar(post_td_rate1)` − `{python} dollar(overpay)` = `{python} dollar(post_td_rate_hp)`. _See_ [CLF and Sierra Club Response to CIEC-1(a)](https://pub.switch.box/clf_Docket260510Responses_2026), at 2 [@clf_Docket260510Responses_2026].
+
+That `{python} dollar(post_td_rate_hp - pre_td)` is not a coincidence. It is the incremental marginal T&D cost of the heat pump: the cost of the new T&D capacity its added load requires, on average.[^229-mc] Rate HP sets the winter distribution and transmission rates so that a heat pump customer's T&D bill equals what the customer paid before the heat pump, plus the new T&D costs it causes.[^229-design] So while the Company would collect `{python} dollar(post_td_rate_hp - pre_td)` more a year from each customer who installs a heat pump and enrolls in Rate HP, that revenue would pay for the new T&D investments caused by the customer's heat pump load. Nothing would be left over to lower rates for other residential customers, and nothing would be shifted onto them either: new heat pump customers on Rate HP would neither raise nor lower other customers' rates.
+
+[^229-mc]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 20:7–8 ("Their **incremental marginal T&D cost** is therefore just \$10 per year, on average.") [@velez_Docket260510Direct_2026].
+
+[^229-design]: [_Id._](https://pub.switch.box/velez_Docket260510Direct_2026) at 85:2–7 (Rate HP's winter rates produce "a population-average T&D bill equal to the customer’s pre-heat-pump T&D bill plus the incremental marginal T&D cost of serving the new electrified heating load") [@velez_Docket260510Direct_2026].
+
+Existing heat pump customers are a different case. If the Authority auto-enrolls them, as I recommend, they would pay less under Rate HP than they do today under Rate 1, and recovering that revenue from the customers remaining on Rate 1 would raise Rate 1's distribution and transmission charges by about `{python} cents(c3.ceiling_per_kwh['total'], 2)` per kWh. That increase is intentional: it unwinds the cross-subsidy that heat pump customers currently pay to everyone else.[^229-existing] Auto-enrolling existing heat pump customers is exactly what Massachusetts did.[^229-ma]
+
+[^229-existing]: [CLF and Sierra Club Response to CIEC-3(c)](https://pub.switch.box/clf_Docket260510Responses_2026), at 2 ("This increase is driven entirely by existing heat pump customers, not new ones.") [@clf_Docket260510Responses_2026].
+
+[^229-ma]: NEEP, [_Getting the Price Signals Right: Aligning Rate Design With Heat Pump Usage_](https://pub.switch.box/neep_GettingPriceSignals_2026), at 27 (Nov. 2026) ("Any customer that received a heat pump rebate through Mass Save was automatically enrolled. In the first year, this led to more than 100,000 residents enrolling in the rate.") [@neep_GettingPriceSignals_2026]; D.P.U. 23-150, National Grid, [Exhibit HP-1, Residential Heat-Pump Rate Implementation Plan](https://pub.switch.box/meco_Docket23150Exhibit_2024), at 8 (Dec. 30, 2024) ("all customers who previously received a Mass Save heat-pump incentive through the Company or Boston Gas (before the Heat-Pump Rate becomes effective) will be automatically enrolled into the Heat-Pump Rate") [@meco_Docket23150Exhibit_2024]; D.P.U. 25-08, [NSTAR Electric Company Response to Information Request DPU-2-4](https://pub.switch.box/nstarelectric_Docket2508Response_2026) (Jan. 23, 2026) ("Before the launch of the rate on November 1, 2025, the Company automatically enrolled all customers who had received a heat pump from a Mass Save Sponsor after January 1, 2019.") [@nstarelectric_Docket2508Response_2026].
+
+Rate HP is purposely designed to fully remove the overpayment: to collect from heat pump customers what they were paying before, plus any new costs they cause, and no more. For Rate HP to put downward pressure on other customers' rates, it would have to collect _more_ from new heat pump customers than the new costs they cause. That is what Rate 1 does today: when the average fossil fuel–heated customer installs a heat pump, Rate 1 raises the customer's T&D charges by `{python} dollar(inc_td)` a year, about `{python} num(td_to_mc_multiple)` times the `{python} dollar(inc_mc)` in new costs the heat pump causes, and the `{python} dollar(overpay)` difference lowers rates for everyone else.[^229-rate1] The Company relies on this same mechanism when it prices heat pump load on its proposed Rate 6 above marginal cost, explaining that "[s]preading fixed costs over a larger sales base places downward pressure on average rates for all customers over time."[^229-company] Downward pressure on other customers' rates and overpayment by heat pump customers are therefore the same dollars. Rate HP fully removes the overpayment. Doing so is the difference between only `{python} pct(a.pct_natgas_hp_bill_decrease_default)` of gas-heated customers being able to cut their energy bills by switching to heat pumps and `{python} pct(a.pct_natgas_hp_bill_decrease_seasonal_vs_default)` of customers being able to save.[^229-gas] By removing the overpayment, it also removes the downward pressure that the overpayment creates.
+
+[^229-gas]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 91:6–9 [@velez_Docket260510Direct_2026].
+
+[^229-rate1]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 23:2–5, 23:9–10 [@velez_Docket260510Direct_2026]; [CLF and Sierra Club Response to CIEC-4(b)](https://pub.switch.box/clf_Docket260510Responses_2026), at 1 ("the heat pump customer has taken \$1,040 of embedded costs off everyone else, who now pay that much less") [@clf_Docket260510Responses_2026].
+
+[^229-company]: [CL&P Response to CLF-003(a)](https://pub.switch.box/clp_Docket260510Responses_2026), at 1 (Sept. 3, 2026) (Rate 6 "adds incremental load priced above the marginal cost of serving it") [@clp_Docket260510Responses_2026]; _see also_ [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 31:13–19 (this "is precisely the mechanism through which a cross-subsidy originating from heat pump customers produces lower bills for non-heat pump customers") [@velez_Docket260510Direct_2026].
+
+If the Authority wanted Rate HP to put some downward pressure on other residential customers' rates, it could technically set Rate HP's winter rates anywhere between the rates I propose and Rate 1's: a winter Distribution Energy Charge between `{python} cents(hp_winter_dist_ec)` and `{python} cents(FILED_DIST_EC)` per kWh, and a winter Transmission Service Rate between `{python} cents(hp_winter_tx)` and `{python} cents(FILED_TX)` per kWh.[^229-range] The closer the rates are to my proposal, the more of the overpayment is removed and the less downward pressure there is on other customers' rates. The closer they are to Rate 1, the less of the overpayment is removed and the more downward pressure there is. The trade-off is one for one: setting both winter rates halfway between my proposal and Rate 1 would leave each new heat pump customer overpaying by about `{python} dollar(halfway_overpay)` a year, and that `{python} dollar(halfway_overpay)` would be the downward pressure on everyone else's rates.[^229-halfway]
+
+[^229-range]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 82 tbl.4 (proposed Rate 1 and Rate HP winter rates) [@velez_Docket260510Direct_2026]. Rate HP changes only these two charges, and only from November through March. _Id._ at 82:10–83:2.
+
+[^229-halfway]: Rate HP lowers only winter rates, and a new heat pump customer's winter kWh do not depend on them, so the customer's T&D bill rises in a straight line with the winter rates: from `{python} dollar(post_td_rate_hp)` at Rate HP's rates, with no overpayment, to `{python} dollar(post_td_rate1)` at Rate 1's, with an overpayment of `{python} dollar(overpay)`. Halfway: `{python} HALFWAY` × `{python} dollar(overpay)` = `{python} dollar(halfway_overpay)`.
+
+Although the Authority could choose any point in that range, I strongly recommend setting Rate HP's winter rates at or very near the rates I propose. The overpayment is what makes heat pumps a losing proposition for most gas-heated customers, and that directly undermines the state's building electrification policies for the sake of a very small discount on the electric bills of fossil fuel–heated homes. With winter rates left at Rate 1's levels, only `{python} pct(a.pct_natgas_hp_bill_decrease_default)` of natural gas–heated customers could lower their total energy bills by switching to a heat pump. Under Rate HP, `{python} pct(a.pct_natgas_hp_bill_decrease_seasonal_vs_default)` would. When customers learn that their bills would go up, few switch, whatever rebates are available.[^229-adoption] Connecticut is spending hundreds of millions of dollars to drive heat pump adoption,[^229-policy] and a heat pump rate that kept most of the overpayment in place would keep suppressing the adoption the state is paying for.
+
+[^229-adoption]: [_Id._](https://pub.switch.box/velez_Docket260510Direct_2026) at 45:16–18 ("When customers learn that their bills would go up — or when their neighbors report that theirs did — they are much less likely to switch, regardless of available rebates or incentives."), 46:10–11 ("the overcharge creates a drag on adoption by reducing the financial incentive below what it would otherwise be") [@velez_Docket260510Direct_2026].
+
+[^229-policy]: [_Id._](https://pub.switch.box/velez_Docket260510Direct_2026) at 35:6–9 (Connecticut "is actively spending hundreds of millions of dollars to drive heat pump adoption") [@velez_Docket260510Direct_2026].
+
+More fundamentally, keeping most of the overpayment in place would also undercut the downward pressure it is meant to provide. That pressure comes only from customers who actually install heat pumps, so it grows only as adoption grows. A rate that preserved the overpayment to put downward pressure on rates would leave heat pumps a money-loser for nearly all gas-heated customers, and so would produce few heat pump customers to supply that pressure. Given how dramatically the overpayment depresses bill savings in Connecticut (`{python} pct(a.pct_natgas_hp_bill_decrease_default)` vs. `{python} pct(a.pct_natgas_hp_bill_decrease_seasonal_vs_default)` of gas-heated customers saving by switching), removing it should come first.
+
+In other words: even if the Authority's primary goal were to maximize downward pressure on the rates of other customers rather than maximizing affordable heat pumps, it should _still_ remove most of the overpayment. By removing enough of the overpayment to send a market signal that spurs adoption, the Authority would likely achieve _more_ downward pressure on rates than is currently achieved by heat pump adoption under Rate 1: the overpayment per heat pump customer would be smaller, but the faster rate of heat pump adoption would ultimately put more downward pressure on default rates than at present.
+
+However much overpayment the Authority chooses to preserve, any overpayment left in Rate HP would reach other customers in two stages:
+
+1. Between rate cases, the extra distribution revenue would push the Company's actual distribution revenue above its approved target, and the Revenue Decoupling Mechanism would credit the excess back the following year as a flat ¢/kWh to every rate class, so about `{python} pct(c2d.nonres_kwh_share)` of it would go to non-residential customers rather than to other residential customers. The extra transmission revenue would be credited back through the Transmission Adjustment Clause's annual true-up of transmission revenue against the Company's transmission costs.[^229-reconcile]
+2. At the next rate case, new heat pump customers' added load, about `{python} num(added_kwh)` kWh a year for the average fossil fuel–heated home, would enter the billing determinants. Spreading the residential revenue requirement over a larger sales base lowers per-kWh rates, all else equal, and that is where the downward pressure on rates would finally show up.[^229-ratecase]
+
+[^229-reconcile]: [CLF and Sierra Club Response to CIEC-2(d)](https://pub.switch.box/clf_Docket260510Responses_2026), at 2 ("If actual revenue exceeds the target, the RDM credits the difference back. The surcharge or credit is set as a flat ¢/kWh and applied to every rate class."), 3 ("Non-residential classes have been receiving a share of heat pump customers’ overpayment for years") [@clf_Docket260510Responses_2026]; Joint Direct Testimony of Edward Davis and Kimberly R. Parsons on behalf of The Connecticut Light and Power Company d/b/a Eversource Energy ("Davis-Parsons Direct"), [Exhibit CLP-RATES-3](https://pub.switch.box/clp_Docket260510Exhibit_2026h) at 404 (July 14, 2026) (the RDM reconciles "annual authorized distribution revenue with annual actual distribution revenue"), 409 (the TAC recovers "the difference between the Company’s TAC revenue and the Company’s TAC costs from the prior period") [@clp_Docket260510Exhibit_2026h]. The non-residential share is of Rate Year billed sales. _See_ [CLF and Sierra Club Response to CIEC-2(d)](https://pub.switch.box/clf_Docket260510Responses_2026), at 3 n.9 [@clf_Docket260510Responses_2026].
+
+[^229-ratecase]: [CLF and Sierra Club Response to CIEC-4(b)](https://pub.switch.box/clf_Docket260510Responses_2026), at 1 n.5 (at the next rate case, the heat pump customer's added kWh "are spread over the residential class’s total kWh, which lowers the per-kWh rates that recover its revenue requirement") [@clf_Docket260510Responses_2026].
+
 :::
 
 ## RRU-230
 
 ::: {.question}
-**RRU-230 (HEAT PUMP RATE)Velez PFT.** Has a state utility commission approved a technology-specific rate designed to recover only the incremental cost of serving new load? If so, provide the state, utility, and docket number.
+**RRU-230 (HEAT PUMP RATE) Velez PFT.** Has a state utility commission approved a technology-specific rate designed to recover only the incremental cost of serving new load? If so, provide the state, utility, and docket number.
 
 ::: {.referenced-testimony}
 
@@ -115,6 +233,37 @@ RRU-229 (HEAT PUMP RATE) Velez PFT. Explain whether the proposed rate design wou
 :::
 
 ::: {.response}
+I understand the question to ask whether any commission has approved a heat pump rate designed the way Rate HP is. Rate HP does not recover only the incremental cost of serving new load. It is designed so that the average heat pump customer's T&D bill equals what that customer paid before installing the heat pump, plus the incremental marginal T&D cost the heat pump causes.[^230-design] For the average fossil fuel–heated home, Rate HP would keep collecting the `{python} dollar(pre_td)` a year the customer pays today toward the Company's existing T&D costs, plus `{python} dollar(post_td_rate_hp - pre_td)` a year for the new costs the heat pump causes, for a T&D bill of `{python} dollar(post_td_rate_hp)`.[^230-bill] What Rate HP removes is the overpayment: the `{python} dollar(overpay)` a year that Rate 1 collects from heat pump load beyond the new costs it causes.
+
+Read that way, the answer is no: I am not aware of a commission that has approved a rate designed to remove the overpayment entirely. But commissions have approved rates that remove much of it.
+
+[^230-design]: [Direct Testimony of Juan-Pablo Velez on behalf of Conservation Law Foundation and Sierra Club](https://pub.switch.box/velez_Docket260510Direct_2026) ("Velez Direct"), at 82:1–3 (Oct. 21, 2026) (Rate HP aims for "bills that get as close possible to each customer’s pre-heat pump T&D bill, plus their incremental marginal T&D cost caused by the heat pump"), 85:2–7 [@velez_Docket260510Direct_2026].
+
+[^230-bill]: [_Id._](https://pub.switch.box/velez_Docket260510Direct_2026) at 20:7–8 (incremental marginal T&D cost), 23:2–5, 23:9–10, 23 n.19 [@velez_Docket260510Direct_2026]. The pre-heat-pump bill is the post-heat-pump Rate 1 bill less the increase: `{python} dollar(post_td_rate1)` − `{python} dollar(inc_td)` = `{python} dollar(pre_td)`. The Rate HP bill is the Rate 1 bill less the overpayment: `{python} dollar(post_td_rate1)` − `{python} dollar(overpay)` = `{python} dollar(post_td_rate_hp)`. _See_ CLF and Sierra Club Response to RRU-229.
+
+Massachusetts has gone furthest. Its Department of Public Utilities has approved seasonal heat pump rates for all three of its electric distribution companies: Fitchburg Gas and Electric Light Company d/b/a Unitil (D.P.U. 23-80), Massachusetts Electric Company and Nantucket Electric Company d/b/a National Grid (D.P.U. 23-150), and NSTAR Electric Company d/b/a Eversource Energy (D.P.U. 25-55).[^230-ma] In D.P.U. 25-08-A, it directed National Grid and Unitil to add winter transmission reductions like NSTAR Electric's, starting with the 2026–2027 heating season.[^230-ma-tx] These rates cut winter distribution rates by about two-thirds, and NSTAR Electric's cuts its winter transmission rate by the same share.[^230-ma-rates] They remove much of the overpayment, but they were not designed to remove all of it. The Department approved NSTAR Electric's rate as "a reasonable solution to mitigate the potential high bills associated with heat pump implementation."[^230-mitigate]
+
+[^230-ma]: Mass. D.P.U. 25-55, [Order on Residential Seasonal Heat Pump Rates](https://pub.switch.box/madpu_Docket2555Order_2025), at 1 (July 29, 2025) ("With this action, the Department has approved seasonal heat pump rates for residential customers of all three of the Massachusetts electric utilities") [@madpu_Docket2555Order_2025]; NEEP, [_Getting the Price Signals Right: Aligning Rate Design With Heat Pump Usage_](https://pub.switch.box/neep_GettingPriceSignals_2026), at 26 (Nov. 2026) (Unitil's rate approved in D.P.U. 23-80 in June 2024; National Grid ordered to develop one in D.P.U. 23-150 in September 2024) [@neep_GettingPriceSignals_2026].
+
+[^230-ma-tx]: Mass. D.P.U. 25-08-A, [Order on Seasonal Heat Pump Rates](https://pub.switch.box/madpu_Docket2508Order_2026), at 21 (June 1, 2026) (winter transmission charges to be calculated "using the same method used to derive their winter base distribution charges") [@madpu_Docket2508Order_2026]; _see also_ [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 84:5–12 [@velez_Docket260510Direct_2026].
+
+[^230-ma-rates]: NEEP, [_Getting the Price Signals Right_](https://pub.switch.box/neep_GettingPriceSignals_2026), at 28 tbl.5 (winter distribution rates 66.7% below base for NSTAR Electric, 64.2% for National Grid and 64.7% for Unitil; NSTAR Electric's winter transmission rate 66.7% below base) [@neep_GettingPriceSignals_2026].
+
+[^230-mitigate]: Mass. D.P.U. 25-55, [Order](https://pub.switch.box/madpu_Docket2555Order_2025), at 1 ("within the context of NSTAR Electric’s current rate structure") [@madpu_Docket2555Order_2025].
+
+I recommend going further in Connecticut because the overpayment's effect here is the worst I have seen. In each state where I have modeled it, I measured the share of natural gas–heated customers that would lower their total energy bills by switching to a heat pump, first under the default rate and then under a heat pump rate that removes the overpayment:
+
+| State          | Default rate, with the overpayment | Heat pump rate, without it |
+| -------------- | ---------------------------------- | -------------------------- |
+| Maryland (BGE) | 48% | 86% |
+| New York       | 27% | 72% |
+| Rhode Island   | 16% | 86% |
+| Connecticut    | `{python} pct(a.pct_natgas_hp_bill_decrease_default)` | `{python} pct(a.pct_natgas_hp_bill_decrease_seasonal_vs_default)` |
+
+Connecticut starts lowest: under Rate 1, fewer gas-heated customers would save by switching than in any other state I have studied.[^230-states] Removing the overpayment is what moves Connecticut into line with the others, and removing only part of it would leave most of Connecticut's gas-heated customers paying more to switch.
+
+[^230-states]: [Direct Testimony and Exhibits of Juan-Pablo Velez](https://pub.switch.box/velez_Docket9888Direct_2026), Md. PSC Case No. 9888, at 43:7–8, 44:1 (Sept. 22, 2026) ("Under current Schedule R rates, only 48% of natural-gas-heated households could lower their total annual energy bills by switching to a heat pump." "Under Schedule R-HP, 86% would save by switching") [@velez_Docket9888Direct_2026]; Environmental Defense Fund et al., [Petition to Advance Rate Design Supportive of Affordable, Beneficial Electrification](https://pub.switch.box/edf_Docket24E0165Petition_2026), N.Y. PSC Case No. 24-E-0165, at 39 (May 5, 2026) ("By eliminating these overpayments, 72 percent of gas-heated households would save by upgrading to heat pumps under the modeled seasonal heat pump rate (up from 27 percent under today’s rates)") [@edf_Docket24E0165Petition_2026]; [Pre-Filed Direct Testimony of Juan-Pablo Velez](https://pub.switch.box/velez_Docket2545GEPreFiled_2026), R.I. PUC Docket No. 25-45-GE, at 42:17–18 (Apr. 16, 2026) ("only 16% of gas-heated households lowering their energy bills after making the switch. With a new HP Rate Class and HP Rate, 86% would save") [@velez_Docket2545GEPreFiled_2026]; [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 40:12, 91:6–9 [@velez_Docket260510Direct_2026].
+
 :::
 
 ## RRU-231
@@ -133,6 +282,44 @@ First, a **multifamily non-HVAC electricity correction.** ResStock systematicall
 :::
 
 ::: {.response}
+```{python}
+#| include: false
+
+mf = _load("rru_231_vars")  # rru_interrogatories/rru_231.qmd
+
+
+def ratio(x):
+    return f"{x:.2f}"
+
+
+nyri_raw, nyri_sb = SimpleNamespace(**mf.fit_nyri_raw), SimpleNamespace(**mf.fit_nyri_sb)
+all_raw, all_sb = SimpleNamespace(**mf.fit_raw), SimpleNamespace(**mf.fit_sb)
+lighting = {state: mf.end_use_ratio[state]["lighting_interior"] for state in mf.end_use_ratio}
+plug = {state: mf.end_use_ratio[state]["plug_loads"] for state in mf.end_use_ratio}
+```
+
+The evidence comes from three steps: checking ResStock against what utilities actually sell, finding the cause of the error, and finding the same cause in Connecticut.
+
+**The pattern.** Before relying on ResStock in New York and Rhode Island, I compared each utility's simulated residential electricity consumption in ResStock with the residential sales the utility reports to the U.S. Energy Information Administration on Form EIA-861.[^231-method] I call the percentage by which ResStock's consumption exceeds the utility's reported sales ResStock's "overstatement" for that utility; it is negative where ResStock comes out below the reported sales. ResStock mostly came out too high, and its overstatement was larger where there were more apartments. At Con Edison, where `{python} pct(mf.mf_share['coned'])` of ResStock's sample buildings are multifamily, ResStock's residential consumption was `{python} pct(mf.gap_raw['coned'])` above Con Edison's reported sales: an overstatement of `{python} pct(mf.gap_raw['coned'])`. At LIPA, where `{python} pct(mf.mf_share['psegli'])` are multifamily, it was `{python} pct(-mf.gap_raw['psegli'])` below LIPA's reported sales: an overstatement of −`{python} pct(-mf.gap_raw['psegli'])`. Across the `{python} mf.n_utilities_nyri` utilities in the two states, each additional percentage point of multifamily share added about `{python} f"{nyri_raw.slope:.2f}"` percentage points to ResStock's overstatement.[^231-fit]
+
+[^231-method]: National Renewable Energy Laboratory, [_ResStock 2024.2 Release: Technical Documentation_](https://pub.switch.box/nlr_ResStock20242Release_2024) (Mar. 1, 2024) [@nlr_ResStock20242Release_2024]; U.S. Energy Information Administration, [_EIA-861 Annual Electric Power Industry Report_](https://www.eia.gov/electricity/data/eia861/) (`{python} mf.eia_year` data) [@eia_EIA861AnnualElectric_2026]. For each utility with at least `{python} mf.min_buildings` ResStock sample buildings, I scaled ResStock's weighted annual residential electricity consumption (2018 weather, current building stock) to the utility's EIA-861 residential customer count and compared it with the utility's EIA-861 residential sales for the same year. The multifamily share is the share of the utility's sample buildings that ResStock classifies as multifamily.
+
+[^231-fit]: Ordinary least-squares fit of the overstatement on the multifamily share, both in percentage points, across `{python} mf.n_utilities_nyri` utilities: slope `{python} f"{nyri_raw.slope:.3f}"`, R² `{python} f"{nyri_raw.r_squared:.2f}"`, F(1, `{python} nyri_raw.df_den`) = `{python} f"{nyri_raw.f_stat:.1f}"`, one-sided p = `{python} f"{nyri_raw.p_positive:.3f}"`.
+
+**The cause.** That pointed to how ResStock models apartments. Heating and cooling should differ between apartments and houses, since apartments share walls, so I looked at everything else: lighting, plug loads and appliances. There, ResStock's apartments looked wrong. Per square foot, a ResStock apartment in New York uses `{python} ratio(lighting['NY'])` times as much electricity for interior lighting as a ResStock single-family home, `{python} ratio(plug['NY'])` times as much for plug loads, and `{python} ratio(mf.intensity_ratio['NY'])` times as much for all non-HVAC end uses together. In Rhode Island the figures are `{python} ratio(lighting['RI'])`, `{python} ratio(plug['RI'])` and `{python} ratio(mf.intensity_ratio['RI'])`.[^231-intensity] I expected an apartment to use no more electricity per square foot for these end uses than a house, and if anything less.
+
+[^231-intensity]: Each ratio is ResStock's mean multifamily kWh per square foot divided by its mean single-family kWh per square foot, statewide, at current building stock. Floor area is the midpoint of ResStock's floor-area range for each building. For a single end use, the means are over buildings with some consumption of that end use.
+
+**Connecticut.** Connecticut has the same problem, at the same size. Per square foot, ResStock's Connecticut apartments use `{python} ratio(lighting['CT'])` times as much electricity for interior lighting as its single-family homes, `{python} ratio(plug['CT'])` times as much for plug loads, and `{python} ratio(mf.intensity_ratio['CT'])` times as much for all non-HVAC end uses together.[^231-ct] Because the cause of the overstatement in New York and Rhode Island is present in Connecticut too, I applied the same correction here.
+
+[^231-ct]: Calculated the same way as the New York and Rhode Island ratios, over all of ResStock's Connecticut sample buildings.
+
+**The correction.** I scaled each multifamily building's non-HVAC end uses down to the single-family per-square-foot level, one end use at a time, and left heating and cooling unchanged.[^231-jpv2] In New York and Rhode Island, this removed the link between multifamily share and overstatement. Each additional percentage point of multifamily share had added about `{python} f"{nyri_raw.slope:.2f}"` percentage points to ResStock's overstatement before the correction. After it, each point added about `{python} f"{nyri_sb.slope:.2f}"`, too little to distinguish from no relationship at all. Con Edison's overstatement fell from `{python} pct(mf.gap_raw['coned'])` to `{python} pct(mf.gap_sb['coned'])`.[^231-after]
+
+[^231-jpv2]: [Ex. JPV-2, Data Sources and Methodology](https://pub.switch.box/velez_Docket260510JPV2_2026), at 3 (Oct. 21, 2026) [@velez_Docket260510JPV2_2026].
+
+[^231-after]: The same fit, on the corrected consumption: slope `{python} f"{nyri_sb.slope:.3f}"`, R² `{python} f"{nyri_sb.r_squared:.2f}"`, F(1, `{python} nyri_sb.df_den`) = `{python} f"{nyri_sb.f_stat:.1f}"`, two-sided p = `{python} f"{nyri_sb.p_nonzero:.2f}"`. Adding Connecticut's two utilities with at least `{python} mf.min_buildings` sample buildings, Eversource and United Illuminating, gives a slope of `{python} f"{all_raw.slope:.3f}"` before the correction (one-sided p = `{python} f"{all_raw.p_positive:.3f}"`) and `{python} f"{all_sb.slope:.3f}"` after it (two-sided p = `{python} f"{all_sb.p_nonzero:.2f}"`).
+
 :::
 
 ## RRU-232
@@ -170,6 +357,30 @@ First, a **multifamily non-HVAC electricity correction.** ResStock systematicall
 :::
 
 ::: {.response}
+The question assumes that the analysis uses a single AESC value of \$69/kW-year for both distribution and transmission marginal costs. It does not. I used two separate marginal costs, one for each function, and each comes from a different source.
+
+**Distribution: the Company's MCOS study.** The marginal distribution cost is the Company's own. It is the system-wide marginal cost of distribution substations and trunkline feeders, \$20.17/kW-year, from Table 3 of the Company's marginal cost of service (MCOS) study, grossed up for secondary losses to \$21.22/kW-year. I allocated it to hours with the Company's own month-hour allocation from its response to OCC-863.[^232-dist] The 0.258 ¢/kWh upstream distribution floor on page 62 is also the Company's MCOS figure.[^232-floor] I did not use AESC for distribution in any part of the analysis.
+
+[^232-dist]: [Direct Testimony of Juan-Pablo Velez on behalf of Conservation Law Foundation and Sierra Club](https://pub.switch.box/velez_Docket260510Direct_2026) ("Velez Direct"), at 14:14–21 (Oct. 21, 2026) ("Those costs start from the Company’s system-wide marginal upstream distribution cost of \$20.17/kW-year, grossed up for secondary losses to \$21.22/kW-year."), 15 n.8 [@velez_Docket260510Direct_2026]; [Ex. JPV-2](https://pub.switch.box/velez_Docket260510JPV2_2026), Section 1, at 3, and Section 3, at 8 [@velez_Docket260510JPV2_2026]; Direct Testimony of Amparo Nieto on behalf of The Connecticut Light and Power Company d/b/a Eversource Energy ("Nieto Direct"), Exhibit CLP-MCOS-2, _Marginal Distribution Cost of Service Study 2026–2031_, at 7 tbl.3 (July 14, 2026) ("Total Annualized Marginal Station Cost (\$/kW-yr) . . . \$20.17," system-wide average) [@clp_Docket260510Exhibit_2026e].
+
+[^232-floor]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 59:13–15, 59 n.63, 62:10–11 [@velez_Docket260510Direct_2026].
+
+**Transmission: AESC 2024.** The \$69/kW-year is used only for bulk transmission.[^232-tx] It is AESC 2024's avoided cost of Pool Transmission Facilities (PTF), the regional transmission network that all load in New England pays for.[^232-ptf] It is not a bundled value. AESC states that it "only include[s] regional transmission costs" and "does not include more localized transmission costs or any distribution costs."[^232-only]
+
+[^232-tx]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 15:6–9 ("The annual cost is the avoided Pool Transmission Facility cost of \$69/kW-year (2024 dollars) from the 2024 Avoided Energy Supply Components study"), 62:11–14 [@velez_Docket260510Direct_2026]; [Ex. JPV-2](https://pub.switch.box/velez_Docket260510JPV2_2026), Section 1, at 3 ("For **bulk transmission**, I used the avoided Pool Transmission Facility cost of \$69/kW-year"), and Section 3, Step 1, at 6 [@velez_Docket260510JPV2_2026].
+
+[^232-ptf]: Synapse Energy Economics, [_Avoided Energy Supply Components in New England: 2024 Report_](https://pub.switch.box/synapse_AvoidedEnergySupply_2024) ("AESC 2024"), at 282 ("All load in New England pays for PTFs. These costs are in addition to those that individual utilities pay to local facilities in the local networks."), 283 (deriving \$734 per kW of regional transmission investment times a 9.4 percent carrying charge, "or \$69 per kW-year (2024 dollars)") (May 24, 2024) [@synapse_AvoidedEnergySupply_2024].
+
+[^232-only]: [AESC 2024](https://pub.switch.box/synapse_AvoidedEnergySupply_2024) at 6 tbl.1 n.11 ("“Regional Transmission (PTF)” values only include regional transmission costs. This cost does not include more localized transmission costs or any distribution costs. These other avoided costs may be specifically calculated in each jurisdiction."), 9 tbl.3 n.11 (the same note for the category labeled "Regional T&D (PTF)"), 17 (distinguishing "three main types of avoided T&D: regional transmission (i.e. regional pooled facilities (PTF)), local transmission, and local distribution") [@synapse_AvoidedEnergySupply_2024].
+
+I used AESC for bulk transmission because the Company's MCOS study does not estimate a marginal transmission cost. It is a study of marginal distribution costs only, and the Company has confirmed that "[t]he Marginal cost of transmission was not computed for this rate design."[^232-nomc] AESC 2024 is the standard source for this cost in New England. The Company sponsors the study, and its 2025–2027 Conservation and Load Management Plan uses the AESC 2024 avoided Pooled Transmission Facilities value to screen its energy efficiency programs.[^232-clm] In AESC's survey of New England utilities, the Company values avoided transmission at the AESC PTF value and avoided distribution at a separate, utility-specific value, the same split my analysis uses.[^232-survey]
+
+[^232-nomc]: [CL&P Response to CLF-SC-026](https://pub.switch.box/clp_Docket260510Responses_2026a), at 1 (Oct. 21, 2026) [@clp_Docket260510Responses_2026a]; _see also_ [CLF and Sierra Club Response to CIEC-7(a)](https://pub.switch.box/clf_Docket260510Responses_2026), at 1–2 (Nov. 16, 2026) [@clf_Docket260510Responses_2026].
+
+[^232-clm]: [AESC 2024](https://pub.switch.box/synapse_AvoidedEnergySupply_2024) at 4 (listing "Eversource (Connecticut Light and Power . . .)" among the sponsors) [@synapse_AvoidedEnergySupply_2024]; CL&P et al., [_2025–2027 Conservation & Load Management Plan_](https://pub.switch.box/clp_20252027Conservation_2024), at 178 ("The electric and fossil fuel avoided costs are based on a regional avoided energy supply cost study completed in 2024 for New England (‘2024 AESC’)"), 181 (Figure 62 lists "Pooled Transmission Facilities" at "\$70.0" per kW, sourced to "2024 AESC," on a "Connecticut counterfactual 1 using a 15-year levelized basis; all values are in 2024 dollars") (Nov. 1, 2024) [@clp_20252027Conservation_2024].
+
+[^232-survey]: [AESC 2024](https://pub.switch.box/synapse_AvoidedEnergySupply_2024) at 288 tbl.130 (for Eversource CT, avoided distribution of "\$14.05/kW (2018\$)" and avoided transmission that "Applies \$1.03 \$/kW-Yr in addition to \$94/kW-yr," the AESC 2018 PTF value) [@synapse_AvoidedEnergySupply_2024].
+
 :::
 
 ## RRU-233
@@ -209,4 +420,51 @@ First, a **multifamily non-HVAC electricity correction.** ResStock systematicall
 :::
 
 ::: {.response}
+```{python}
+#| include: false
+
+c1 = _load("ciec_1_vars")  # ciec_requests/ciec_request_1.qmd
+
+
+def million(x, digits=1):
+    return f"${x / 1e6:,.{digits}f} million"
+
+
+# Rate Year residential billed sales (MWh): Rate 1 + Rate 5 + Rate 7, Exhibit CLP-RATES-2 at 3,
+# as in ciec_responses.qmd.
+RESIDENTIAL_MWH = 8_716_958.14 + 1_593_008.20 + 9_126.89
+existing = int(c1.existing_customers)
+other_customers = c1.rate_year_customers - existing
+shortfall_233 = c2d.annual_total_shortfall
+per_customer_233 = shortfall_233 / other_customers
+per_kwh_233 = shortfall_233 / (RESIDENTIAL_MWH * 1000)
+
+# Illustrative opt-in case: an order of magnitude fewer enrollees (CIEC-1(a) notes).
+OPT_IN_SHARE = 0.1
+```
+
+The rate impact comes only from _existing_ heat pump customers. As explained in my response to RRU-229, _new_ heat pump customers enrolled at the time of installation would pay slightly more T&D revenue than they did before, not less.
+
+Auto-enrolling existing heat pump customers is a one-time event. I estimate that about `{python} num(existing)` existing heat pump customers, those who have received a heat pump rebate through Energize CT, would be switched from Rate 1 to Rate HP at the start of the first rate year. My response to CIEC-1(b) explains how I arrived at that number. Each would pay `{python} dollar(c1.dec_total, 2)` a year less: `{python} dollar(c1.dec_dist, 2)` in distribution and `{python} dollar(c1.dec_tx, 2)` in transmission. That is the overpayment Rate HP is designed to remove.
+
+The total is **`{python} million(c2d.annual_dist_shortfall)`** in distribution and **`{python} million(c2d.annual_tx_shortfall)`** in transmission, or **`{python} million(shortfall_233)`** a year. Recovered from the rest of the residential class, that comes to about `{python} dollar(per_customer_233)` a year (`{python} dollar(per_customer_233 / 12, 2)` a month) for each of the other `{python} num(other_customers)` residential customers, or about `{python} cents(per_kwh_233, 2)` per kWh of residential sales.[^233-calc] Because the enrollment happens once, this is a one-time adjustment to rates. It does not grow in later years, and new heat pump customers enrolled afterward would add slightly to revenue rather than reduce it.
+
+Other residential customers would pick up this revenue because they used to pay it, before existing heat pump customers took it on. Every customer pays a share of the embedded cost of the existing T&D system. That cost is sunk: it was incurred when the system was built, and it stays the same no matter how much electricity any customer uses today. When a customer installs a heat pump under Rate 1, their T&D charges go up by `{python} dollar(inc_td)` a year, but the heat pump causes only `{python} dollar(inc_mc, 2)` a year in new T&D costs, on average. The remaining `{python} dollar(overpay)` goes toward the existing system. That system costs no more than it did before, so the average heat pump customer has effectively taken `{python} dollar(overpay)` a year of embedded costs off everyone else, who now pay that much less (CIEC-4(b)). Together, the `{python} num(existing)` existing heat pump customers have picked up `{python} million(shortfall_233)` a year of other customers' embedded costs this way. Moving these customers to Rate HP releases those costs back to the residential customers who paid them before heat pump customers started subsidizing them (CIEC-2(b) and CIEC-5(b)).
+
+The full derivation, year by year, is in my response to CIEC-1(a) and (b) and in CIEC-1 Attachment 1.[^233-workbook] My response to CIEC-2(d) explains how the shortfall would be recovered between rate cases. It also explains how to avoid most of that shortfall by setting Rate 1 and Rate HP in this case using billing determinants that already place these customers on Rate HP.
+
+[^233-calc]: `{python} num(existing)` customers × `{python} dollar(c1.dec_total, 2)` = `{python} dollar(shortfall_233)`. Per customer: ÷ `{python} num(other_customers)`, the `{python} num(c1.rate_year_customers)` residential customers the Company filed for the Rate Year less the `{python} num(existing)` moving to Rate HP. Per kWh: ÷ `{python} num(RESIDENTIAL_MWH)` MWh of Rate Year residential billed sales (Rate 1, Rate 5 and Rate 7). Davis-Parsons Direct, [Exhibit CLP-RATES-2](https://pub.switch.box/clp_Docket260510Exhibit_2026g) at 3 [@clp_Docket260510Exhibit_2026g]. The per-kWh figure spreads the shortfall over all residential sales. Recovering it from Rate 1 alone, without the sales of customers moving to Rate HP, would raise it slightly.
+
+[^233-workbook]: [CIEC-1 Attachment 1, `CIEC-1a_rate_hp_revenue_reduction.xlsx`](https://drive.google.com/file/d/1PpbYFGIe1o-Wqbucw4jIQOzvYSG75kw-/view), sheet `revenue` (per-customer decrease in row 4) and sheet `enrollment`, table "Existing customers" [@velez_Docket260510CIEC1_2026].
+
+Massachusetts chose to auto-enroll its existing heat pump customers and accept the resulting shortfall. When its utilities rolled out seasonal heat pump rates, they auto-enrolled every customer who had received a Mass Save heat pump rebate, more than 100,000 customers in the first year.[^233-ma] The Department of Public Utilities has since approved such rates for all three of the state's electric distribution companies and extended winter transmission reductions to two of them (see my response to RRU-230).
+
+[^233-ma]: NEEP, [_Getting the Price Signals Right: Aligning Rate Design With Heat Pump Usage_](https://pub.switch.box/neep_GettingPriceSignals_2026), at 27 (Nov. 2026) ("Any customer that received a heat pump rebate through Mass Save was automatically enrolled. In the first year, this led to more than 100,000 residents enrolling in the rate.") [@neep_GettingPriceSignals_2026].
+
+If the Authority wants a smaller impact, it could simply make Rate HP available to existing heat pump customers without auto-enrolling them en masse. I would then expect enrollment, and so the rate impact, to be an order of magnitude smaller, because each customer would have to learn of the rate and apply on their own. Opt-in heat pump rates elsewhere have drawn very little participation. Central Maine Power's seasonal heat pump rate pilot peaked at 3,134 customers, well under its 5,000-customer cap. Con Edison's Steady Use Rate, designed to save a typical heat pump customer roughly \$500 a year, had enrolled only about 500 households as of December 2025, barely 1% of the more than 40,000 heat pumps its customers have installed.[^233-opt-in] At a tenth of the auto-enrollment figure, the impact would be about `{python} million(OPT_IN_SHARE * shortfall_233)` a year, or about `{python} dollar(OPT_IN_SHARE * per_customer_233, 2)` a year (`{python} dollar(OPT_IN_SHARE * per_customer_233 / 12, 2)` a month) for each other residential customer. The trade-off is that the other nine in ten existing heat pump customers would keep overpaying `{python} dollar(c1.dec_total)` a year under Rate 1.
+
+[^233-opt-in]: Me. P.U.C. Docket No. 2022-00152, Central Maine Power Company, _Final Report_, Attachment 1 at 2 (Dec. 5, 2025) (3,134 customers enrolled in the Seasonal Heat Pump rate in December 2024, net of disenrollments) [@cmp_Docket202200152Final_2025]; Me. P.U.C. Docket No. 2021-00325, [_Order Approving Seasonal Rate_](https://pub.switch.box/mepuc_Docket202100325Order_2022a), at 2 (Oct. 26, 2022) (pilot rate "would be available to no more than 5,000 customers") [@mepuc_Docket202100325Order_2022a]; Mona Zhang, ["How NY heat pump users got stuck with higher bills,"](https://pub.switch.box/zhang_HowNYHeat_2026) _E&E News_ (Mar. 3, 2026) (Con Edison: "only about 500 households — barely 1 percent" enrolled in the Steady Use Rate as of December, of "more than 40,000 heat pumps" installed) [@zhang_HowNYHeat_2026].
+
+Whatever the Authority decides for existing heat pump customers, two other decisions matter more: adopting a rate that removes most of the overpayment and auto-enrolling new heat pump customers at the time of installation. Those decide whether switching to a heat pump makes financial sense for the customers that have not yet switched, and so whether heat pump adoption can reach the pace that Connecticut's climate goals require. Neither raises other customers' rates: new heat pump customers on Rate HP pay slightly more T&D revenue than before, not less (RRU-229). The choice for existing customers is a narrower question of fairness: it is about whether most of the customers that have _already_ switched will keep overpaying (unless they voluntarily opt in to Rate HP).
+
 :::

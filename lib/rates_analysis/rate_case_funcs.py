@@ -50,6 +50,37 @@ if TYPE_CHECKING:
 
 S3_BASE = "s3://data.sb/switchbox/cairo/outputs/hp_rates"
 MONTH_ORDER = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+DEFAULT_STANDARD_TZ = "EST"
+
+
+def _to_local_standard[FrameT: (pl.DataFrame, pl.LazyFrame)](
+    frame: FrameT,
+    *,
+    tz: str = DEFAULT_STANDARD_TZ,
+    naive_tz: str = "UTC",
+    col: str = "timestamp",
+) -> FrameT:
+    """Convert *col* to the utility's local standard time zone (tz-aware).
+
+    CAIRO bills use local *standard* time months (fixed offset, no DST; e.g.
+    ``"EST"`` = UTC-5 for Eastern utilities). ``billing_kwh_8760.parquet``
+    timestamps come in two flavours:
+
+    - naive (older runs): wall-clock UTC, so interpret as *naive_tz* (``"UTC"``)
+      and convert to *tz*.
+    - tz-aware (newer runs, already in the standard zone): convert to *tz*
+      (a no-op when the zone already matches).
+
+    Take ``dt.month()`` / ``dt.hour()`` only after this conversion, so monthly
+    kWh covers the same hours as monthly bills.
+    """
+    dtype = frame.collect_schema()[col]
+    if not isinstance(dtype, pl.Datetime):
+        raise TypeError(f"Column {col!r} must be Datetime, got {dtype}.")
+    expr = pl.col(col)
+    if dtype.time_zone is None:
+        expr = expr.dt.replace_time_zone(naive_tz)
+    return cast(FrameT, frame.with_columns(expr.dt.convert_time_zone(tz).alias(col)))
 
 
 # --- Loading -----------------------------------------------------------------
@@ -195,9 +226,19 @@ def load_billing_kwh_8760(state: str, utility: str, batch: str, segment: str) ->
     LazyFrame with ``bldg_id``, ``timestamp``, and ``grid_cons_kwh`` (post-PV-
     netting grid consumption, floored at 0).
 
-    Timestamps are returned as-is (UTC in current CAIRO output). Callers that
-    join against local-time marginal costs should shift by the appropriate UTC
-    offset before joining.
+    Timestamps are returned as-is, and their convention depends on when the
+    run was written:
+
+    - Older runs store ``timestamp`` as **naive UTC** (e.g. ``2025-01-01
+      05:00`` is midnight EST on Jan 1).
+    - Newer runs store ``timestamp`` **tz-aware in the utility's local
+      standard zone** (fixed offset, no DST; ``"EST"`` for Eastern utilities).
+
+    CAIRO bills on local standard-time months, so never take ``dt.month()`` /
+    ``dt.hour()`` on the raw column. :func:`weighted_avg_monthly` handles both
+    conventions. Callers that join against naive local-time marginal costs
+    (:func:`building_delivery_mc_8760`, :func:`sum_monthly_peak_offpeak_kwh`)
+    currently assume the naive-UTC convention.
     """
     import polars as pl
 
@@ -248,12 +289,18 @@ def weighted_avg_monthly(
     kwh_8760: pl.LazyFrame,
     bldg_ids: list[int],
     weights: pl.DataFrame,
+    *,
+    tz: str = DEFAULT_STANDARD_TZ,
 ) -> pl.DataFrame:
     """Weighted-average monthly kWh for a set of buildings.
 
     Sums each building's hourly kWh to monthly totals, then takes the weighted
     average across buildings. Replaces notebook-local functions that read
     ``elec_grid_kwh`` from master bills.
+
+    Months are local standard-time months in *tz* (the months CAIRO bills
+    on): naive timestamps are read as UTC, tz-aware ones are converted (see
+    :func:`load_billing_kwh_8760`).
 
     Parameters
     ----------
@@ -263,6 +310,8 @@ def weighted_avg_monthly(
         Building IDs to include (one population).
     weights
         DataFrame with ``bldg_id`` and ``weight`` columns.
+    tz
+        The utility's local standard time zone (fixed offset, no DST).
 
     Returns
     -------
@@ -275,7 +324,7 @@ def weighted_avg_monthly(
 
     monthly_per_bldg = cast(
         pl.DataFrame,
-        kwh_8760.filter(pl.col("bldg_id").is_in(bldg_ids))
+        _to_local_standard(kwh_8760.filter(pl.col("bldg_id").is_in(bldg_ids)), tz=tz)
         .with_columns(pl.col("timestamp").dt.month().alias("_month_num"))
         .group_by("bldg_id", "_month_num")
         .agg(pl.col("grid_cons_kwh").sum().alias("kwh"))
@@ -294,8 +343,17 @@ def weighted_avg_monthly(
     )
 
 
-def sum_8760_to_monthly(hourly: pl.DataFrame, value_col: str = "kwh") -> pl.DataFrame:
+def sum_8760_to_monthly(
+    hourly: pl.DataFrame,
+    value_col: str = "kwh",
+    *,
+    tz: str = DEFAULT_STANDARD_TZ,
+    naive_tz: str | None = None,
+) -> pl.DataFrame:
     """Sum an 8760-row hourly series to 12 monthly totals.
+
+    Months are local standard-time months in *tz*. Tz-aware timestamps are
+    converted to *tz*; naive ones are read as *naive_tz*.
 
     Parameters
     ----------
@@ -303,6 +361,14 @@ def sum_8760_to_monthly(hourly: pl.DataFrame, value_col: str = "kwh") -> pl.Data
         DataFrame with ``timestamp`` and *value_col*.
     value_col
         Column to sum within each month.
+    tz
+        The utility's local standard time zone (fixed offset, no DST).
+    naive_tz
+        Zone a naive ``timestamp`` is in. Default ``None`` means it is already
+        local standard time (*tz*), which is what
+        :func:`building_delivery_mc_8760` returns. Pass ``"UTC"`` for raw
+        naive CAIRO hourly data (e.g. :func:`weighted_avg_hourly` output from
+        an older run).
 
     Returns
     -------
@@ -314,7 +380,8 @@ def sum_8760_to_monthly(hourly: pl.DataFrame, value_col: str = "kwh") -> pl.Data
 
     month_num_to_label = {i + 1: m for i, m in enumerate(MONTH_ORDER)}
     return (
-        hourly.with_columns(pl.col("timestamp").dt.month().alias("_month_num"))
+        _to_local_standard(hourly, tz=tz, naive_tz=tz if naive_tz is None else naive_tz)
+        .with_columns(pl.col("timestamp").dt.month().alias("_month_num"))
         .group_by("_month_num")
         .agg(pl.col(value_col).sum())
         .sort("_month_num")

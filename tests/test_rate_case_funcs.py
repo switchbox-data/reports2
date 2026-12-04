@@ -6,6 +6,7 @@ Includes tests for fair_rate_heating_types, FAIR_RATE_POPULATIONS.
 from __future__ import annotations
 
 import math
+from datetime import UTC, datetime, timedelta, timezone
 from typing import cast
 
 import polars as pl
@@ -392,6 +393,118 @@ def test_normalize_peak_split_rejects_month_mismatch() -> None:
     monthly = pl.DataFrame({"month_label": MONTH_ORDER[:6], "kwh": [500.0] * 6})
     with pytest.raises(ValueError, match="month_label mismatch"):
         rate_case_funcs.normalize_peak_split_to_monthly(peak_split, monthly)
+
+
+# ---------------------------------------------------------------------------
+# Monthly rollups of CAIRO hourly kWh: local standard-time (EST) months
+# ---------------------------------------------------------------------------
+
+_EST = timezone(timedelta(hours=-5))
+_FLAT_RATE = 0.16335  # $/kWh
+
+
+def _synthetic_kwh_8760(*, tz_aware: bool) -> pl.LazyFrame:
+    """Two buildings x 8760 hours of calendar-2025 EST, CAIRO-shaped.
+
+    ``tz_aware=False`` mimics older runs (naive UTC); ``True`` mimics newer runs
+    (tz-aware ``"EST"``). Both describe the same instants and loads.
+    """
+    start_est = datetime(2025, 1, 1, tzinfo=_EST)
+    hours = [start_est + timedelta(hours=h) for h in range(8760)]
+    rows: dict[str, list] = {"bldg_id": [], "timestamp": [], "grid_cons_kwh": []}
+    for bldg_id, scale in [(1, 1.0), (2, 3.0)]:
+        for h, ts in enumerate(hours):
+            rows["bldg_id"].append(bldg_id)
+            rows["timestamp"].append(ts)
+            # Distinct, non-uniform load so misassigned hours change month sums.
+            rows["grid_cons_kwh"].append(scale * (1.0 + (h % 24) / 10.0 + (h % 7) / 100.0))
+    df = pl.DataFrame(rows, schema_overrides={"timestamp": pl.Datetime("us", "UTC")})
+    if tz_aware:
+        df = df.with_columns(pl.col("timestamp").dt.convert_time_zone("EST"))
+    else:
+        df = df.with_columns(pl.col("timestamp").dt.replace_time_zone(None))
+    return df.lazy()
+
+
+_WEIGHTS = pl.DataFrame({"bldg_id": [1, 2], "weight": [1.0, 3.0]})
+
+
+def _expected_est_monthly_kwh(kwh_8760: pl.LazyFrame) -> dict[str, float]:
+    """Weighted-average monthly kWh on EST months, computed with plain datetimes."""
+    df = cast(pl.DataFrame, kwh_8760.collect())
+    weights = dict(_WEIGHTS.iter_rows())
+    totals = dict.fromkeys(MONTH_ORDER, 0.0)
+    for bldg_id, ts, kwh in df.iter_rows():
+        instant = ts if ts.tzinfo is not None else ts.replace(tzinfo=UTC)
+        month = MONTH_ORDER[instant.astimezone(_EST).month - 1]
+        totals[month] += kwh * weights[bldg_id]
+    total_weight = sum(weights.values())
+    return {m: v / total_weight for m, v in totals.items()}
+
+
+def test_weighted_avg_monthly_naive_utc_matches_tz_aware_est() -> None:
+    naive = rate_case_funcs.weighted_avg_monthly(_synthetic_kwh_8760(tz_aware=False), [1, 2], _WEIGHTS)
+    aware = rate_case_funcs.weighted_avg_monthly(_synthetic_kwh_8760(tz_aware=True), [1, 2], _WEIGHTS)
+    assert naive["month_label"].to_list() == MONTH_ORDER
+    assert naive["kwh"].to_list() == pytest.approx(aware["kwh"].to_list())
+
+
+def test_sum_8760_to_monthly_naive_utc_matches_tz_aware_est() -> None:
+    def hourly(tz_aware: bool) -> pl.DataFrame:
+        lf = _synthetic_kwh_8760(tz_aware=tz_aware).filter(pl.col("bldg_id") == 1)
+        return cast(pl.DataFrame, lf.collect()).rename({"grid_cons_kwh": "kwh"})
+
+    naive = rate_case_funcs.sum_8760_to_monthly(hourly(False), naive_tz="UTC")
+    aware = rate_case_funcs.sum_8760_to_monthly(hourly(True))
+    assert naive["kwh"].to_list() == pytest.approx(aware["kwh"].to_list())
+
+
+def test_sum_8760_to_monthly_default_treats_naive_as_local() -> None:
+    """Naive input defaults to local standard time (building_delivery_mc_8760 output)."""
+    hourly = pl.DataFrame(
+        {
+            "timestamp": [datetime(2025, 1, 31, 23), datetime(2025, 2, 1, 0)],
+            "mc_tx_dollars": [1.0, 10.0],
+        }
+    )
+    out = rate_case_funcs.sum_8760_to_monthly(hourly, "mc_tx_dollars")
+    by_month = dict(zip(out["month_label"].cast(pl.String), out["mc_tx_dollars"], strict=True))
+    assert by_month == {"Jan": 1.0, "Feb": 10.0}
+
+
+@pytest.mark.parametrize("tz_aware", [False, True])
+def test_flat_rate_bill_over_monthly_kwh_equals_rate(tz_aware: bool) -> None:
+    """A flat-rate bill on EST months divided by the helper's monthly kWh is the rate every month."""
+    kwh_8760 = _synthetic_kwh_8760(tz_aware=tz_aware)
+    bills = {m: _FLAT_RATE * kwh for m, kwh in _expected_est_monthly_kwh(kwh_8760).items()}
+
+    monthly = rate_case_funcs.weighted_avg_monthly(kwh_8760, [1, 2], _WEIGHTS)
+
+    for row in monthly.iter_rows(named=True):
+        assert bills[row["month_label"]] / row["kwh"] == pytest.approx(_FLAT_RATE, rel=1e-12)
+
+
+@pytest.mark.parametrize("tz_aware", [False, True])
+def test_last_hour_of_january_est_lands_in_january(tz_aware: bool) -> None:
+    """2025-01-31 23:00 EST (naive UTC 2025-02-01 04:00) belongs to January."""
+    if tz_aware:
+        ts = pl.Series([datetime(2025, 1, 31, 23)]).dt.replace_time_zone("EST")
+    else:
+        ts = pl.Series([datetime(2025, 2, 1, 4)])
+    kwh_8760 = pl.DataFrame({"bldg_id": [1], "timestamp": ts, "grid_cons_kwh": [5.0]}).lazy()
+
+    monthly = rate_case_funcs.weighted_avg_monthly(kwh_8760, [1], _WEIGHTS)
+    assert monthly["month_label"].cast(pl.String).to_list() == ["Jan"]
+    assert monthly["kwh"].to_list() == [5.0]
+
+    hourly = cast(pl.DataFrame, kwh_8760.collect()).rename({"grid_cons_kwh": "kwh"})
+    summed = rate_case_funcs.sum_8760_to_monthly(hourly, naive_tz="UTC")
+    assert summed["month_label"].cast(pl.String).to_list() == ["Jan"]
+
+
+def test_to_local_standard_rejects_non_datetime() -> None:
+    with pytest.raises(TypeError, match="must be Datetime"):
+        rate_case_funcs._to_local_standard(pl.DataFrame({"timestamp": ["2025-01-01"]}))
 
 
 # ---------------------------------------------------------------------------

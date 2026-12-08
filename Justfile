@@ -145,10 +145,24 @@ drive-sheet *args:
 doc-edit *args:
     uv run python -m lib.data.gdoc "$@"
 
-# Write a new Google Doc from a Markdown file (private; refuses if a Doc of that name is there; --update keeps the same URL, --trash makes a new one)
+# Write a new Google Doc from a Markdown file in Switchbox house style (private; refuses if a Doc of that name is there; --update keeps the same URL, --trash makes a new one; --no-house-style for plain pandoc styles)
 [positional-arguments]
 drive-create-doc *args:
     uv run python -m lib.data.gdrive create-doc "$@"
+
+# e.g. just doc-style <doc url> --dry-run
+# Bring an existing Google Doc into Switchbox house style: template fonts, tables, captions, Source lines, links (formatting only; keeps text and comments)
+[positional-arguments]
+doc-style *args:
+    uv run python -m lib.data.house_style apply "$@"
+
+# Put a Word file into Switchbox house style by a round trip through Google Docs (drafts only: tracked changes and comments are lost)
+doc-style-docx path_in path_out:
+    uv run python -m lib.data.house_style docx "{{ path_in }}" "{{ path_out }}"
+
+# Rebuild lib/just/templates/switchbox_doc.docx (the house-style Word reference doc) from the Switchbox Document Template; commit the result
+doc-style-build:
+    uv run python -m lib.just.templates.build_switchbox_doc
 
 # Check credentials, Zotero write access, collections, tools and push access to the short-link repo
 sources-doctor:

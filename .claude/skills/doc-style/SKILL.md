@@ -1,0 +1,113 @@
+---
+name: doc-style
+description: >-
+  Write and format documents in Switchbox house style (the "Switchbox Document Template" style guide: Lora body, IBM
+  Plex Sans headings, house tables, numbered table and figure titles, Source lines, link and accent colors), as a
+  Google Doc or a Word file. Use whenever writing a new Google Doc or .docx for people (memo, proposal, explainer,
+  one-pager, data request, write-up), and when the user asks to make an existing Google Doc or Word file follow house
+  style, match the template, use our fonts, fix the formatting, clean up the tables, or "make it look like a Switchbox
+  doc". Covers `just doc-style`, `doc-style-docx`, `doc-style-build`, `lib/data/house_style.py` and the house
+  reference doc. Not for filed testimony or interrogatory responses, which keep their own formats.
+---
+
+# Switchbox house style for Docs and Word files
+
+The house look lives in **Switchbox Document Template**
+([Admin shared drive](https://docs.google.com/document/d/1tjOHIEB3MeW_i8UIaFwtfoHa0xeiG3c4wY25ummq-wM/edit)), the Doc
+behind New › Google Doc › From a template. It has three layers, and the tools handle the first two:
+
+1. **Named styles** (Normal text, Title, Subtitle, Heading 1–6). Read live from the template.
+2. **Formatting a named style cannot hold**: tables, caption leads, Source lines, links, footnote numbers, list spacing.
+   Specified in `lib/data/house_style.py`.
+3. **Writing rules** (below). Yours to follow when you write and to check when you review.
+
+Uses the Google login of the `google-drive` skill (`just google-login`). Read that skill for Drive safety rules
+(private by default, refuse to overwrite, dry runs).
+
+## Which case are you in?
+
+| The task                                              | Do this                                                                                                                                                               |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| New **Google Doc** written from the conversation      | Markdown per the conventions below, then `just drive-create-doc <folder> <file.md>`. House style is applied for you.                                                  |
+| New **Word file** (stays Word, may never be on Drive) | `quarto pandoc -f markdown -t docx --reference-doc lib/just/templates/switchbox_doc.docx --lua-filter lib/just/templates/filters/switchbox_doc.lua -o out.docx in.md` |
+| Existing **Google Doc** to bring into house style     | Comments check, `just doc-style <doc> --dry-run`, go-ahead, `just doc-style <doc>`, then the writing-rules review.                                                    |
+| Existing **Word file** to bring into house style      | `just doc-style-docx <in.docx> <out.docx>` (drafts only; see below), then the writing-rules review.                                                                   |
+| The template changed                                  | `just doc-style-build`, check the diff of `lib/just/templates/switchbox_doc.docx`, commit it.                                                                         |
+| Testimony or interrogatory responses                  | Not this skill: `expert-testimony` and `interrogatory-response` have their own filing formats.                                                                        |
+
+Why new Google Docs go through Markdown → .docx → Drive import rather than being built through the Docs API: pandoc and
+Google's own importer already handle headings, lists, tables and footnotes, and the formatting pass afterwards leaves the
+Doc indistinguishable from one made natively. One Markdown source then serves both outputs.
+
+## Markdown conventions (so the tools can find each element)
+
+- **Table and figure titles** are Heading 5 and start with a number: `##### Table 1: Peak load by feeder` directly
+  above the table, `##### Figure 2: Winter headroom` above the image. The "Table 1:" lead turns CARROT. A caption without
+  a number (photos, or a doc with no cross-references) is a plain `##### Caption`.
+- **Source line** directly after each data table or figure: `Source: Eversource response to SC-2-14.` It becomes IBM
+  Plex Sans 9, grey. Illustrative numbers say so here (`Source: Illustrative values, not utility data.`).
+- **Row labels** in a table's first column are bold (`**Summer rating**`); number columns are right-aligned (`---:`).
+- **Column widths.** In a table with any line over 72 characters, the dashes under each header set the column's
+  relative width, so size them on purpose. The Google pass widens columns where a word would break, but it keeps any
+  widths that already fit.
+- **Notes to the reader or missing data** go in [square brackets], never in italics or highlight.
+- Headings: `#` for the document title (Heading 1), `##` sections, `###` subsections. Use `####` only if needed; never
+  use `#####` for anything but table and figure titles.
+
+## Writing rules (from the template's style guide)
+
+- Italics only to emphasize a few words within a sentence; never a whole title or paragraph.
+- No ALL CAPS text; capitalization is a style decision made at layout.
+- A bold lead-in for a list item or paragraph ends in a colon or period: **Current headroom:** … or **Current headroom.** …
+- Graphics need permission: data charts and tables with attribution are fine; photos and other images must be public
+  domain, Creative Commons, or explicitly permitted, with the required credit.
+- Keep the data behind every table and chart available (a Google Sheet or Excel file), so it can be remade in the
+  report style later.
+- Links are written as normal Markdown links; the tools color them.
+
+## What the tools do
+
+`lib/data/house_style.py`, `apply_house_style(ref, dry_run=False)`. One revision-checked batch, formatting only (no
+text changes, so comments and suggestions survive). It is idempotent: a second run reports "ALREADY IN HOUSE STYLE".
+
+| Element               | House style                                                                                                                                                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Named styles          | Copied from the template (`updateNamedStyle`): body Lora 11 on 120% line spacing, 12 pt after; headings IBM Plex Sans.                                                                                                              |
+| One-off fonts in text | Cleared, so the named style shows (table cells, Source lines and caption leads excepted).                                                                                                                                           |
+| Tables                | IBM Plex Sans 10; header row Plex Medium with a 2.25 pt black rule above and 0.5 pt black rule below; 0.5 pt grey (#999999) rules between rows; no vertical rules; 2.88 pt cell padding; single-spaced cells; bold row labels kept. |
+| Column widths         | Only where a word would break: longest word per column plus padding, the rest shared by how much text each column holds.                                                                                                            |
+| Table/figure titles   | Heading 5 (grey, bold Plex); the "Table N:" / "Figure N:" lead CARROT (#FC9706).                                                                                                                                                    |
+| Source lines          | IBM Plex Sans 9, #999999.                                                                                                                                                                                                           |
+| Links                 | MIDNIGHT lighter (#0B6082), underlined.                                                                                                                                                                                             |
+| Footnote numbers      | CARROT, IBM Plex Sans SemiBold.                                                                                                                                                                                                     |
+| Lists                 | 6 pt between items, 12 pt after the last.                                                                                                                                                                                           |
+
+The Word side (`lib/just/templates/switchbox_doc.docx`, built by `build_switchbox_doc.py`, plus
+`filters/switchbox_doc.lua` for caption leads and Source lines) carries the same styles. Word users need Lora and IBM
+Plex Sans installed (free from Google Fonts); Word shows weights of 600+ as bold. Google gets a copy of the .docx with a
+plain table style (`plain_tables_for_google`), because Google hides an imported Word table style from the API.
+
+## Bringing an existing Doc into house style
+
+1. **Comments and reviewers.** `just doc-edit comments <doc>`. The formatting pass keeps comments, but it is a direct
+   edit under the signed-in account: if a partner is reviewing the Doc, say so and get the go-ahead.
+2. **Dry run.** `just doc-style <doc> --dry-run` prints what would change by kind (named styles, tables, links, ...).
+   Show it to the user.
+3. **Apply.** `just doc-style <doc>`; then run the dry run again and expect "ALREADY IN HOUSE STYLE".
+4. **Writing rules review.** Read the Doc (`just drive-get <doc>`) and list where it breaks the writing rules or the
+   conventions: unnumbered table titles, missing Source lines, whole italic paragraphs, ALL CAPS, Heading 5 used for
+   anything else, notes not in brackets. Fix text with `just doc-edit replace` / `insert-after-heading` (dry run first).
+   A table title that is not Heading 5 needs its paragraph style changed by hand, or the Doc regenerated from Markdown.
+5. For a Doc that you generated and nobody has touched (check comments), regenerating from fixed Markdown with
+   `just drive-create-doc <folder> <file.md> --update` is simpler and keeps the link.
+
+**Word files** (`just doc-style-docx in.docx out.docx`) go through a temporary Google Doc (uploaded to My Drive, styled,
+exported, trashed). Tracked changes, comments and Word-only features do not survive: use it for drafts, never for a
+document that is filed or under review in Word. For a .docx we render ourselves, render it again with the reference doc.
+
+## Not automated (say so, do it by hand in the Doc)
+
+- **Bullet and number color** (SKY in the template): the Docs API cannot change list formatting.
+- **Callout boxes, quote blocks, image placeholders**: copy them from the template Doc.
+- **Page vs pageless** is left as the Doc has it.
+- Cross-references to tables and figures are plain text; keep the numbers right when tables move.

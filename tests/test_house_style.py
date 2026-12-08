@@ -1,0 +1,334 @@
+"""Switchbox house style: the Google Doc formatting pass, column widths, the Word reference doc and create_doc wiring."""
+
+from __future__ import annotations
+
+import re
+import zipfile
+from pathlib import Path
+from typing import Any
+from unittest.mock import MagicMock
+
+import pytest
+
+from lib.data import gdoc, gdrive
+from lib.data import house_style as hs
+from lib.just.templates import build_switchbox_doc as build
+
+PLEX = {"fontFamily": "IBM Plex Sans", "weight": 400}
+
+TEMPLATE: dict[str, dict[str, Any]] = {
+    "NORMAL_TEXT": {
+        "namedStyleType": "NORMAL_TEXT",
+        "textStyle": {
+            "weightedFontFamily": {"fontFamily": "Lora", "weight": 500},
+            "fontSize": {"magnitude": 11, "unit": "PT"},
+        },
+        "paragraphStyle": {
+            "namedStyleType": "NORMAL_TEXT",
+            "spaceBelow": {"magnitude": 12, "unit": "PT"},
+            "lineSpacing": 120,
+        },
+    },
+    "HEADING_1": {
+        "namedStyleType": "HEADING_1",
+        "textStyle": {"weightedFontFamily": PLEX, "fontSize": {"magnitude": 24, "unit": "PT"}, "bold": True},
+        "paragraphStyle": {"namedStyleType": "HEADING_1", "headingId": "h.x", "keepWithNext": True},
+    },
+    "HEADING_5": {
+        "namedStyleType": "HEADING_5",
+        "textStyle": {"weightedFontFamily": PLEX, "bold": True, "foregroundColor": hs.rgb("#999999")},
+        "paragraphStyle": {"namedStyleType": "HEADING_5", "spaceAbove": {"magnitude": 6, "unit": "PT"}},
+    },
+}
+
+
+def run(text, start, **style):
+    return {"startIndex": start, "endIndex": start + len(text), "textRun": {"content": text, "textStyle": style}}
+
+
+def para(runs, style="NORMAL_TEXT", **extra):
+    return {
+        "startIndex": runs[0]["startIndex"],
+        "endIndex": runs[-1]["endIndex"],
+        "paragraph": {"paragraphStyle": {"namedStyleType": style}, "elements": runs, **extra},
+    }
+
+
+def cell(text, start, **style):
+    p = para([run(text + "\n", start, **style)])
+    return {"startIndex": start - 1, "endIndex": start + len(text) + 1, "content": [p], "tableCellStyle": {}}
+
+
+def table(start, rows, widths=None):
+    cols = len(rows[0])
+    props = [{"widthType": "FIXED_WIDTH", "width": {"magnitude": w, "unit": "PT"}} for w in widths] if widths else []
+    return {
+        "startIndex": start,
+        "table": {
+            "rows": len(rows),
+            "columns": cols,
+            "tableStyle": {"tableColumnProperties": props},
+            "tableRows": [{"tableCells": cells} for cells in rows],
+        },
+    }
+
+
+def doc_with(content, named=None, footnotes=None):
+    return {
+        "revisionId": "rev1",
+        "namedStyles": {"styles": named if named is not None else []},
+        "documentStyle": {
+            "pageSize": {"width": {"magnitude": 612}},
+            "marginLeft": {"magnitude": 72},
+            "marginRight": {"magnitude": 72},
+        },
+        "body": {"content": content},
+        "footnotes": footnotes or {},
+    }
+
+
+def kinds(plan):
+    return dict(plan.counts)
+
+
+def find(plan, key):
+    return [r[key] for r in plan.requests if key in r]
+
+
+# --- named styles ----------------------------------------------------------------------------------------------
+
+
+def test_named_styles_are_copied_from_the_template_without_read_only_fields():
+    plan = hs.house_style_requests(doc_with([]), TEMPLATE)
+    named = {r["namedStyle"]["namedStyleType"]: r for r in find(plan, "updateNamedStyle")}
+    assert set(named) == {"NORMAL_TEXT", "HEADING_1", "HEADING_5"}
+    h1 = named["HEADING_1"]
+    assert h1["fields"] == "namedStyleType,textStyle,paragraphStyle"
+    assert h1["namedStyle"]["textStyle"]["weightedFontFamily"]["fontFamily"] == "IBM Plex Sans"
+    assert "headingId" not in h1["namedStyle"]["paragraphStyle"]
+    assert "namedStyleType" not in h1["namedStyle"]["paragraphStyle"]
+
+
+def test_named_styles_already_matching_send_nothing_even_when_google_omits_false():
+    current = [dict(s) for s in TEMPLATE.values()]
+    # Google stores "bold: False" by leaving it out.
+    current[0] = {**current[0], "textStyle": {k: v for k, v in current[0]["textStyle"].items() if k != "bold"}}
+    plan = hs.house_style_requests(doc_with([], named=current), {**TEMPLATE})
+    assert find(plan, "updateNamedStyle") == []
+
+
+# --- paragraphs ------------------------------------------------------------------------------------------------
+
+
+def test_links_caption_leads_and_source_lines_get_house_formatting():
+    content = [
+        para([run("Table 1: Peaks by feeder\n", 1)], "HEADING_5"),
+        para([run("See ", 26), run("the map", 30, link={"url": "https://x"}), run(".\n", 37)]),
+        para([run("Source: Eversource filing.\n", 39)]),
+    ]
+    plan = hs.house_style_requests(doc_with(content, named=list(TEMPLATE.values())), TEMPLATE)
+    assert kinds(plan) == {"caption lead": 1, "link": 1, "source line": 1}
+    lead, link, source = find(plan, "updateTextStyle")
+    assert lead["range"] == {"startIndex": 1, "endIndex": 9}  # "Table 1:"
+    assert lead["textStyle"] == {"foregroundColor": hs.rgb(hs.CARROT)}
+    assert link["range"] == {"startIndex": 30, "endIndex": 37} and link["textStyle"]["underline"] is True
+    assert source["textStyle"]["fontSize"]["magnitude"] == hs.SOURCE_FONT_SIZE
+    assert source["textStyle"]["weightedFontFamily"]["fontFamily"] == "IBM Plex Sans"
+
+
+def test_a_heading_5_that_is_not_a_numbered_title_keeps_its_color():
+    content = [para([run("Caption without a number\n", 1)], "HEADING_5")]
+    plan = hs.house_style_requests(doc_with(content, named=list(TEMPLATE.values())), TEMPLATE)
+    assert plan.requests == []
+
+
+def test_one_off_fonts_in_body_text_are_cleared_so_the_named_style_shows():
+    content = [para([run("Plain ", 1), run("Arial bit\n", 7, weightedFontFamily={"fontFamily": "Arial"})])]
+    plan = hs.house_style_requests(doc_with(content, named=list(TEMPLATE.values())), TEMPLATE)
+    (clear,) = find(plan, "updateTextStyle")
+    assert clear == {
+        "range": {"startIndex": 7, "endIndex": 17},
+        "textStyle": {},
+        "fields": "weightedFontFamily,fontSize",
+    }
+
+
+def test_list_items_get_6pt_and_the_last_item_12pt():
+    bullet = {"bullet": {"listId": "L1"}}
+    content = [
+        para([run("One\n", 1)], **bullet),
+        para([run("Two\n", 5)], **bullet),
+        para([run("After\n", 9)]),
+    ]
+    plan = hs.house_style_requests(doc_with(content, named=list(TEMPLATE.values())), TEMPLATE)
+    spacing = [r["paragraphStyle"]["spaceBelow"]["magnitude"] for r in find(plan, "updateParagraphStyle")]
+    assert spacing == [hs.LIST_ITEM_SPACE_BELOW, hs.LIST_END_SPACE_BELOW]
+
+
+def test_footnote_numbers_are_carrot_semibold():
+    ref = {"startIndex": 6, "endIndex": 7, "footnoteReference": {"footnoteId": "f1", "textStyle": {}}}
+    p = para([run("Text.", 1)])
+    p["paragraph"]["elements"].append(ref)
+    plan = hs.house_style_requests(doc_with([p], named=list(TEMPLATE.values())), TEMPLATE)
+    (fn,) = find(plan, "updateTextStyle")
+    assert fn["range"] == {"startIndex": 6, "endIndex": 7}
+    assert fn["textStyle"]["weightedFontFamily"]["weight"] == hs.FOOTNOTE_REF_WEIGHT
+
+
+# --- tables ----------------------------------------------------------------------------------------------------
+
+
+def a_table():
+    return table(
+        10,
+        [
+            [cell("Field", 12), cell("Meaning", 19)],
+            [cell("Rating", 29, bold=True), cell("How big the pipe is", 37)],
+        ],
+        widths=[100, 368],
+    )
+
+
+def test_tables_get_rules_plex_text_and_tight_spacing_and_row_labels_stay_bold():
+    plan = hs.house_style_requests(doc_with([a_table()], named=list(TEMPLATE.values())), TEMPLATE)
+    rules = find(plan, "updateTableCellStyle")
+    assert [r["tableRange"]["tableCellLocation"]["rowIndex"] for r in rules] == [0, 1]
+    header = rules[0]["tableCellStyle"]
+    assert header["borderTop"]["width"]["magnitude"] == hs.TABLE_HEADER_TOP_RULE
+    assert header["borderBottom"]["width"]["magnitude"] == hs.TABLE_RULE
+    assert rules[1]["tableCellStyle"]["borderBottom"]["color"] == hs.rgb(hs.GREY_RULE)
+    assert header["borderLeft"]["width"]["magnitude"] == 0
+    texts = {r["range"]["startIndex"]: r["textStyle"] for r in find(plan, "updateTextStyle")}
+    assert texts[12]["weightedFontFamily"]["weight"] == hs.TABLE_HEADER_WEIGHT and texts[12]["bold"] is False
+    assert texts[29]["bold"] is True and texts[29]["fontSize"]["magnitude"] == hs.TABLE_FONT_SIZE
+    assert texts[37]["bold"] is False
+    assert all(r["paragraphStyle"]["spaceBelow"]["magnitude"] == 0 for r in find(plan, "updateParagraphStyle"))
+
+
+def test_a_doc_already_in_house_style_gives_an_empty_plan():
+    plan = hs.house_style_requests(doc_with([a_table()], named=list(TEMPLATE.values())), TEMPLATE)
+    styled = doc_with([a_table()], named=list(TEMPLATE.values()))
+    t = styled["body"]["content"][0]["table"]
+    for ri, row in enumerate(t["tableRows"]):
+        for c in row["tableCells"]:
+            c["tableCellStyle"] = hs._cell_style(ri)
+            p = c["content"][0]["paragraph"]
+            p["paragraphStyle"].update({"spaceAbove": {"unit": "PT"}, "spaceBelow": {"unit": "PT"}, "lineSpacing": 100})
+            r = p["elements"][0]["textRun"]
+            r["textStyle"] = hs._table_run_style(r["textStyle"], header=ri == 0)
+            if r["textStyle"]["bold"] is False:
+                del r["textStyle"]["bold"]  # how Google returns it
+    assert plan.requests  # the unstyled table needed work
+    assert hs.house_style_requests(styled, TEMPLATE).requests == []
+
+
+def test_column_widths_change_only_when_a_word_would_break():
+    fits = a_table()["table"]
+    assert hs.column_widths(fits, 468) is None
+    narrow = table(
+        10, [[cell("Substation", 12), cell("Residential", 24)], [cell("S-01", 37), cell("12,900", 43)]], widths=[30, 30]
+    )
+    widths = hs.column_widths(narrow["table"], 468)
+    assert widths is not None and abs(sum(widths) - 468) < 1
+    assert all(w >= len("Residential") * hs._CHAR_WIDTH for w in widths)
+
+
+def test_column_widths_are_sent_as_fixed_widths():
+    narrow = table(10, [[cell("Substation", 12), cell("Residential", 24)]], widths=[30, 30])
+    plan = hs.house_style_requests(doc_with([narrow], named=list(TEMPLATE.values())), TEMPLATE)
+    cols = find(plan, "updateTableColumnProperties")
+    assert [c["columnIndices"] for c in cols] == [[0], [1]]
+    assert cols[0]["tableColumnProperties"]["widthType"] == "FIXED_WIDTH"
+
+
+# --- applying --------------------------------------------------------------------------------------------------
+
+
+def test_apply_sends_one_revision_checked_batch_and_dry_run_sends_none(monkeypatch):
+    doc = doc_with([para([run("Source: x\n", 1)])], named=list(TEMPLATE.values()))
+    svc = MagicMock()
+    svc.documents.return_value.get.return_value.execute.return_value = doc
+    monkeypatch.setattr(gdoc, "docs_service", lambda: svc)
+    monkeypatch.setattr(hs, "template_named_styles", lambda: TEMPLATE)
+    dry = hs.apply_house_style("DOC1", dry_run=True)
+    assert dry.counts == {"source line": 1} and not dry.applied
+    svc.documents.return_value.batchUpdate.assert_not_called()
+    done = hs.apply_house_style("DOC1")
+    assert done.applied
+    body = svc.documents.return_value.batchUpdate.call_args.kwargs["body"]
+    assert body["writeControl"] == {"requiredRevisionId": "rev1"}
+
+
+# --- Word ------------------------------------------------------------------------------------------------------
+
+
+def test_word_styles_come_from_the_template_and_the_house_constants():
+    styles = build.house_styles(TEMPLATE)
+    assert (
+        'w:ascii="Lora"' in styles["Normal"]
+        and 'w:after="240"' in styles["Normal"]
+        and 'w:line="288"' in styles["Normal"]
+    )
+    assert 'w:ascii="IBM Plex Sans"' in styles["Heading1"] and "<w:b/>" in styles["Heading1"]
+    assert 'w:val="999999"' in styles["Heading5"]
+    assert 'w:val="0B6082"' in styles["Hyperlink"] and "<w:u " in styles["Hyperlink"]
+    assert 'w:val="FC9706"' in styles["CaptionLead"] and 'w:val="FC9706"' in styles["FootnoteReference"]
+    assert 'w:sz w:val="18"' in styles["Source"]
+    assert 'w:sz="18"' in styles["Table"] and "insideH" in styles["Table"]
+
+
+def test_patching_replaces_existing_styles_and_adds_new_ones():
+    xml = (
+        '<w:styles><w:docDefaults><w:rPr><w:rFonts w:asciiTheme="minorHAnsi"/></w:rPr></w:docDefaults>'
+        '<w:style w:type="table" w:styleId="Table"><w:name w:val="Table"/></w:style></w:styles>'
+    )
+    out = build.patch_styles_xml(
+        xml, {"Table": '<w:style w:styleId="Table">NEW</w:style>', "Source": '<w:style w:styleId="Source"/>'}
+    )
+    assert "NEW" in out and out.count('w:styleId="Table"') == 1 and 'w:styleId="Source"' in out
+    assert 'w:ascii="Lora"' in out and "minorHAnsi" not in out
+
+
+def test_committed_reference_doc_is_small_and_has_the_house_styles():
+    assert hs.REFERENCE_DOCX.is_file() and hs.REFERENCE_DOCX.stat().st_size < 600_000
+    with zipfile.ZipFile(hs.REFERENCE_DOCX) as z:
+        styles = z.read("word/styles.xml").decode()
+    for style_id in ("CaptionLead", "Source", "Hyperlink", "FootnoteReference", "Table"):
+        assert f'w:styleId="{style_id}"' in styles
+    assert "Lora" in styles and "IBM Plex Sans" in styles
+
+
+def test_plain_tables_for_google_strips_the_table_style_formatting(tmp_path):
+    path = tmp_path / "x.docx"
+    path.write_bytes(hs.REFERENCE_DOCX.read_bytes())
+    hs.plain_tables_for_google(path)
+    with zipfile.ZipFile(path) as z:
+        styles = z.read("word/styles.xml").decode()
+    match = re.search(r'<w:style\b[^>]*w:styleId="Table".*?</w:style>', styles, re.S)
+    assert match is not None
+    table_style = match.group(0)
+    assert "<w:rPr>" not in table_style and "tblBorders" not in table_style and "tblStylePr" not in table_style
+    assert 'w:styleId="CaptionLead"' in styles  # everything else is untouched
+
+
+# --- create_doc ------------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("house", [True, False])
+def test_create_doc_uses_the_house_reference_doc_and_formats_the_new_doc(monkeypatch, tmp_path, house):
+    md = tmp_path / "Memo.md"
+    md.write_text("# Memo\n")
+    commands, styled = [], []
+
+    def fake_run(cmd, **kw):
+        commands.append(cmd)
+        Path(cmd[cmd.index("-o") + 1]).write_bytes(hs.REFERENCE_DOCX.read_bytes())
+
+    monkeypatch.setattr(gdrive.subprocess, "run", fake_run)
+    monkeypatch.setattr(gdrive, "upload_file", lambda *a, **k: gdrive.DriveFile("DOC9", "Memo", mime=gdrive.DOC_MIME))
+    monkeypatch.setattr(hs, "apply_house_style", lambda ref, **k: styled.append(ref))
+    gdrive.create_doc(md, "FOLDER1", house_style=house)
+    cmd = commands[0]
+    assert ("--reference-doc" in cmd and str(hs.REFERENCE_DOCX) in cmd) is house
+    assert ("--lua-filter" in cmd) is house
+    assert styled == (["DOC9"] if house else [])

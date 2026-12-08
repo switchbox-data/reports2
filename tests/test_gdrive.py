@@ -339,7 +339,7 @@ def test_create_doc_converts_markdown_with_pandoc_then_uploads_a_native_doc(monk
         return real_upload(path, folder, **kw)
 
     monkeypatch.setattr(gdrive, "upload_file", spy)
-    doc = gdrive.create_doc(md, "FOLDER1", share=False)
+    doc = gdrive.create_doc(md, "FOLDER1", share=False, house_style=False)
     assert captured["magic"] == b"PK" and captured["kw"]["convert_to"] == "doc" and captured["kw"]["name"] == "Proposal"
     assert doc.url == "https://docs.google.com/document/d/DOC2/edit"
 

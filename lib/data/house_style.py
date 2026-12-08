@@ -1,0 +1,629 @@
+"""Switchbox house style for Google Docs and Word files.
+
+The house look lives in **Switchbox Document Template** (Admin shared drive, :data:`TEMPLATE_DOC_ID`), the Doc behind
+New > Google Doc > From a template. It has two layers:
+
+1. **Named styles** (Normal text, Title, Heading 1-6): Lora body, IBM Plex Sans headings, grey Heading 5 for
+   figure and table titles. They are read live from the template (:func:`template_named_styles`), so when the
+   designer changes the template, the next Doc picks it up.
+2. **Everything a named style cannot hold**, written down here from the template's style guide (read 2026-12-08):
+   table rules, caption leads, Source lines, links, footnote numbers, list spacing and bullet color.
+
+Two ways in:
+
+- :func:`apply_house_style` brings a Google Doc (new or existing) into line in one revision-checked batch: it sets the
+  named styles (``updateNamedStyle``) and formats links, captions, Source lines, tables, footnote numbers and lists.
+  Text is never changed, so comments survive. It is idempotent: on a Doc already in house style it sends nothing.
+- ``lib/just/templates/switchbox_doc.docx`` (built by ``lib.just.templates.build_switchbox_doc``) is the pandoc
+  reference doc for Word output; :func:`lib.data.gdrive.create_doc` uses it, then calls :func:`apply_house_style`.
+
+Markdown conventions the formatting relies on (the ``doc-style`` skill teaches them):
+
+- A table or figure title is a Heading 5 that starts ``Table N:`` or ``Figure N:`` (``##### Table 1: Title``).
+- The line after a table or figure starts ``Source:``.
+
+    uv run python -m lib.data.house_style apply <doc url or id> [--dry-run]
+    uv run python -m lib.data.house_style docx <in.docx> <out.docx>
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+import tempfile
+import zipfile
+from collections import Counter
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass, field
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+TEMPLATE_DOC_ID = "1tjOHIEB3MeW_i8UIaFwtfoHa0xeiG3c4wY25ummq-wM"
+TEMPLATE_URL = f"https://docs.google.com/document/d/{TEMPLATE_DOC_ID}/edit"
+
+TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "just" / "templates"
+REFERENCE_DOCX = TEMPLATES_DIR / "switchbox_doc.docx"
+LUA_FILTER = TEMPLATES_DIR / "filters" / "switchbox_doc.lua"
+
+# --- Palette (from the template's "Switchbox Colors" table) -----------------------------------------------------
+SKY = "#68BED8"
+CARROT = "#FC9706"
+MIDNIGHT = "#023047"
+MIDNIGHT_LIGHT = "#0B6082"  # text only: links
+SAFFRON = "#FFC729"
+PISTACHIO = "#A0AF12"
+PISTACHIO_DARK = "#546800"  # text only
+GREY_RULE = "#999999"  # table body rules, Source lines
+BLACK = "#000000"
+
+# --- Element specs (measured from the template's sample table, captions and links) ------------------------------
+SANS = "IBM Plex Sans"
+TABLE_FONT_SIZE = 10
+TABLE_BODY_WEIGHT = 400
+TABLE_HEADER_WEIGHT = 500  # IBM Plex Sans Medium
+TABLE_HEADER_TOP_RULE = 2.25  # pt, black
+TABLE_RULE = 0.5  # pt: below the header (black), between body rows (grey)
+TABLE_CELL_PADDING = 2.88  # pt, all four sides
+SOURCE_FONT_SIZE = 9
+FOOTNOTE_REF_WEIGHT = 600  # IBM Plex Sans SemiBold
+LIST_ITEM_SPACE_BELOW = 6  # pt; the last item of a list keeps the body's 12
+LIST_END_SPACE_BELOW = 12
+
+CAPTION_LEAD = re.compile(r"^(?:Table|Figure) \d+[A-Za-z]?:")
+SOURCE_LINE = re.compile(r"^Sources?:")
+
+# The named styles a Doc carries, all copied from the template.
+NAMED_STYLE_TYPES = (
+    "NORMAL_TEXT",
+    "TITLE",
+    "SUBTITLE",
+    "HEADING_1",
+    "HEADING_2",
+    "HEADING_3",
+    "HEADING_4",
+    "HEADING_5",
+    "HEADING_6",
+)
+_BODY_STYLES = {"NORMAL_TEXT", "TITLE", "SUBTITLE"} | {f"HEADING_{i}" for i in range(1, 7)}
+
+
+def rgb(hex_color: str) -> dict[str, Any]:
+    """A Docs API ``OptionalColor`` for ``#RRGGBB``."""
+    h = hex_color.lstrip("#")
+    r, g, b = (int(h[i : i + 2], 16) / 255 for i in (0, 2, 4))
+    return {"color": {"rgbColor": {"red": r, "green": g, "blue": b}}}
+
+
+def _pt(magnitude: float) -> dict[str, Any]:
+    return {"magnitude": magnitude, "unit": "PT"}
+
+
+def _font(weight: int) -> dict[str, Any]:
+    return {"fontFamily": SANS, "weight": weight}
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# Reading the template
+# ----------------------------------------------------------------------------------------------------------------
+
+
+@cache
+def template_named_styles() -> dict[str, dict[str, Any]]:
+    """The template's named styles, keyed by type (``NORMAL_TEXT``, ``HEADING_1``, ...), read live."""
+    from lib.data import gdoc
+
+    doc = gdoc.docs_service().documents().get(documentId=TEMPLATE_DOC_ID).execute()
+    return {s["namedStyleType"]: s for s in doc["namedStyles"]["styles"]}
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# Comparing styles (so a second run sends nothing)
+# ----------------------------------------------------------------------------------------------------------------
+
+
+def _norm(value: Any) -> Any:
+    """Normalize a Docs API style value for comparison.
+
+    Floats are rounded; a dimension (``{"magnitude": m, "unit": "PT"}``) becomes ``m`` (an absent magnitude is 0);
+    an ``rgbColor`` gets all three channels (Google returns black as ``{}``); empty dicts are dropped.
+    """
+    if isinstance(value, float):
+        return round(value, 3)
+    if isinstance(value, dict):
+        if "unit" in value and set(value) <= {"magnitude", "unit"}:
+            return round(float(value.get("magnitude", 0)), 3)
+        out: dict[str, Any] = {}
+        for k, v in value.items():
+            if k == "rgbColor" and isinstance(v, dict):
+                out[k] = {c: round(float(v.get(c, 0)), 3) for c in ("red", "green", "blue")}
+                continue
+            nv = _norm(v)
+            if nv not in ({}, None):
+                out[k] = nv
+        return out
+    if isinstance(value, list):
+        return [_norm(v) for v in value]
+    return value
+
+
+def _same(current: Any, desired: Any) -> bool:
+    """Whether ``current`` already has every value in ``desired`` (a subset check after normalization)."""
+    cur, want = _norm(current), _norm(desired)
+    if want is False and cur == {}:
+        return True  # Google does not store an explicit False; absent means off
+    if isinstance(want, dict):
+        if not isinstance(cur, dict):
+            return want == {}
+        return all(_same(cur.get(k, {}), v) for k, v in want.items())
+    return cur == want
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# Building the requests
+# ----------------------------------------------------------------------------------------------------------------
+
+
+@dataclass
+class Plan:
+    """The requests that bring a Doc into house style, with a count of what each kind changes."""
+
+    requests: list[dict[str, Any]] = field(default_factory=list)
+    counts: Counter[str] = field(default_factory=Counter)
+
+    def add(self, kind: str, request: dict[str, Any]) -> None:
+        self.requests.append(request)
+        self.counts[kind] += 1
+
+
+def _range(start: int, end: int, segment: str | None = None) -> dict[str, Any]:
+    r: dict[str, Any] = {"startIndex": start, "endIndex": end}
+    if segment:
+        r["segmentId"] = segment
+    return r
+
+
+def _text_style(plan: Plan, kind: str, rng: dict[str, Any], style: dict[str, Any], fields: str) -> None:
+    plan.add(kind, {"updateTextStyle": {"range": rng, "textStyle": style, "fields": fields}})
+
+
+def _runs(paragraph: dict[str, Any]) -> Iterator[dict[str, Any]]:
+    for el in paragraph.get("elements", []):
+        if "textRun" in el:
+            yield el
+
+
+def _para_text(paragraph: dict[str, Any]) -> str:
+    return "".join(e["textRun"].get("content", "") for e in _runs(paragraph))
+
+
+def _named_style_requests(plan: Plan, doc: dict[str, Any], template: dict[str, dict[str, Any]]) -> None:
+    current = {s["namedStyleType"]: s for s in doc.get("namedStyles", {}).get("styles", [])}
+    for kind in NAMED_STYLE_TYPES:
+        want = template.get(kind)
+        if not want:
+            continue
+        text_style = want.get("textStyle", {})
+        para_style = {
+            k: v for k, v in want.get("paragraphStyle", {}).items() if k not in ("namedStyleType", "headingId")
+        }
+        have = current.get(kind, {})
+        have_para = {
+            k: v for k, v in have.get("paragraphStyle", {}).items() if k not in ("namedStyleType", "headingId")
+        }
+        if _same(have.get("textStyle", {}), text_style) and _same(have_para, para_style):
+            continue
+        plan.add(
+            "named style",
+            {
+                "updateNamedStyle": {
+                    "namedStyle": {"namedStyleType": kind, "textStyle": text_style, "paragraphStyle": para_style},
+                    "fields": "namedStyleType,textStyle,paragraphStyle",
+                }
+            },
+        )
+
+
+def _paragraph_requests(plan: Plan, paragraph: dict[str, Any], next_item: dict[str, Any] | None) -> None:
+    """Body paragraphs outside tables: font overrides, links, caption leads, Source lines, list spacing."""
+    style = paragraph.get("paragraphStyle", {})
+    named = style.get("namedStyleType", "NORMAL_TEXT")
+    text = _para_text(paragraph)
+    runs = list(_runs(paragraph))
+    if not runs:
+        return
+    start, end = runs[0]["startIndex"], runs[-1]["endIndex"]
+
+    if named == "NORMAL_TEXT" and SOURCE_LINE.match(text):
+        want = {"weightedFontFamily": _font(400), "fontSize": _pt(SOURCE_FONT_SIZE), "foregroundColor": rgb(GREY_RULE)}
+        if not all(_same(r["textRun"].get("textStyle", {}), want) for r in runs):
+            _text_style(plan, "source line", _range(start, end), want, "weightedFontFamily,fontSize,foregroundColor")
+        _link_requests(plan, runs, None)
+        return
+
+    # One-off font and size overrides hide the named style; clear them so the template's fonts show.
+    if named in _BODY_STYLES:
+        for r in runs:
+            ts = r["textRun"].get("textStyle", {})
+            if "weightedFontFamily" in ts or "fontSize" in ts:
+                _text_style(
+                    plan,
+                    "font override cleared",
+                    _range(r["startIndex"], r["endIndex"]),
+                    {},
+                    "weightedFontFamily,fontSize",
+                )
+
+    if named == "HEADING_5" and (m := CAPTION_LEAD.match(text)):
+        lead_end = start + len(m.group(0))
+        lead_runs = [r for r in runs if r["startIndex"] < lead_end]
+        if not all(_same(r["textRun"].get("textStyle", {}), {"foregroundColor": rgb(CARROT)}) for r in lead_runs):
+            _text_style(
+                plan, "caption lead", _range(start, lead_end), {"foregroundColor": rgb(CARROT)}, "foregroundColor"
+            )
+
+    _link_requests(plan, runs, None)
+
+    if "bullet" in paragraph:
+        list_id = paragraph["bullet"].get("listId")
+        same_list_next = bool(next_item and next_item.get("paragraph", {}).get("bullet", {}).get("listId") == list_id)
+        space = LIST_ITEM_SPACE_BELOW if same_list_next else LIST_END_SPACE_BELOW
+        if not _same(style.get("spaceBelow", {}), _pt(space)):
+            plan.add(
+                "list spacing",
+                {
+                    "updateParagraphStyle": {
+                        "range": _range(start, end),
+                        "paragraphStyle": {"spaceBelow": _pt(space)},
+                        "fields": "spaceBelow",
+                    }
+                },
+            )
+
+
+def _link_requests(plan: Plan, runs: list[dict[str, Any]], segment: str | None) -> None:
+    want = {"foregroundColor": rgb(MIDNIGHT_LIGHT), "underline": True}
+    for r in runs:
+        ts = r["textRun"].get("textStyle", {})
+        if "link" in ts and not _same(ts, want):
+            _text_style(
+                plan, "link", _range(r["startIndex"], r["endIndex"], segment), want, "foregroundColor,underline"
+            )
+
+
+def _footnote_ref_requests(plan: Plan, paragraph: dict[str, Any]) -> None:
+    want = {"foregroundColor": rgb(CARROT), "weightedFontFamily": _font(FOOTNOTE_REF_WEIGHT)}
+    for el in paragraph.get("elements", []):
+        ref = el.get("footnoteReference")
+        if ref is not None and not _same(ref.get("textStyle", {}), want):
+            _text_style(
+                plan,
+                "footnote number",
+                _range(el["startIndex"], el["endIndex"]),
+                want,
+                "foregroundColor,weightedFontFamily",
+            )
+
+
+def _border(width: float, color: str) -> dict[str, Any]:
+    return {"color": rgb(color), "width": _pt(width), "dashStyle": "SOLID"}
+
+
+def _no_border() -> dict[str, Any]:
+    # Docs will not take a zero-width border with no color; white at zero width hides the rule.
+    return {"color": rgb("#FFFFFF"), "width": _pt(0), "dashStyle": "SOLID"}
+
+
+def _cell_style(row: int) -> dict[str, Any]:
+    top = _border(TABLE_HEADER_TOP_RULE, BLACK) if row == 0 else _border(TABLE_RULE, BLACK if row == 1 else GREY_RULE)
+    bottom = _border(TABLE_RULE, BLACK) if row == 0 else _border(TABLE_RULE, GREY_RULE)
+    return {
+        "borderTop": top,
+        "borderBottom": bottom,
+        "borderLeft": _no_border(),
+        "borderRight": _no_border(),
+        "paddingTop": _pt(TABLE_CELL_PADDING),
+        "paddingBottom": _pt(TABLE_CELL_PADDING),
+        "paddingLeft": _pt(TABLE_CELL_PADDING),
+        "paddingRight": _pt(TABLE_CELL_PADDING),
+    }
+
+
+_CELL_FIELDS = "borderTop,borderBottom,borderLeft,borderRight,paddingTop,paddingBottom,paddingLeft,paddingRight"
+
+
+def _cell_differs(current: dict[str, Any], want: dict[str, Any]) -> bool:
+    for side in ("borderLeft", "borderRight"):
+        if _norm(current.get(side, {})).get("width"):
+            return True
+    return not all(_same(current.get(k, {}), v) for k, v in want.items() if k not in ("borderLeft", "borderRight"))
+
+
+def _table_run_style(current: dict[str, Any], *, header: bool) -> dict[str, Any]:
+    """The house text style for one run in a table cell.
+
+    The header row is Plex Medium, never bold. In body rows a bold run (a row label) stays bold: setting a font
+    family resets bold unless it is sent too, so ``bold`` is always part of the request. Google stores bold as weight
+    400 with ``bold: true``.
+    """
+    if header:
+        return {"weightedFontFamily": _font(TABLE_HEADER_WEIGHT), "fontSize": _pt(TABLE_FONT_SIZE), "bold": False}
+    bold = bool(current.get("bold")) or current.get("weightedFontFamily", {}).get("weight", 400) >= 600
+    return {"weightedFontFamily": _font(TABLE_BODY_WEIGHT), "fontSize": _pt(TABLE_FONT_SIZE), "bold": bold}
+
+
+# Average advance of IBM Plex Sans at the table size, as a share of the font size (measured ~0.55 from a wrapped word; a little more so a
+# word that is estimated to fit really does).
+_CHAR_WIDTH = 0.57 * TABLE_FONT_SIZE
+_MIN_COLUMN = 36.0  # pt
+
+
+def _cell_text(cell: dict[str, Any]) -> str:
+    return " ".join(_para_text(item["paragraph"]) for item in cell.get("content", []) if "paragraph" in item)
+
+
+def column_widths(table: dict[str, Any], available: float) -> list[float] | None:
+    """New column widths (pt) for a table whose columns would break a word, or None if every word already fits.
+
+    Each column needs room for its longest word plus padding; what is left of ``available`` is shared in proportion
+    to how much text each column holds. Widths someone set by hand are kept as long as no word breaks.
+    """
+    rows = table.get("tableRows", [])
+    n = table.get("columns", max((len(r.get("tableCells", [])) for r in rows), default=0))
+    if not n:
+        return None
+    longest = [0] * n
+    volume = [0] * n
+    for row in rows:
+        for ci, cell in enumerate(row.get("tableCells", [])[:n]):
+            text = _cell_text(cell)
+            words = text.split()
+            longest[ci] = max(longest[ci], max((len(w) for w in words), default=0))
+            volume[ci] += len(text.strip())
+    need = [max(_MIN_COLUMN, w * _CHAR_WIDTH + 2 * TABLE_CELL_PADDING + 2) for w in longest]
+    props = table.get("tableStyle", {}).get("tableColumnProperties", [])
+    current = [
+        p.get("width", {}).get("magnitude") if p.get("widthType") == "FIXED_WIDTH" else None
+        for p in (props + [{}] * n)[:n]
+    ]
+    fixed = sum(c for c in current if c)
+    free = [i for i, c in enumerate(current) if not c]
+    even = (available - fixed) / len(free) if free else 0
+    have = [c or even for c in current]
+    if all(h + 0.5 >= nd for h, nd in zip(have, need, strict=True)):
+        return None
+    spare = available - sum(need)
+    if spare <= 0:
+        return [round(available * nd / sum(need), 1) for nd in need]
+    share = [max(v, 1) for v in volume]
+    return [round(nd + spare * v / sum(share), 1) for nd, v in zip(need, share, strict=True)]
+
+
+def _available_width(doc: dict[str, Any]) -> float:
+    style = doc.get("documentStyle", {})
+    page = style.get("pageSize", {}).get("width", {}).get("magnitude", 612)
+    left = style.get("marginLeft", {}).get("magnitude", 72)
+    right = style.get("marginRight", {}).get("magnitude", 72)
+    return float(page - left - right)
+
+
+def _width_requests(plan: Plan, element: dict[str, Any], available: float) -> None:
+    widths = column_widths(element["table"], available)
+    for ci, width in enumerate(widths or []):
+        plan.add(
+            "column width",
+            {
+                "updateTableColumnProperties": {
+                    "tableStartLocation": {"index": element["startIndex"]},
+                    "columnIndices": [ci],
+                    "tableColumnProperties": {"widthType": "FIXED_WIDTH", "width": _pt(width)},
+                    "fields": "widthType,width",
+                }
+            },
+        )
+
+
+def _table_requests(plan: Plan, element: dict[str, Any], available: float = 468.0) -> None:
+    table = element["table"]
+    rows = table.get("tableRows", [])
+    _width_requests(plan, element, available)
+    for ri, row in enumerate(rows):
+        want_cell = _cell_style(ri)
+        if any(_cell_differs(c.get("tableCellStyle", {}), want_cell) for c in row.get("tableCells", [])):
+            plan.add(
+                "table rules",
+                {
+                    "updateTableCellStyle": {
+                        "tableRange": {
+                            "tableCellLocation": {
+                                "tableStartLocation": {"index": element["startIndex"]},
+                                "rowIndex": ri,
+                                "columnIndex": 0,
+                            },
+                            "rowSpan": 1,
+                            "columnSpan": table.get("columns", len(row.get("tableCells", []))),
+                        },
+                        "tableCellStyle": want_cell,
+                        "fields": _CELL_FIELDS,
+                    }
+                },
+            )
+        want_para = {"spaceAbove": _pt(0), "spaceBelow": _pt(0), "lineSpacing": 100}
+        for cell in row.get("tableCells", []):
+            for item in cell.get("content", []):
+                p = item.get("paragraph")
+                if not p:
+                    continue
+                runs = list(_runs(p))
+                if not runs:
+                    continue
+                start, end = runs[0]["startIndex"], runs[-1]["endIndex"]
+                for r in runs:
+                    ts = r["textRun"].get("textStyle", {})
+                    want_text = _table_run_style(ts, header=ri == 0)
+                    if not _same(ts, want_text):
+                        _text_style(
+                            plan,
+                            "table text",
+                            _range(r["startIndex"], r["endIndex"]),
+                            want_text,
+                            "weightedFontFamily,fontSize,bold",
+                        )
+                if not _same(p.get("paragraphStyle", {}), want_para):
+                    plan.add(
+                        "table spacing",
+                        {
+                            "updateParagraphStyle": {
+                                "range": _range(start, end),
+                                "paragraphStyle": want_para,
+                                "fields": "spaceAbove,spaceBelow,lineSpacing",
+                            }
+                        },
+                    )
+                _link_requests(plan, runs, None)
+                _footnote_ref_requests(plan, p)
+
+
+def house_style_requests(doc: dict[str, Any], template: dict[str, dict[str, Any]]) -> Plan:
+    """Every request needed to bring ``doc`` (a Docs API document) into house style. Pure: no network.
+
+    ``template`` is :func:`template_named_styles`. Only what differs is requested, so a Doc already in house style
+    gives an empty plan.
+    """
+    plan = Plan()
+    _named_style_requests(plan, doc, template)
+    content = doc.get("body", {}).get("content", [])
+    for i, item in enumerate(content):
+        if "paragraph" in item:
+            nxt = content[i + 1] if i + 1 < len(content) else None
+            _paragraph_requests(plan, item["paragraph"], nxt)
+            _footnote_ref_requests(plan, item["paragraph"])
+        elif "table" in item:
+            _table_requests(plan, item, _available_width(doc))
+    for note_id, note in doc.get("footnotes", {}).items():
+        for item in note.get("content", []):
+            if "paragraph" in item:
+                _link_requests(plan, list(_runs(item["paragraph"])), note_id)
+    return plan
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# Applying it
+# ----------------------------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class StyleResult:
+    applied: bool
+    counts: dict[str, int]
+    revision: str
+
+    @property
+    def total(self) -> int:
+        return sum(self.counts.values())
+
+
+def apply_house_style(ref: str, *, dry_run: bool = False) -> StyleResult:
+    """Bring a Google Doc into house style in one revision-checked batch (see the module docstring).
+
+    Formatting only: no text is added, removed or moved, so comments and suggestions stay where they are. With
+    ``dry_run=True`` nothing changes and the result says what would.
+    """
+    from lib.data import gdoc, gdrive
+
+    doc = gdoc.get_document(ref)
+    plan = house_style_requests(doc, template_named_styles())
+    if plan.requests and not dry_run:
+        gdoc._apply(gdrive.file_id_from(ref), doc["revisionId"], plan.requests)
+    return StyleResult(bool(plan.requests) and not dry_run, dict(plan.counts), doc["revisionId"])
+
+
+_TABLE_STYLE = re.compile(r'<w:style\b[^>]*\bw:styleId="Table"[^>]*>.*?</w:style>', re.S)
+
+
+def plain_tables_for_google(path_docx: str | Path) -> Path:
+    """Strip the formatting from the Word "Table" style of a ``.docx`` (in place) before Google imports it.
+
+    Google keeps an imported Word table style as a hidden baseline: the cells render in its font and rules, but the
+    Docs API reports them as unset, and its first-row rule can drop bold from row labels. With a plain table style,
+    :func:`apply_house_style` sets every table property explicitly, so the Doc reads back as it renders.
+    """
+    path = Path(path_docx)
+    with zipfile.ZipFile(path) as src:
+        items = [(item, src.read(item.filename)) for item in src.infolist()]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as dst:
+        for item, data in items:
+            if item.filename == "word/styles.xml":
+                xml = data.decode("utf-8")
+                m = _TABLE_STYLE.search(xml)
+                if m:
+                    plain = m.group(0)
+                    for part in (r"<w:pPr>.*?</w:pPr>", r"<w:rPr>.*?</w:rPr>", r"<w:tblBorders>.*?</w:tblBorders>"):
+                        plain = re.sub(part, "", plain, flags=re.S)
+                    plain = re.sub(r"<w:tblStylePr\b.*?</w:tblStylePr>", "", plain, flags=re.S)
+                    xml = xml.replace(m.group(0), plain)
+                data = xml.encode("utf-8")
+            dst.writestr(item, data)
+    return path
+
+
+def restyle_docx(path_in: str | Path, path_out: str | Path) -> Path:
+    """Put an existing Word file into house style by a round trip through Google Docs.
+
+    The file is uploaded as a temporary Google Doc in My Drive, :func:`apply_house_style` runs on it, it is exported
+    back to ``path_out`` as ``.docx``, and the temporary Doc is trashed. Tracked changes, comments and Word-only
+    features do not survive the trip: use it for drafts, never for a filed document.
+    """
+    from lib.data import gdrive
+
+    src, out = Path(path_in), Path(path_out)
+    if not src.is_file():
+        raise FileNotFoundError(src)
+    with tempfile.TemporaryDirectory() as tmp:
+        staged = Path(tmp) / f"zz-restyle-{src.stem}.docx"
+        staged.write_bytes(src.read_bytes())
+        temp_doc = gdrive.upload_file(staged, "root", convert_to="doc")
+    try:
+        apply_house_style(temp_doc.id)
+        return gdrive.download(temp_doc.id, out, format="docx")
+    finally:
+        gdrive.service().files().update(fileId=temp_doc.id, body={"trashed": True}, supportsAllDrives=True).execute()
+
+
+def _print_style_result(result: StyleResult) -> None:
+    if not result.total:
+        print(f"ALREADY IN HOUSE STYLE  nothing to change  [revision {result.revision}]")
+        return
+    label = "CHANGED" if result.applied else "DRY RUN (nothing changed)"
+    print(f"{label}  {result.total} change(s)  [revision {result.revision}]")
+    for kind, n in sorted(result.counts.items()):
+        print(f"  {n:4d}  {kind}")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Apply Switchbox house style to a Google Doc or a Word file.")
+    sub = parser.add_subparsers(dest="command", required=True)
+    app = sub.add_parser("apply", help="bring a Google Doc into house style (formatting only, keeps comments)")
+    app.add_argument("doc", help="Doc URL or ID")
+    app.add_argument("--dry-run", action="store_true", help="show what would change and change nothing")
+    dx = sub.add_parser("docx", help="put a Word file into house style (round trip through Google Docs)")
+    dx.add_argument("path_in", type=Path)
+    dx.add_argument("path_out", type=Path)
+    args = parser.parse_args(argv)
+
+    from lib.data import gdoc
+
+    try:
+        if args.command == "apply":
+            _print_style_result(apply_house_style(args.doc, dry_run=args.dry_run))
+        else:
+            print(f"OK  {restyle_docx(args.path_in, args.path_out)}")
+    except gdoc.DocError as exc:
+        print(f"FAILED\n{exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

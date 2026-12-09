@@ -80,6 +80,8 @@ user can then tell you to drop it.
   why a floor of 2.30 means heat pumps, which "the standard effectively requires heat pumps" would not.
 - Use a pattern from [`patterns.md`](patterns.md) when the material has that shape: a timeline for sequence, a
   positions table when parties disagree, an evidence-and-agreement grid for a literature.
+- Define each key term (standard 10 in `SKILL.md`) where it first matters. Footnotes (`[^1]`) are for the
+  justification of a definition we chose and other asides that would break the paragraph; citations stay inline.
 - Quote the primary text when exact wording matters (statutory language, an order's directive, a rule's applicability
   clause). Keep quotes short and cite them to the page.
 

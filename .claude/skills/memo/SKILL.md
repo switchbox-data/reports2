@@ -20,7 +20,9 @@ This file holds the standards every memo meets and the workflow. Read the file f
 | [`information-memo.md`](information-memo.md) | Writing an information memo (the default)                                 |
 | [`decision-memo.md`](decision-memo.md)       | Writing a decision memo                                                   |
 | [`research.md`](research.md)                 | Always, before researching: where to look and how to verify               |
+| [`readers.md`](readers.md)                   | The reader check (workflow step 4): what each audience already knows      |
 | [`patterns.md`](patterns.md)                 | The material has a shape a table or timeline would show better than prose |
+| [`figures.md`](figures.md)                   | An image or chart would show something better than prose or a table       |
 | [`voice.md`](voice.md)                       | Always, before drafting and again in review                               |
 
 The same material for people is [`context/methods/memo_writing_guide.md`](../../../context/methods/memo_writing_guide.md).
@@ -54,7 +56,22 @@ trust an information memo to be neutral.
 3. **Check what we already have.** Search `context/` (the README index, `context/memos/`, `context/sources/`) and
    `reports/references.yaml` for the topic. Earlier memos and extracts save time and keep us consistent; if an earlier
    memo exists, this one updates it (see "Changed since the last memo" in the type file).
-4. **Research**, following [`research.md`](research.md): where to look for federal rules, legislation, courts, state
+4. **Scope, then check the reader.** Skim the main documents, enough to see which terms and claims the answers will
+   rest on. Then:
+   - **Name the key terms** (standard 10 below) and settle their definitions as you research.
+   - **Check the reader.** Read [`readers.md`](readers.md) for the audience. If the profile does not cover this
+     topic, ask the requester one question, with 4–6 items chosen to be diagnostic: terms where knowing one predicts
+     knowing many others ("Would your readers know _anti-backsliding_, _uniform energy factor_, _CTA-2045_ without
+     explanation?") and claims the memo will lean on ("Would they accept, without evidence, that heat pump water
+     heaters can do demand response as well as resistance tanks?"). Ask about the readers, not the requester; they
+     are often different people.
+   - Skip the question when the user said to proceed without checking, the memo is a Brief, or the profile already
+     covers the topic. Say in "How this memo was made" which you did.
+   - Use the answers to set **depth**, not whether to define: terms are still defined at first use, because memos
+     outlive their first readers. An unfamiliar mechanism gets a paragraph, a familiar one a clause; a claim the
+     readers would resist gets real evidence and the other side's best case, one they accept gets a citation.
+   - In your report, propose the update to `readers.md` the answers imply.
+5. **Research**, following [`research.md`](research.md): where to look for federal rules, legislation, courts, state
    dockets and literature; how to handle pages you could only read through a summarizing tool; and how to verify.
    The short version:
    - **Primary documents first:** the rule, statute, order, filing, tariff or study itself, not an article about it.
@@ -65,10 +82,11 @@ trust an information memo to be neutral.
      rescissions, amendments, new filings. Policy facts expire.
    - **Keep a source log** as you go. It becomes the Sources section and the "How this memo was made" note.
    - **Look for disagreement on purpose.** For every claim that matters, search for who disputes it.
-5. **Write the bottom line first**, before the body. If you cannot write it, you are not done researching.
-6. **Draft** the body by the type file, using [`patterns.md`](patterns.md) where the material calls for one.
-7. **Review** against the checklist at the end of this file. Fix, then review again.
-8. **Deliver.**
+6. **Write the bottom line first**, before the body. If you cannot write it, you are not done researching.
+7. **Draft** the body by the type file, using [`patterns.md`](patterns.md) and [`figures.md`](figures.md) where the
+   material calls for them.
+8. **Review** against the checklist at the end of this file. Fix, then review again.
+9. **Deliver.**
    - Save the memo as Markdown to `context/memos/<YYYY-MM-DD>_<short_slug>.md` (the date is the "as of" date) and add
      its row to `context/README.md` under `memos/`. If you were told not to edit other files, give the row in your
      report instead.
@@ -145,6 +163,18 @@ of the Congressional Research Service and GAO. The history file explains each.
 9. **Written for a smart reader new to the topic.** Follow [`voice.md`](voice.md); for memos it takes precedence over
    the general conventions in `AGENTS.md`. Define every term of art and acronym, explain mechanisms ("why the rule has
    that effect"), and use concrete numbers.
+10. **Key terms have strict definitions.** Identify the few terms (usually one to five) that the memo's answers depend
+    on: "heat pump rate", "opt-out", "low-income", "cost shift", "a good TOU design". In utility regulation many such
+    terms are used loosely, and two sources using the same word may be counting different things. For each key term:
+    - **If a citable definition exists** (a statute, rule, tariff, order, standards body, or an authoritative dataset
+      such as EIA's), quote it and cite it. If several compete, say which one the memo uses and why.
+    - **If none exists, define it ourselves**, labeled as ours ("In this memo, _opt-out TOU_ means…"), and justify the
+      choice in a sentence or two: what the people using the term seem to mean, judging from how the sources use it,
+      and why that is the useful line to draw. Put the justification in a footnote when it would interrupt the body;
+      put it in the body when the definition changes the answer.
+    - **Use the term only in that sense** throughout. When a source uses it differently, say so where you cite it
+      ("the survey counts any rate with a time-varying component; this memo counts only…").
+    - Definitions of key terms go where the term first matters, and also in the glossary if the memo has one.
 
 ## The header
 
@@ -196,6 +226,11 @@ Run this before delivering. It is the memo's equivalent of a test suite.
 **Reader**
 
 - [ ] Every acronym and term of art is defined at first use (an acronym used once is spelled out instead).
+- [ ] Each key term has a strict definition: quoted and cited, or labeled as ours and justified; it is used in only
+      that sense, and sources that use it differently are flagged.
+- [ ] Depth matches the reader check or profile: unfamiliar mechanisms get a paragraph, contested claims get evidence.
+- [ ] Each figure is introduced, has a takeaway caption or alt text and a Source line, is a PNG under 600 KB, and has
+      its data (for charts we drew) saved beside it.
 - [ ] Each mechanism is explained, not just named.
 - [ ] Every "large", "significant" or "many" is replaced by a number, or by a comparison that gives it scale
       (quotations and statutory terms excepted).

@@ -11,6 +11,9 @@ Write for a smart colleague from a neighboring field: someone at Switchbox who k
 has not followed this rule, docket, state or literature. They are reading to get oriented quickly and accurately. They
 will not look anything up.
 
+[`readers.md`](readers.md) and the reader check (workflow step 4 in `SKILL.md`) say more precisely what a given
+audience knows. Use them to decide how much to explain, never to skip a definition.
+
 ## Part 1: What the research says
 
 ### The curse of knowledge (Pinker, _The Sense of Style_, 2014)

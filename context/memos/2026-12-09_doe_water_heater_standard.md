@@ -145,6 +145,16 @@ shipped 5.03 million residential electric tanks in 2025
 ([AHRI](https://www.ahrinet.org/sites/default/files/2026-02/December2025StatisticalRelease.pdf)), so 61% would be about
 three million heat pump units a year at that volume (our arithmetic).
 
+DOE's own summary table shows why the electric tank classes carry the rule's consumer case: the 20–55 gallon class
+saves the most over the product's life, and the large tanks that already need heat pumps pay back almost at once.
+
+##### Figure 1: DOE's estimated consumer impacts of the adopted standards, by product class
+
+![DOE Table I.2: average life-cycle cost savings of $859 and a 5.6-year payback for 20–55 gallon electric tanks; $458 and 0.2 years for 55–120 gallon tanks; no change for small tanks.](2026-12-09_doe_water_heater_standard/fig-1_doe_table_i2.png)
+
+Source: DOE final rule, 89 FR 37781, Table I.2. LCC is life-cycle cost: purchase, installation and operating costs
+over the product's life, in 2022 dollars.
+
 ##### Table 3: What the evidence says about the rule's market effects
 
 | Finding                                                                   | Evidence | Agreement | Key sources                                                                                            |

@@ -333,6 +333,14 @@ word of it. The skill now treats such a page as a summary: it is labeled in the 
 number rests on it alone. The test also confirmed why the premise check matters: the request described a
 "forthcoming" rule that had in fact been final for two and a half years.
 
+Two more came from the people who will use the memos. First, **strict definitions for key terms**. Utility
+regulation is full of words everyone uses and nobody defines ("cost shift", "opt-out", "heat pump rate"), so a memo
+pins down the few terms its answers rest on. It quotes a citable definition where one exists, and otherwise states our
+own and says why, the way statutes and contracts open with a definitions section. Second, **asking about the reader**.
+Instead of guessing what the audience knows, the agent asks the requester a few telling questions (would your readers
+know this term, would they accept this claim) and saves the answers as a reader profile. It is the curse of knowledge
+handled by asking, not by guessing.
+
 The same rules make human-written memos better too. They are just more urgent now.
 
 ## Things we looked at and did not take

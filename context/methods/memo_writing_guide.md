@@ -23,7 +23,8 @@ the CIA, Churchill, Amazon and others) and why we took some practices and left o
 5. Say **how sure** we are, with a small fixed set of words, and say **what would change** the answer.
 6. **Date** everything. Policy facts expire.
 7. Write for **a smart colleague who doesn't know this topic**: define every term, explain every mechanism, give every
-   number its scale.
+   number its scale. Find out what your readers already know, and pin down your **key terms** with strict
+   definitions.
 8. Run the **checklist** at the end of this guide before you send it.
 
 The rest of this guide explains each step.
@@ -274,6 +275,35 @@ the present: search for later delays, court rulings, repeals, amendments and new
 **Why:** rules get delayed, dockets move, programs run out of money. Without dates, a memo that was right in March is
 quietly wrong in June, and nobody can tell.
 
+### Define your key terms strictly
+
+Every memo rests on a few terms: "heat pump rate", "opt-out", "low-income", "cost shift", "a good TOU design". In
+utility regulation these are often used loosely. Two reports can both say "TOU adoption" and be counting different
+things, and a debate can go in circles because each side means something different by "cost shift".
+
+So for the one to five terms your answers depend on:
+
+1. **Use a citable definition if there is one** (a statute, rule, tariff, order, standards body or authoritative
+   dataset), quote it, and cite it. If several compete, say which one you're using and why.
+2. **If there isn't one, make your own**, label it as ours, and justify it: what the people using the term seem to
+   mean, judging from how the sources use it, and why that's the useful line to draw. When the justification would
+   interrupt the paragraph, put it in a footnote.
+3. **Use the term only in that sense**, and flag sources that use it differently.
+
+An illustrative example, as it would look in the memo's Markdown:
+
+```markdown
+In this memo, a TOU rate is **opt-out** when customers are placed on it unless they choose another rate, and stay on
+it once any bill-protection period ends.[^1]
+
+[^1]: Utilities and commissions also call these "default" rates, and some use "opt-out" for programs that enroll
+    customers only temporarily. We count only permanent placement, because that is the version that would put most
+    customers on TOU.
+```
+
+**Why:** a memo that never pins down its central term can't be checked, and a reader can't tell whether two numbers in
+it measure the same thing. Statutes and contracts open with a definitions section for the same reason.
+
 ### Represent every side fairly
 
 Attribute positions to whoever holds them: "the National Rural Electric Cooperative Association argued", "the
@@ -335,6 +365,15 @@ evidence and a more careful options section; a two-way door can be decided quick
 A smart colleague from a neighboring field: someone at Switchbox who knows utilities and rates, but hasn't followed
 this rule, docket, state or literature. They're reading to get oriented, and they won't look anything up.
 
+**Find out what they know.** For a memo on unfamiliar ground, Claude asks the person who requested it one question:
+which of a few telling terms the readers would know without explanation, and which of the memo's central claims they
+would accept without evidence. Pick the terms and claims that do the most work: someone who knows "anti-backsliding"
+has followed federal appliance standards before. The answers decide how much to explain and where to spend evidence.
+They are saved as reader profiles in the skill's [`readers.md`](../../.claude/skills/memo/readers.md), so the same
+question isn't asked twice. You can do the same thing by hand: ask, or think through, what your readers know before
+you write. The answers set depth, not whether to define: terms still get defined, because the memo will outlive its
+first readers.
+
 The biggest risk is what the psychologist Steven Pinker calls **the curse of knowledge**: once you know something, it is
 very hard to remember what it was like not to know it. After reading twenty documents on a topic, its jargon feels
 ordinary to you. It isn't to your reader.
@@ -383,7 +422,27 @@ machine-written prose, so when reviewing a draft from Claude, look for them firs
 The "after" version is longer, and better. Every sentence carries a fact a reader can use, every term is defined, and
 every claim has an owner.
 
-## 6. How long
+## 6. Figures
+
+Some memos are better with a picture: a trend, a distribution, a tariff's hours across the day, a diagram from a rule,
+or a table in a source whose layout is itself the evidence. Use one when the reader needs to see a shape; don't add one
+for decoration.
+
+There are three ways to get a figure, and the skill's [`figures.md`](../../.claude/skills/memo/figures.md) has the
+commands:
+
+- **Crop it from a PDF.** A small script renders a page, or a region of it, to a PNG. The water heater memo's Figure 1
+  is DOE's own summary table, cropped from the Federal Register.
+- **Screenshot it from a web page**, element by element, with the browser tools.
+- **Draw it ourselves** with the `chart-review` skill and Switchbox's plotnine theme, from a small script and a CSV
+  that sit next to the memo, so anyone can re-run it.
+
+Figures live in a folder next to the memo, named like it, and are PNGs (Google Docs can't import SVG from Word files)
+under 600 KB. Each one gets a numbered title, alt text that states the takeaway, and a `Source:` line. Introduce it in
+the text before, and say what to take from it after. When the memo becomes a Google Doc, `just drive-create-doc`
+carries the images across.
+
+## 7. How long
 
 | Size      | Body            | For                                                        |
 | --------- | --------------- | ---------------------------------------------------------- |
@@ -394,7 +453,7 @@ every claim has an owner.
 The bottom line is at most 150 words whatever the size. Anything a reader might want to look up but doesn't need to
 read goes in an appendix.
 
-## 7. Process
+## 8. Process
 
 1. **Write down the questions** before you research. If you were only given a topic, draft the 4–8 questions the
    reader most needs answered and check them with whoever asked.
@@ -412,7 +471,8 @@ read goes in an appendix.
 ### Working with Claude on a memo
 
 You can ask Claude to "write a memo on…" or give it a list of questions. It will follow the `memo` skill: check the
-premise, research, draft, run the checklist, and tell you what it couldn't reach. Review its draft the way you would a
+premise, skim the material, ask you one question about what your readers know (unless it already has a profile for
+them), research, draft, run the checklist, and tell you what it couldn't reach. Review its draft the way you would a
 new colleague's:
 
 - Check two or three citations against the source, especially for numbers and dates.
@@ -423,7 +483,7 @@ new colleague's:
 - Look for judgments phrased as facts, and for the words in the list above.
 - You are the reviewer of record: put your name in the header only after you've done this.
 
-## 8. Checklist
+## 9. Checklist
 
 Run this before sending. It takes ten minutes and catches most problems.
 
@@ -448,6 +508,8 @@ Run this before sending. It takes ten minutes and catches most problems.
 **Reader**
 
 - [ ] Every term of art and acronym is defined at first use.
+- [ ] Each key term has a strict definition, cited or labeled as ours and justified, and is used only in that sense.
+- [ ] Each figure is introduced, has a numbered title, a takeaway in its alt text and a Source line.
 - [ ] Mechanisms are explained, not just named.
 - [ ] Every "significant", "large" or "many" has become a number with scale.
 - [ ] Reasoning is in prose; lists are only for parallel items.

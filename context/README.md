@@ -30,7 +30,7 @@ Documents that answer **"How does this work in the real world?"** — policy exp
 
 ## memos/
 
-Switchbox memos: information memos that get staff caught up on a rule, docket, program, state or debate, and decision memos. Written with the **`memo`** skill (`.claude/skills/memo/`); see `methods/memo_writing_guide.md`. Each file is named `<as-of date>_<topic>.md` and carries its own header (status, as-of date, author, reviewer). Check the status: a superseded memo names its replacement.
+Switchbox memos: information memos that get staff caught up on a rule, docket, program, state or debate, and decision memos. Written with the **`memo`** skill (`.claude/skills/memo/`); see `methods/memo_writing_guide.md`. Each file is named `<as-of date>_<topic>.md` and carries its own header (status, as-of date, author, reviewer). A memo with figures has a folder of the same name beside it holding the PNGs (and, for charts we drew, the script and data). Check the status: a superseded memo names its replacement.
 
 | File                                    | Use when working on …                                                                                                                                                                                                                                                                                                               |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

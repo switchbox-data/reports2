@@ -266,6 +266,8 @@ class Ingest:
         if self.source:
             self.md5 = zotero.file_md5(self.source)
             return DONE, f"md5 {self.md5}"
+        if self.page_text is not None:
+            return SKIPPED, f"web page: its text is supplied in {self.page_text.name}"
         if self.meta.is_web_page:
             return SKIPPED, "web page: captured after the item exists"
         return SKIPPED, "no local file; using the Zotero attachment"

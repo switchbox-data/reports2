@@ -41,6 +41,12 @@ DOCUMENTCLOUD_TITLE = "Public copy (DocumentCloud)"
 DRIVE_TITLE = "Public copy (Google Drive)"
 WAYBACK_TITLE = "Wayback Machine capture"
 ORIGINAL_TITLE = "Original source"
+PAGE_TEXT_SUFFIXES = (".md", ".txt", ".html", ".htm")  # a web card's --path-source: the page as read in a browser
+PAGE_TEXT_NOTE = (
+    "_Extractor note (not source text): our server could not capture this page (the site blocks it or shows a bot"
+    " check), so this text was read from the live page in a browser on {date}. There is no capture of the page in"
+    " Zotero._"
+)
 
 SAME_TITLE = 90  # similarity (0-100) of titles that identifies a rerun of the same card
 
@@ -157,6 +163,11 @@ class Ingest:
         self.item_key: str | None = None
         self.md5: str | None = None
         self.capture: webpage.Capture | None = None
+        self.page_text: Path | None = None
+        if meta.is_web_page and self.source is not None and self.source.suffix.lower() in PAGE_TEXT_SUFFIXES:
+            # The page's text, read in the user's browser because the site blocks our capture: it becomes the
+            # extract, and nothing is captured or attached.
+            self.page_text, self.source = self.source, None
         self._local: Path | None = self.source
         self._dc_id: int | None = None
         self.raw_file: str | None = None
@@ -291,10 +302,20 @@ class Ingest:
 
     def capture_page(self) -> tuple[str, str]:
         assert self.item_key
+        if self.page_text is not None:
+            return SKIPPED, f"page text supplied ({self.page_text.name}); no capture"
         if any(c["data"].get("title") == CAPTURE_TITLE for c in zotero.stored_attachments(self.item_key)):
             return ALREADY, "capture already attached"
         assert self.meta.source_url
-        self.capture = webpage.capture(self.meta.source_url, self.scratch / self.meta.citekey, self.meta.citekey)
+        capture = webpage.capture(self.meta.source_url, self.scratch / self.meta.citekey, self.meta.citekey)
+        reason = webpage.blocked_reason(capture.html_path.read_text(encoding="utf-8", errors="replace"))
+        if reason and not self.force:
+            raise IngestError(
+                f"the capture of {self.meta.source_url} is not the page: {reason}. Nothing was attached. Read the"
+                " page in the user's Chrome, save its text, and rerun with --path-source <text.md> (or --force to"
+                " keep this capture)"
+            )
+        self.capture = capture
         self._local = self.capture.pdf_path
         self.md5 = self.capture.pdf_md5
         return DONE, f"captured {self.capture.final_url}"
@@ -435,6 +456,12 @@ class Ingest:
         if meta.is_workbook:
             return self._workbook_stub(path, ids)
         if not path.exists():
+            if self.page_text is not None:
+                raw = self.page_text.read_text(encoding="utf-8", errors="replace")
+                body = webpage.html_to_markdown(raw) if self.page_text.suffix.lower() in (".html", ".htm") else raw
+                note = PAGE_TEXT_NOTE.format(date=zotero.today())
+                frontmatter.write(path, ids, f"# {meta.title}\n\n{note}\n\n{body.strip()}\n")
+                return DONE, f"wrote {path.name} from the supplied page text"
             if meta.is_web_page and self.capture is not None:
                 body = webpage.html_to_markdown(self.capture.html_path.read_text(encoding="utf-8", errors="replace"))
                 frontmatter.write(path, ids, f"# {meta.title}\n\n{body}\n")

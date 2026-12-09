@@ -541,7 +541,10 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("ingest", help="ingest approved card(s) into Zotero, public hosts, short links and the repo")
     p.add_argument("path_cards", nargs="+", metavar="PATH_CARD")
-    p.add_argument("--path-source", help="the original file (only with a single card)")
+    p.add_argument(
+        "--path-source",
+        help="the original file (only with a single card); for a web page the site blocks, its text read in a browser (.md, .txt or .html)",
+    )
     p.add_argument("--path-source-dir", help="folder searched recursively for each card's source_file")
     p.add_argument(
         "--path-provenance-csv", help="staging PROVENANCE_FOR_ZOTERO.csv: finds each card's original by extract path"

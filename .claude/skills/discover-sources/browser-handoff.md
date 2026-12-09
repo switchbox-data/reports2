@@ -24,8 +24,9 @@ Text comes back; files do not.
   array. Each string in a script result is cut at about 1,000 characters, and any string that contains a URL with a
   query string comes back as `[BLOCKED: ...]`. That is the extension's privacy filter, so raw HTML and links do not
   come through.
-- To use the text, write it to the scratch inbox yourself. If an ingested web page's capture was a bot check, replace
-  its extract body with the text, under an `_Extractor note (not source text): ..._` saying where it came from.
+- To use the text, write it to the scratch inbox yourself (article text only, without menus and newsletter boxes),
+  then ingest the web-page card with `--path-source <text.md>`: the text becomes the extract and the Wayback
+  snapshot and short link are made as usual. Ingest refuses a capture that is a bot check, and says so.
 - A PDF or the HTML file cannot be moved this way. For a document file, or for a Zotero item the pipeline should
   attach, use the prompt below, so the Connector saves it.
 - Close the tabs you opened when done.

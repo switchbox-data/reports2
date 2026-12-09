@@ -106,6 +106,11 @@ class World:
         self.next_key = 0
         self.next_dc = 100
         self.wayback_blocked = False
+        self.capture_html = (
+            "<html><body><nav>menu</nav><main><h1>Page</h1><p>Hello world. "
+            + "Heat pump rates line up what customers pay with what it costs to serve them. " * 5
+            + "</p></main></body></html>"
+        )
 
     # --- helpers ---------------------------------------------------------------------------------
 
@@ -325,7 +330,7 @@ class World:
             out_dir.mkdir(parents=True, exist_ok=True)
             pdf, html = out_dir / f"{stem}.pdf", out_dir / f"{stem}.html"
             pdf.write_bytes(b"%PDF-1.4 fake capture")
-            html.write_text("<html><body><nav>menu</nav><main><h1>Page</h1><p>Hello world.</p></main></body></html>")
+            html.write_text(w.capture_html)
             return webpage.Capture(url, url, "Page", "2026-10-28", pdf, html, zotero.file_md5(pdf))
 
         def wayback(url: str, **_: Any) -> webpage.WaybackResult:

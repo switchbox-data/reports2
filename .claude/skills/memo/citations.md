@@ -21,7 +21,10 @@ under "Where memos differ" below.
    - **What to ingest:** every primary document, every study and dataset, and every web page whose content could
      change (ingest snapshots it to the Wayback Machine). News articles that only report what a primary source says
      are better replaced by that source.
-   - **Already in the library?** `just sources-dedupe` finds it; reuse its key.
+   - **The memo's project.** Put each source in the memo's own project, named after the memo's file
+     (`projects: [2026-12-09_doe_water_heater_standard]`, with `new_project: true` for the first): Zotero files it
+     under `Memos > <memo>` and its extract goes in `context/sources/memos/<memo>/`.
+   - **Already in the library?** `just sources-dedupe` finds it; reuse its key, and add the memo's project to it.
 2. **Pinpoint from the extract, never by counting.** For each cited passage, run
    `just sources-cite <extract.md> "<a few exact words from the passage>"`. It prints the printed page and, where the
    document has them, the lines (`39:17-19 (PDF p. 42)`). Write `at 39:17–19`, or `at 37781` for a page. If the command

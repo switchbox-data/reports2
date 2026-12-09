@@ -17,6 +17,11 @@ def test_valid_card_has_no_problems():
     assert problems(make_card()) == []
 
 
+def test_a_memo_project_name_is_accepted_and_other_dated_names_are_not():
+    assert problems(make_card(projects=["2026-12-09_doe_water_heater_standard"])) == []
+    assert any("snake_case" in p for p in problems(make_card(projects=["2026-12-09-doe"])))
+
+
 def test_citekey_must_be_the_rules_key():
     card = make_card().model_copy(update={"citekey": "madpu_Wrong_2025"})
     assert any("is not the rule's key" in p for p in problems(card))

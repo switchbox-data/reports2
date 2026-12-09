@@ -152,7 +152,7 @@ def test_add_to_projects_moves_the_item_out_of_the_inbox(fake):
     fake.client._collections = collections_fixture()
     zotero.add_to_projects("K1", ["ma_hp_rates"])
     assert fake.server.items["K1"]["data"]["collections"] == ["MA"]
-    with pytest.raises(RuntimeError, match="No Reports subcollection"):
+    with pytest.raises(RuntimeError, match="No project subcollection"):
         zotero.add_to_projects("K1", ["nj_hp_rates"])
 
 
@@ -204,6 +204,44 @@ def test_create_project_collection_is_idempotent_and_logged(fake, tmp_path):
     assert zotero.create_project_collection("nj_hp_rates") == "COL_NEW"
     assert fake.client.created_collections == [[{"name": "nj_hp_rates", "parentCollection": "REP"}]]
     assert "collection_created" in (tmp_path / "w.jsonl").read_text()
+
+
+MEMO = "2026-12-09_doe_water_heater_standard"
+
+
+def test_memo_subcollections_are_projects_alongside_reports(fake):
+    fake.client._collections = [
+        *collections_fixture(),
+        {"key": "MEM", "data": {"name": "Memos", "parentCollection": False}},
+        {"key": "M1", "data": {"name": MEMO, "parentCollection": "MEM"}},
+    ]
+    assert zotero.project_collections() == {"ma_hp_rates": "MA", MEMO: "M1"}
+    assert set(zotero.bibliography_tree()) == {"REP", "MA", "MEM", "M1"}
+
+
+def test_bibliography_tree_without_a_memos_collection_is_the_reports_tree(fake):
+    fake.client._collections = collections_fixture()
+    assert set(zotero.bibliography_tree()) == {"REP", "MA"}
+
+
+def test_first_memo_project_creates_the_memos_collection_then_its_subcollection(fake, tmp_path):
+    fake.client._collections = collections_fixture()
+    assert zotero.create_project_collection(MEMO) == "COL_NEW"
+    assert fake.client.created_collections == [
+        [{"name": "Memos", "parentCollection": False}],
+        [{"name": MEMO, "parentCollection": "COL_NEW"}],
+    ]
+    log = (tmp_path / "w.jsonl").read_text()
+    assert log.count("collection_created") == 2
+
+
+def test_memo_project_goes_under_an_existing_memos_collection(fake):
+    fake.client._collections = [
+        *collections_fixture(),
+        {"key": "MEM", "data": {"name": "Memos", "parentCollection": False}},
+    ]
+    zotero.create_project_collection(MEMO)
+    assert fake.client.created_collections == [[{"name": MEMO, "parentCollection": "MEM"}]]
 
 
 def top_item(key, added, **data):

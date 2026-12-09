@@ -17,7 +17,7 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from lib.sources import catalog, checks, citekeys, docket_titles, extra, title_case
+from lib.sources import catalog, checks, citekeys, docket_titles, extra, projects, title_case
 
 SHORT_LINK_BASE = "https://pub.switch.box"
 # Where PDFs' public copies go. Google Drive stands in while DocumentCloud blocks our servers; set back to
@@ -295,8 +295,8 @@ class SourceMetadata(BaseModel):
         if self.publisher and self.repeats_author(self.publisher):
             out.append("publisher repeats the author; leave it out unless it names a different organization")
         for p in self.projects:
-            if not PROJECT_RE.match(p):
-                out.append(f"project {p!r} must be lowercase snake_case")
+            if not (PROJECT_RE.match(p) or projects.is_memo(p)):
+                out.append(f"project {p!r} must be lowercase snake_case, or a memo's file name (YYYY-MM-DD_<slug>)")
         if not self.projects:
             out.append("every source belongs to a project (use general_reference for sources that serve no report)")
         if self.new_project and not self.projects:

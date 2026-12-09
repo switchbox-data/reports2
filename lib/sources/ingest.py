@@ -211,7 +211,9 @@ class Ingest:
         known = zotero.project_collections()
         for p in self.meta.projects:
             if p not in known and not self.meta.new_project:
-                problems.append(f"no Reports subcollection {p!r}; set new_project: true to create it")
+                problems.append(
+                    f"no project subcollection {p!r} under Reports or Memos; set new_project: true to create it"
+                )
         src = self.source
         if src and self.meta.is_workbook and workbook.needs_decision(src, self.meta.workbook_in_repo):
             problems.append("workbook is over the 600 KB repo limit: set workbook_in_repo to true or false")

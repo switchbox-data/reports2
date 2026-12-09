@@ -255,6 +255,7 @@ class World:
             "set_url": set_url,
             "all_items": lambda refresh=False: w.library(),
             "collection_tree": lambda name, cols=None: list(w.collections.values()),
+            "bibliography_tree": lambda cols=None: list(w.collections.values()),
             "pinned_keys": pinned_keys,
             "get_item": get_item,
             "create_item": create_item,

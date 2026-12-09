@@ -27,7 +27,7 @@ ORG_CUES = re.compile(
     re.IGNORECASE,
 )
 # Organizations whose legal name is itself an acronym (RMI, formerly Rocky Mountain Institute).
-LEGAL_ACRONYM_NAMES = frozenset({"DNV", "GFT", "HEET", "ICF", "RMI"})
+LEGAL_ACRONYM_NAMES = frozenset({"DNV", "DNV GL", "GFT", "HEET", "ICF", "RMI"})
 _BARE_ABBREVIATION = re.compile(r"^[A-Z0-9&.\-/ ]{2,10}$")
 _PERSON_NAME = re.compile(r"^[A-Z][a-z'\u2019\-]+(?: [A-Z]\.?)?(?: [A-Z][a-z'\u2019\-]+){1,2}$")
 # pandoc reads a bibliography id as Markdown: "_Foo_" becomes emphasis and can't be cited.

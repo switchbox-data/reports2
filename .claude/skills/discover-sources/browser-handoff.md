@@ -9,8 +9,9 @@ browser, in this order:
    user's laptop). If browser tools (`claude-in-chrome`) are in your tool list, open each blocked page in the user's
    Chrome, read its text there, and for a document fetch it from inside the page so the request carries the
    browser's cookies and network, then save it to the scratch inbox and ingest it as usual. If the tools are not
-   loaded, ask the user to connect them: `/chrome` in the CLI (choose "Enabled by default" to keep it), or
-   `@browser` in the VS Code or Positron prompt box. See the
+   loaded, ask the user to connect them: `@browser` in the VS Code or Positron prompt box, or `/chrome` in the CLI.
+   Suggest they also turn on **Enabled by default** under `/chrome` (one setting for the CLI and VS Code): from
+   Claude Code 2.1.287, every session then connects to their browser as it starts, with no `@browser` needed. See the
    [Claude Code Chrome docs](https://code.claude.com/docs/en/chrome).
 2. **Hand the user a prompt** for Claude in Chrome's side panel, when they cannot connect it to this session, or when
    you need the document file itself (see below). The rest of this file is that path.

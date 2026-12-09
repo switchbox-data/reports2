@@ -388,16 +388,31 @@ def is_processed(data: Mapping[str, Any]) -> bool:
 
 
 def project_collections(cols: list[dict[str, Any]] | None = None) -> dict[str, str]:
-    """Project name -> collection key, for the subcollections directly under Reports."""
+    """Project name -> collection key, for every collection under Reports.
+
+    A subcollection directly under Reports is a project (``ct_hp_rates``); one nested deeper is a nested project
+    named by its path below Reports (``ct_hp_rates/grid_data``).
+    """
     cols = cols if cols is not None else collections()
     roots = [c["key"] for c in cols if c["data"]["name"] == REPORTS and not c["data"]["parentCollection"]]
     if len(roots) != 1:
         raise RuntimeError(f"Expected one top-level {REPORTS!r} collection, found {len(roots)}")
-    return {
-        c["data"]["name"]: c["key"]
-        for c in cols
-        if c["data"]["parentCollection"] == roots[0] and c["data"]["name"] != INBOX
-    }
+    children: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for c in cols:
+        if c["data"]["parentCollection"]:
+            children[c["data"]["parentCollection"]].append(c)
+    out: dict[str, str] = {}
+    stack: list[tuple[str, str]] = [(roots[0], "")]
+    while stack:
+        parent, prefix = stack.pop()
+        for c in children.get(parent, []):
+            name = c["data"]["name"]
+            if not prefix and name == INBOX:
+                continue
+            path = f"{prefix}/{name}" if prefix else name
+            out[path] = c["key"]
+            stack.append((c["key"], path))
+    return out
 
 
 def inbox_key(cols: list[dict[str, Any]] | None = None) -> str | None:
@@ -455,13 +470,22 @@ def set_abstract(item_key: str, abstract: str) -> dict[str, Any]:
 
 
 def create_project_collection(name: str) -> str:
-    """Create ``Reports > <name>`` (or return the existing one's key)."""
+    """Create ``Reports > <name>`` (or return the existing one's key).
+
+    A nested name ``parent/child`` creates ``Reports > parent > child``; the parent project must already exist.
+    """
     cols = collections()
     known = project_collections(cols)
     if name in known:
         return known[name]
-    root = next(c["key"] for c in cols if c["data"]["name"] == REPORTS and not c["data"]["parentCollection"])
-    result = client().create_collections([{"name": name, "parentCollection": root}])
+    parent_name, _, leaf = name.rpartition("/")
+    if parent_name:
+        if parent_name not in known:
+            raise RuntimeError(f"Create project {parent_name!r} before its subcollection {leaf!r}")
+        root = known[parent_name]
+    else:
+        root = next(c["key"] for c in cols if c["data"]["name"] == REPORTS and not c["data"]["parentCollection"])
+    result = client().create_collections([{"name": leaf, "parentCollection": root}])
     key = result["success"]["0"]
     zotero_write.log_event("collection_created", {"name": name, "key": key, "parent": root})
     return key

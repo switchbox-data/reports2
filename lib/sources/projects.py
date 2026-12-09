@@ -51,6 +51,8 @@ def list_projects(
     zotero = set(zotero_projects or ())
     names = reports | zotero | {n for n in sources if n in PLANNED}
     names |= {n for n in sources if n in reports or n in zotero}
+    # A nested project (``parent/child``) has its source folder at ``context/sources/parent/child/``.
+    sources |= {n for n in zotero if "/" in n and ((sources_dir or env.SOURCES_DIR) / n).is_dir()}
     return [
         Project(
             n, n in reports, n in zotero, n in sources, planned=n in PLANNED and n not in reports and n not in zotero
@@ -59,8 +61,14 @@ def list_projects(
     ]
 
 
+def root(name: str) -> str:
+    """The top-level project of a nested project (``ct_hp_rates/grid_data`` -> ``ct_hp_rates``); DocumentCloud
+    projects and public Drive folders are kept per top-level project."""
+    return name.split("/", 1)[0]
+
+
 def source_folder(name: str, sources_dir: Path | None = None) -> Path:
-    """``context/sources/<name>/``."""
+    """``context/sources/<name>/``; a nested project ``parent/child`` gets ``context/sources/parent/child/``."""
     return (sources_dir or env.SOURCES_DIR) / name
 
 

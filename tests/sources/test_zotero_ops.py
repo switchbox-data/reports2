@@ -206,6 +206,22 @@ def test_create_project_collection_is_idempotent_and_logged(fake, tmp_path):
     assert "collection_created" in (tmp_path / "w.jsonl").read_text()
 
 
+def test_nested_collections_are_projects_named_by_path(fake, tmp_path):
+    fake.client._collections = [
+        *collections_fixture(),
+        {"key": "CT", "data": {"name": "ct_hp_rates", "parentCollection": "REP"}},
+        {"key": "GRID", "data": {"name": "grid_data", "parentCollection": "CT"}},
+    ]
+    assert zotero.project_collections() == {"ma_hp_rates": "MA", "ct_hp_rates": "CT", "ct_hp_rates/grid_data": "GRID"}
+    zotero.add_to_projects("K1", ["ct_hp_rates/grid_data"])
+    assert fake.server.items["K1"]["data"]["collections"] == ["GRID"]
+    assert zotero.create_project_collection("ct_hp_rates/grid_data") == "GRID"
+    zotero.create_project_collection("ma_hp_rates/maps")
+    assert fake.client.created_collections == [[{"name": "maps", "parentCollection": "MA"}]]
+    with pytest.raises(RuntimeError, match="before its subcollection"):
+        zotero.create_project_collection("nj_hp_rates/maps")
+
+
 def top_item(key, added, **data):
     return {
         "key": key,

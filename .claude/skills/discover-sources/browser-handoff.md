@@ -1,8 +1,19 @@
-# Handing blocked sources to Claude in Chrome
+# Getting blocked sources through the user's Chrome
 
 Some pages block the server, Playwright included (a 403, a bot check, a site that serves a web page instead of the
-PDF), but open fine in the user's own browser. Claude in Chrome, running in that browser, can reach them. You cannot
-drive it: the user pastes a prompt you write. Read [`SKILL.md`](SKILL.md) first.
+PDF), but open fine in the user's own browser. Read [`SKILL.md`](SKILL.md) first. There are two ways to use that
+browser, in this order:
+
+1. **Drive it yourself.** Claude Code connects to the Claude in Chrome extension, also from a remote session (the
+   extension reaches Claude Code through Anthropic's bridge, so an agent on the dev server can drive Chrome on the
+   user's laptop). If browser tools (`claude-in-chrome`) are in your tool list, open each blocked page in the user's
+   Chrome, read its text there, and for a document fetch it from inside the page so the request carries the
+   browser's cookies and network, then save it to the scratch inbox and ingest it as usual. If the tools are not
+   loaded, ask the user to connect them: `/chrome` in the CLI (choose "Enabled by default" to keep it), or
+   `@browser` in the VS Code or Positron prompt box. See the
+   [Claude Code Chrome docs](https://code.claude.com/docs/en/chrome).
+2. **Hand the user a prompt** for Claude in Chrome's side panel, when they cannot connect it to this session. The rest
+   of this file is that path.
 
 ## When to offer it
 

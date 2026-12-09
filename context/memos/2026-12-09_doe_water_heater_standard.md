@@ -382,6 +382,9 @@ These are our judgments, drawn from the findings above.
 ## How this memo was made
 
 - Drafted by Claude (an AI agent) on December 9, 2026, without human review.
+- This draft was written before the skill's citation rules: its citations are inline, with original URLs, and none
+  of its sources is in the library yet. Before it is marked Final, its sources should be ingested and its citations
+  converted to footnotes with pinpoints from `just sources-cite`.
 - Sources searched: the Federal Register (API, all DOE documents since January 20, 2025), the Unified Agenda, CRS,
   state rule texts, DOE, EPA, NEEA, ACEEE, CalMTA, AHRI, manufacturer documents, and news. The full final rule (169
   pages) was downloaded and read in the sections cited; DOE's technical support document was not opened.

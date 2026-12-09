@@ -130,6 +130,12 @@ agree on this.
 You usually start with a list of questions, from the person who asked or from yourself. **Those questions are the
 outline.** Each becomes a section, in order unless another order reads better.
 
+Sometimes there is just one big question: "Why are California's electricity prices so high?" Then the sections are
+the parts of the answer: the causes, the mechanisms, the competing estimates, or the steps of the argument in the order
+they build on each other. Each part gets an answer-first heading, and parts can have subsections. Add one sentence
+after the bottom line that lays out the route ("The answer has three parts: …"), so the reader knows how the sections
+connect.
+
 Each section heading gives the question in a few words and then the short answer:
 
 ```markdown
@@ -202,6 +208,31 @@ through someone else's summary, say so: "according to ACEEE's summary of the fin
 Check every number and date against the primary document, even when a reputable secondary source gives it. While
 researching the water heater memo, we found a market transformation report that cited the rule with the wrong Federal
 Register page, and contractor websites that gave the wrong size cutoff for the small-tank exemption.
+
+**How we cite.** Memos cite the way our testimony does, in footnotes:
+
+```markdown
+DOE expects heat pumps to rise from 3% to 61% of electric tank sales.[^4]
+
+[^4]: U.S. Department of Energy, [_Energy Conservation Standards for Consumer Water Heaters_](https://pub.switch.box/<citekey>),
+    final rule, 89 Fed. Reg. 37778, at 37898 (May 6, 2024) [@<citekey>].
+```
+
+Three things make this work:
+
+- **The source is in our library.** Ingesting it (the `ingest-source` skill, or ask Claude to ingest a memo's sources)
+  gives it a citation key, a public copy, and a short link at `pub.switch.box` that the document's name links to. A
+  reader clicks the name and is in the document.
+- **The pinpoint is looked up, not remembered.** `just sources-cite <extract> "<a few words>"` finds the words in the
+  library's copy and prints the page, and the lines for testimony and transcripts (`at 39:17–19`). If it can't find
+  the words, the passage isn't in the document the way you remember it.
+- **The key is checked.** `just check-citekeys reports/references.yaml context/memos` confirms every key exists. The
+  Google Doc version drops the keys, so the footnote has to read completely without them.
+
+Today the short link opens the whole document and the pinpoint says which page to turn to. Once our public copies are
+on DocumentCloud, citations will be able to link to the page itself. The full conventions (testimony, orders, tariffs,
+statutes, reports, web pages) are in the testimony skill's
+[`citations.md`](../../.claude/skills/expert-testimony/citations.md); memos follow them a little less formally.
 
 **Why:** a memo gets forwarded, quoted and reused. An unsourced claim can't be checked, and a claim sourced to a
 document the author never read is worse, because it looks checked. This is the first of the US intelligence
@@ -499,6 +530,7 @@ Run this before sending. It takes ten minutes and catches most problems.
 
 - [ ] Every factual sentence is cited, or follows from a cited sentence near it.
 - [ ] Every cited document was actually read; secondhand knowledge is labeled.
+- [ ] Every cited source is in the library, every pinpoint came from `just sources-cite`, and the key check passes.
 - [ ] Every status claim has a date, and you searched for anything later.
 - [ ] Judgments are marked as ours and give their reasoning.
 - [ ] Predictions use the likelihood words; key judgments say how confident we are.

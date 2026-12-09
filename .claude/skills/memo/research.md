@@ -61,7 +61,8 @@ from what worked, and what went wrong, while researching the
 
 - **Download and extract** long documents rather than reading them through a fetch tool: save the PDF to the inbox
   and extract its text (`uv run --no-project --with pypdf python -I <your script> <pdf>`, with the script outside the
-  inbox). Search the text for the numbers and passages you need, and record the printed page.
+  inbox). Search the text for the numbers and passages you need, and record the printed page. Final pinpoints come
+  from the library extract after ingest ([`citations.md`](citations.md)); this is for finding things.
 - **Summarizing fetch tools.** Some web tools (WebFetch among them) return a model-written summary of a page, not its
   text. A page read that way counts as "summary" in your source log. Never quote from it, and do not rely on a number
   from it alone: for any figure or quotation the memo uses, get the page text itself (download it, or open it in a

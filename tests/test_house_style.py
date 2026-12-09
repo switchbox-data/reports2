@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -332,3 +333,30 @@ def test_create_doc_uses_the_house_reference_doc_and_formats_the_new_doc(monkeyp
     assert ("--reference-doc" in cmd and str(hs.REFERENCE_DOCX) in cmd) is house
     assert ("--lua-filter" in cmd) is house
     assert styled == (["DOC9"] if house else [])
+
+
+def test_doc_filter_removes_citation_keys_and_the_space_before_them(tmp_path):
+    md = tmp_path / "memo.md"
+    md.write_text("A claim.[^1]\n\n[^1]: DOE, *Final Rule*, at 37781 (May 6, 2024) [@doe_WaterHeaters_2024].\n")
+    docx = tmp_path / "memo.docx"
+    subprocess.run(
+        [
+            "quarto",
+            "pandoc",
+            "-f",
+            "markdown",
+            "-t",
+            "docx",
+            "--lua-filter",
+            str(hs.LUA_FILTER),
+            "-o",
+            str(docx),
+            str(md),
+        ],
+        check=True,
+        capture_output=True,
+    )
+    with zipfile.ZipFile(docx) as z:
+        footnotes = z.read("word/footnotes.xml").decode()
+    assert "doe_WaterHeaters_2024" not in footnotes
+    assert "(May 6, 2024)." in footnotes

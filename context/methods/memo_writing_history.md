@@ -18,13 +18,13 @@ are here.
 
 Richard Deupree ran Procter & Gamble from 1930 to 1948, and he is remembered for refusing to read any memo longer than
 a single typewritten page. His reasoning was about thinking, not reading time: "Part of my job is to train people to
-break down an involved question into a series of simple matters. Then we can all act intelligently." A one-page limit
+break down an involved question into a series of simple matters. Then we can all act intelligently."[^deupree] A one-page limit
 forces the writer to decide what matters before the reader has to. The P&G one-page memo became famous enough that
 Peters and Waterman featured it in _In Search of Excellence_ in 1982.
 
 The best-known P&G memo broke the rule. In 1931 Neil McElroy, a junior advertising manager on Camay soap, wrote three
 pages proposing that each brand have one person responsible for its success. Deupree approved it, and brand
-management, one of the most copied ideas in American business, began as a memo three times the house limit.
+management, one of the most copied ideas in American business, began as a memo three times the house limit.[^mcelroy]
 
 ### Churchill: "short, crisp paragraphs"
 
@@ -34,14 +34,14 @@ the essential points. He asked for four things: main points in short, crisp para
 statistics moved to an appendix; sometimes just a list of headings, to be expanded in conversation; and an end to
 "woolly phrases" like "consideration should be given to the possibility of carrying into effect," most of which could
 be cut or replaced by a single word. He predicted that the result would look rough beside officialese, but that "the
-discipline of setting out the real points concisely will prove an aid to clearer thinking."
+discipline of setting out the real points concisely will prove an aid to clearer thinking."[^brevity]
 
-Eleven years later, back in office, he sent the minute around again.
+Eleven years later, back in office, he sent the minute around again.[^brevity1951]
 
 ### The military: bottom line up front
 
 The US Army's correspondence regulation (AR 25-50) puts the same idea into doctrine. Its standard for effective
-writing is writing that can be understood in a single rapid reading. It asks for the bottom line, the conclusion or
+writing is writing that can be understood in a single rapid reading.[^ar2550] It asks for the bottom line, the conclusion or
 recommendation or reason for writing, in the first paragraph. "BLUF" has since spread from military staff work into
 business and government writing generally.
 
@@ -59,9 +59,9 @@ fit on a page without becoming a list of assertions. We cap the summary instead,
 
 In January 1942 the US Army's Provost Marshal General's office circulated a memo defining "completed staff work." (The
 attribution is disputed: it is usually credited to Colonel Archer Lerch, but versions also circulated in the Canadian
-Army, and its exact origin is unclear.) It defined the idea as "the study of a problem, and presentation of its
+Army, and its exact origin is unclear.)[^cswwiki] It defined the idea as "the study of a problem, and presentation of its
 solution, in such form that all that remains to be done on the part of the head of the staff division, or the
-commander, is to indicate his approval or disapproval of the completed action."
+commander, is to indicate his approval or disapproval of the completed action."[^csw]
 
 The problem it attacked was staff officers handing their chiefs half-finished problems: questions instead of answers,
 long memos instead of decisions, the burden of finishing the thinking pushed upward. Its final test has outlived the
@@ -80,14 +80,14 @@ applies almost as written: the decider should only have to tick Approve, Disappr
 
 From the 1940s on, Bell Telephone Laboratories ran on Technical Memoranda. Each TM had a unique number encoding the
 year, the department and a sequence; a cover sheet with the title, authors, date and a short abstract; and a
-distribution list naming every part of the Labs that might care. In 1966 the Labs automated the distribution list
+distribution list naming every part of the Labs that might care.[^noll] In 1966 the Labs automated the distribution list
 with a system called MERCURY: authors tagged each memo with subject codes, readers registered their interests, and a
-computer matched the two and printed the mailing labels. It was, in effect, a subscription service for internal
+computer matched the two and printed the mailing labels.[^mercury] It was, in effect, a subscription service for internal
 research, decades before the web.
 
 The problem was institutional memory. Bell Labs employed thousands of researchers working on related problems across
 decades, and the knowledge in their memos was useless if nobody could find it or knew it existed. Some of the most
-important documents in computing, including early versions of the C reference manual, first circulated as TMs.
+important documents in computing, including early versions of the C reference manual, first circulated as TMs.[^cmanual]
 
 ### What we took, and what we left
 
@@ -111,7 +111,7 @@ Yugoslavia that year. Its key judgment was that an attack "should be considered 
 later the chairman of the State Department's Policy Planning Staff asked Sherman Kent, a Yale historian and one of the
 Board's leaders, what odds "serious possibility" meant. Kent said he personally had meant about 65 to 35 in favor of an attack. The official was
 jolted: he and his colleagues had read it as much lower. Kent then asked the Board members who had agreed on the phrase
-what they had meant. The low man was thinking of odds of about 20 to 80; the high man, 80 to 20. They had agreed on the words without agreeing on
+what they had meant. The low man was thinking of odds of about 20 to 80; the high man, 80 to 20.[^kent] They had agreed on the words without agreeing on
 the judgment.
 
 Kent spent years arguing that estimative words should be tied to numbers. In "Words of Estimative Probability"
@@ -119,14 +119,14 @@ Kent spent years arguing that estimative words should be tied to numbers. In "Wo
 "probably not" for about 30%, "almost certainly not" for about 7%. He called the analysts who resisted the "poets": they
 thought numbers implied false precision. He called himself and his allies the "mathematicians," and said he meant the
 label for the poets to sting. It took more than forty years, and an intelligence failure, for the mathematicians to
-win.
+win.[^kentpoets]
 
 ### Iraq, and the standards that followed
 
 The 2002 National Intelligence Estimate on Iraq's weapons of mass destruction was wrong, and the reviews afterward
 found that its confident judgments had been stacked on assumptions that were never labeled as assumptions. Congress
 responded in the Intelligence Reform and Terrorism Prevention Act of 2004, which required analytic standards. They
-became Intelligence Community Directive 203, issued in 2007 and revised in 2015.
+became Intelligence Community Directive 203, issued in 2007 and revised in 2015.[^icd203]
 
 ICD 203 sets nine "analytic tradecraft standards." Analytic products must:
 
@@ -141,7 +141,7 @@ ICD 203 sets nine "analytic tradecraft standards." Analytic products must:
 9. Incorporate effective visual information where appropriate.
 
 It also settled Kent's argument. Analysts must express likelihood with one of a fixed set of seven terms, from "almost
-no chance" (1–5%) through "roughly even chance" (45–55%) to "almost certain" (95–99%). And they must keep likelihood
+no chance" (1–5%) through "roughly even chance" (45–55%) to "almost certain" (95–99%).[^ladder] And they must keep likelihood
 apart from confidence: how probable an event is, versus how solid the evidence and reasoning behind that estimate are.
 The British equivalent, the Professional Head of Intelligence Assessment's "probability yardstick", goes one step
 further and leaves deliberate gaps between its ranges, so that analysts don't waste time arguing whether something is
@@ -151,12 +151,12 @@ further and leaves deliberate gaps between its ranges, so that analysts don't wa
 
 The problem Kent found is not special to spies. In 2018 Andrew and Michael Mauboussin asked 1,700 people what
 probability they attached to common phrases. The middle 90% of answers for "likely" ran from 55% to 90%. "Real
-possibility" drew answers from 20% to 80%, which makes it almost meaningless.
+possibility" drew answers from 20% to 80%, which makes it almost meaningless.[^mauboussin]
 
 Climate scientists reached a related solution independently. The IPCC's guidance to its authors (Mastrandrea and
 others, 2010) separates two questions about any finding: how much **evidence** there is (limited, medium, robust) and
 how much the experts **agree** (low, medium, high). The combination tells a reader something neither scale does alone.
-"Robust evidence, low agreement" means lots of studies that point in different directions, which describes a good deal
+"Robust evidence, low agreement" means lots of studies that point in different directions[^ipcc], which describes a good deal
 of the energy policy literature.
 
 ### What we took, and what we left
@@ -170,7 +170,7 @@ From the IPCC: the evidence-and-agreement grid for summarizing research.
 **Left:** numbers attached to every judgment, which suits a forecasting shop more than a policy briefing; we keep the
 words and their defined ranges. The heavier structured techniques, such as Richards Heuer's Analysis of Competing
 Hypotheses (from his 1999 _Psychology of Intelligence Analysis_), which are built for problems with deliberate
-deception and are too heavy for a two-week memo. And formal source-reliability ratings: our sources are mostly public
+deception and are too heavy for a two-week memo.[^heuer] And formal source-reliability ratings: our sources are mostly public
 documents whose provenance is clear.
 
 ## 5. Bullets hide the thinking
@@ -180,7 +180,7 @@ NASA on whether foam striking the wing could have done serious damage, using Pow
 Edward Tufte later took apart one of their slides. Its title, "Review of Test Data Indicates Conservatism for Tile
 Penetration", read as reassurance. The fact that mattered, that the foam that struck Columbia was hundreds of times
 larger than anything in the test data, sat in small type at the fourth level of a bullet hierarchy. The accident
-investigation board quoted Tufte's analysis and criticized NASA's reliance on slides in place of technical papers.
+investigation board quoted Tufte's analysis and criticized NASA's reliance on slides in place of technical papers.[^tufte]
 
 Tufte's argument was that bullet outlines break reasoning into fragments and drop the words that connect them:
 because, unless, therefore, only if. A reader sees a list of claims and cannot tell which depends on which.
@@ -189,7 +189,7 @@ A year later, and for related reasons, Jeff Bezos banned PowerPoint from Amazon'
 instead begin with everyone reading a narrative memo of up to six pages in silence. In his 2017 letter to shareholders,
 Bezos wrote that people underestimate what such a memo takes: "The great memos are written and re-written, shared with
 colleagues who are asked to improve the work, set aside for a couple of days, and then edited again with a fresh mind.
-They simply can't be done in a day or two." A good one, he wrote, might take a week or more.
+They simply can't be done in a day or two." A good one, he wrote, might take a week or more.[^bezos2017]
 
 ### What we took, and what we left
 
@@ -203,7 +203,7 @@ named reviewer who vouch for what is in it.
 ## 6. Where does the answer go?
 
 Barbara Minto joined McKinsey in 1963, one of the firm's first women in a professional role, and was asked to teach
-consultants to write. What she taught became _The Pyramid Principle_. Its core rule is to start with the answer and
+consultants to write. What she taught became _The Pyramid Principle_.[^minto] Its core rule is to start with the answer and
 then group the supporting arguments beneath it, each group summarized by a single point, so a reader can stop at any
 level and still have the gist. She paired it with a way of opening a document (Situation, Complication, Question,
 Answer) and a rule for the groups: they should be "MECE", mutually exclusive and collectively exhaustive.
@@ -233,7 +233,7 @@ recommendations.
 The Government Accountability Office opens every report with a one-page "Highlights" summary under three headings:
 why GAO did the study, what it found, and what it recommends. And the State Department formalized the distinction
 between two kinds of memo to a principal: an **information memo**, which needs no action, and an **action memo**, which
-asks for a decision.
+asks for a decision.[^crsgao]
 
 ### What we took, and what we left
 
@@ -251,10 +251,10 @@ the findings above it, so it can't leak into the parts that are meant to be neut
 
 In 1946 George Orwell's "Politics and the English Language" argued that vague, inflated prose was not just ugly but a
 way of avoiding thought. Two years later the British Treasury, worried about the impenetrable writing of its own civil
-service, commissioned Sir Ernest Gowers to write a guide. _Plain Words_ (1948) is still in print. In the United States,
+service, commissioned Sir Ernest Gowers to write a guide. _Plain Words_ (1948) is still in print.[^gowers] In the United States,
 Rudolf Flesch built readability formulas that scored text by sentence length and word length. The movement reached
 law in the Plain Writing Act of 2010, which requires federal agencies to write clearly and produced the Federal Plain
-Language Guidelines.
+Language Guidelines.[^plainact]
 
 ### Bell Labs automates the editor
 
@@ -263,7 +263,7 @@ Unix programs that read a document and reported on it. STYLE measured readabilit
 DICTION flagged wordy phrases and misused words. Other tools caught split infinitives, doubled words and spelling. By
 1983 it had 29 utilities, and its readability checks were used to edit the Unix manuals themselves. It was perhaps the
 first grammar checker in wide use, and the first serious attempt to turn a style guide into something a machine could
-enforce.
+enforce.[^wwb]
 
 ### What the research added
 
@@ -273,7 +273,7 @@ and Judith Swan's "The Science of Scientific Writing" (1990) showed that readers
 familiar information and end on the new, stressed point. And Steven Pinker's _The Sense of Style_ (2014) named the
 deepest problem: the **curse of knowledge**, the inability of experts to remember what it was like not to know what
 they know. Pinker's remedy draws on Francis-Noël Thomas and Mark Turner's "classic style": write as if pointing at
-something the reader can see.
+something the reader can see.[^prose]
 
 ### What we took, and what we left
 
@@ -291,10 +291,10 @@ three-letter acronym scores as easy reading.
 Decision memos have their own lineage. The State Department's action memo ends with lines for the principal to mark
 approve or disapprove. Eugene Bardach's _A Practical Guide for Policy Analysis_, the standard text in public policy
 schools, teaches analysts to define the problem, construct alternatives, choose criteria, project outcomes and
-confront the tradeoffs. Software engineers write Architecture Decision Records (a format Michael Nygard proposed in
-2011) that record the context, the decision and its consequences, so that later teams know why a choice was made. And
+confront the tradeoffs.[^bardach] Software engineers write Architecture Decision Records (a format Michael Nygard proposed in
+2011) that record the context, the decision and its consequences, so that later teams know why a choice was made.[^nygard] And
 in his 2015 shareholder letter, Bezos distinguished "one-way door" decisions, which are hard to reverse and deserve
-care, from "two-way door" decisions, which can be made quickly and undone if they go wrong.
+care, from "two-way door" decisions, which can be made quickly and undone if they go wrong.[^bezos2015]
 
 The problem all of these attack is the decision made on a lopsided presentation: the preferred option described in
 detail, the alternatives as straw men, and the cost of doing nothing left out.
@@ -326,6 +326,10 @@ intelligence standards are the backbone of our skill. On top of them we added ru
 - **Keep a source log**, and publish it in a "How this memo was made" section that says what was read in full, what in
   part, and what couldn't be reached.
 - **Words to cut**: a list of the habits of machine-written prose.
+- **Cite from the library.** Every source a memo cites is ingested into our source library, and every page and line
+  number is looked up in the library's copy of the document by a command that has to find the quoted words. A
+  citation the tool can't match is a citation to recheck. It is the same practice our testimony follows, and it
+  doubles as the check that nothing was invented.
 
 The first test of the skill, a memo on DOE's water heater standard, added one more. Some of an agent's web tools hand
 it a model-written summary of a page rather than the page itself, so the agent can "read" a source without seeing a
@@ -371,43 +375,58 @@ The same rules make human-written memos better too. They are just more urgent no
 | Writer's Workbench (~1980)       | Style rules nobody checks                                 | A mechanical checklist, words to cut                                   | —                                            |
 | Bardach, ADRs, one-way doors     | Lopsided decisions                                        | Criteria first, status quo, reversibility, decision block              | The full eightfold method                    |
 
-## Sources
+[^deupree]: [Richard Redwood Deupree](https://en.wikipedia.org/wiki/Richard_Redwood_Deupree), Wikipedia. The quotation is widely repeated in accounts of P&G's memo culture; we have not found its original printed source.
 
-- Richard Deupree and the McElroy memo: Harvard Business School Working Knowledge, ["American Business, 1920–2000:
-  How It Worked — P&G: Changing the Face of Consumer Marketing"](https://hbswk.hbs.edu/archive/american-business-1920-2000-how-it-worked-pg-changing-the-face-of-consumer-marketing);
-  [Richard Redwood Deupree (Wikipedia)](https://en.wikipedia.org/wiki/Richard_Redwood_Deupree).
-- Churchill, "Brevity," War Cabinet memorandum, August 9, 1940 (Churchill Archives Centre); transcription at
-  [Open Culture](https://www.openculture.com/2020/08/winston-churchill-praises-the-virtue-of-brevity-in-memos-to-his-staff.html).
-- US Army, AR 25-50, _Preparing and Managing Correspondence_.
-- "Completed Staff Work": [GovLeaders.org](https://govleaders.org/completed-staff-work.php);
-  [Wikipedia](https://en.wikipedia.org/wiki/Completed_staff_work) (on the disputed origin).
-- Bell Labs Technical Memoranda: A. Michael Noll,
-  [_Memories: A Personal History of Bell Telephone Laboratories_](https://worrydream.com/refs/Noll_2015_-_Memories,_A_Personal_History_of_Bell_Telephone_Laboratories.pdf);
-  MERCURY: Holbrook and Brown,
-  [_A History of Computing Research at Bell Laboratories (1937–1975)_](https://archive.computerhistory.org/resources/access/text/2022/08/102804421-05-01-acc.pdf);
-  a TM cover sheet: [Condon, Kernighan and Thompson (1980), reconstructed](https://www.cs.princeton.edu/~bwk/202/summer.reconstructed.pdf).
-- Sherman Kent, ["Words of Estimative Probability"](https://www.cia.gov/resources/csi/static/Words-of-Estimative-Probability.pdf),
-  _Studies in Intelligence_ (1964).
-- Office of the Director of National Intelligence, [ICD 203, _Analytic Standards_](https://www.odni.gov/files/documents/ICD/ICD-203.pdf)
-  (2015). The likelihood table is reproduced in many secondary sources; the directive's own table is an image.
-- Andrew Mauboussin and Michael J. Mauboussin, "If You Say Something Is 'Likely,' How Likely Do People Think It Is?",
-  _Harvard Business Review_, July 3, 2018.
-- Michael D. Mastrandrea and others, _Guidance Note for Lead Authors of the IPCC Fifth Assessment Report on Consistent
-  Treatment of Uncertainties_ (IPCC, 2010).
-- Richards J. Heuer Jr., _Psychology of Intelligence Analysis_ (CIA Center for the Study of Intelligence, 1999).
-- Edward Tufte, _The Cognitive Style of PowerPoint_ (2003); Columbia Accident Investigation Board, _Report_, vol. 1
-  (2003).
-- Jeff Bezos, [2017 letter to Amazon shareholders](https://s2.q4cdn.com/299287126/files/doc_financials/annual/Amazon_Shareholder_Letter.pdf)
-  (published April 2018); 2015 letter (one-way and two-way doors).
-- Barbara Minto, _The Pyramid Principle: Logic in Writing and Thinking_.
-- Congressional Research Service and Government Accountability Office product formats; US Department of State,
-  _Foreign Affairs Handbook_, 5 FAH-1 (correspondence).
-- George Orwell, "Politics and the English Language" (1946); Ernest Gowers, _Plain Words_ (1948); Plain Writing Act
-  of 2010 and the Federal Plain Language Guidelines.
-- Lorinda Cherry, ["Computer Aids for Writers"](https://dl.acm.org/doi/pdf/10.1145/800209.806455) (ACM, 1981);
-  [Writer's Workbench (Wikipedia)](https://en.wikipedia.org/wiki/Writer's_Workbench).
-- Joseph M. Williams, _Style: Lessons in Clarity and Grace_; George D. Gopen and Judith A. Swan, "The Science of
-  Scientific Writing," _American Scientist_ 78 (1990); Steven Pinker, _The Sense of Style_ (2014); Francis-Noël
-  Thomas and Mark Turner, _Clear and Simple as the Truth_ (1994).
-- Eugene Bardach, _A Practical Guide for Policy Analysis: The Eightfold Path to More Effective Problem Solving_;
-  Michael Nygard, "Documenting Architecture Decisions" (2011).
+[^mcelroy]: Harvard Business School Working Knowledge, ["American Business, 1920–2000: How It Worked — P&G: Changing the Face of Consumer Marketing"](https://hbswk.hbs.edu/archive/american-business-1920-2000-how-it-worked-pg-changing-the-face-of-consumer-marketing).
+
+[^brevity]: Winston Churchill, "Brevity," War Cabinet memorandum, Aug. 9, 1940 (Churchill Archives Centre). Transcription at [Open Culture](https://www.openculture.com/2020/08/winston-churchill-praises-the-virtue-of-brevity-in-memos-to-his-staff.html).
+
+[^brevity1951]: Churchill's second "Brevity" note (Nov. 1951) reproduced the 1940 minute overleaf; see the [Open Culture](https://www.openculture.com/2020/08/winston-churchill-praises-the-virtue-of-brevity-in-memos-to-his-staff.html) transcription and accompanying sources.
+
+[^ar2550]: US Army, AR 25-50, _Preparing and Managing Correspondence_.
+
+[^csw]: "The Doctrine of Completed Staff Work," [GovLeaders.org](https://govleaders.org/completed-staff-work.php).
+
+[^cswwiki]: [Completed staff work](https://en.wikipedia.org/wiki/Completed_staff_work), Wikipedia, which also records the competing attributions.
+
+[^noll]: A. Michael Noll, [_Memories: A Personal History of Bell Telephone Laboratories_](https://worrydream.com/refs/Noll_2015_-_Memories,_A_Personal_History_of_Bell_Telephone_Laboratories.pdf). For a surviving cover sheet, see Condon, Kernighan and Thompson's [1980 TM, reconstructed](https://www.cs.princeton.edu/~bwk/202/summer.reconstructed.pdf).
+
+[^mercury]: Bernard D. Holbrook and W. Stanley Brown, [_A History of Computing Research at Bell Laboratories (1937–1975)_](https://archive.computerhistory.org/resources/access/text/2022/08/102804421-05-01-acc.pdf), Computing Science Technical Report 99.
+
+[^cmanual]: Dennis Ritchie's [home page](http://cm.bell-labs.co/who/dmr/) has a scan of the January 1974 C manual as a Bell Labs Technical Memorandum.
+
+[^kent]: Sherman Kent, ["Words of Estimative Probability"](https://www.cia.gov/resources/csi/static/Words-of-Estimative-Probability.pdf), _Studies in Intelligence_ (1964), which tells the NIE 29-51 story and gives the Board members' odds.
+
+[^kentpoets]: Kent, ["Words of Estimative Probability"](https://www.cia.gov/resources/csi/static/Words-of-Estimative-Probability.pdf), section "The Aesthetic Opposition."
+
+[^icd203]: Office of the Director of National Intelligence, [ICD 203, _Analytic Standards_](https://www.odni.gov/files/documents/ICD/ICD-203.pdf) (2015). The nine standards are quoted from section D.6.
+
+[^ladder]: The directive's likelihood table is an image; a text copy is on the [Internet Archive](https://archive.org/download/6217544-ICD-203-Analytic-Standards/6217544-ICD-203-Analytic-Standards_text.pdf).
+
+[^mauboussin]: Andrew Mauboussin and Michael J. Mauboussin, ["If You Say Something Is 'Likely,' How Likely Do People Think It Is?"](https://hbr.org/2018/07/if-you-say-something-is-likely-how-likely-do-people-think-it-is), _Harvard Business Review_, July 3, 2018.
+
+[^ipcc]: Michael D. Mastrandrea and others, _Guidance Note for Lead Authors of the IPCC Fifth Assessment Report on Consistent Treatment of Uncertainties_ (IPCC, 2010).
+
+[^heuer]: Richards J. Heuer Jr., _Psychology of Intelligence Analysis_ (CIA Center for the Study of Intelligence, 1999).
+
+[^tufte]: Edward Tufte, _The Cognitive Style of PowerPoint_ (2003); Columbia Accident Investigation Board, _Report_, vol. 1 (2003).
+
+[^bezos2017]: Jeff Bezos, [2017 letter to Amazon shareholders](https://s2.q4cdn.com/299287126/files/doc_financials/annual/Amazon_Shareholder_Letter.pdf) (published April 2018), section "Six-Page Narratives."
+
+[^minto]: Barbara Minto, _The Pyramid Principle: Logic in Writing and Thinking_.
+
+[^crsgao]: On CRS product types, see the Congressional Research Service's descriptions on congress.gov; on State Department memo types, the _Foreign Affairs Handbook_, 5 FAH-1 (correspondence).
+
+[^gowers]: George Orwell, "Politics and the English Language" (1946); Ernest Gowers, _Plain Words_ (1948).
+
+[^plainact]: Plain Writing Act of 2010 and the Federal Plain Language Guidelines.
+
+[^wwb]: Lorinda Cherry, ["Computer Aids for Writers"](https://dl.acm.org/doi/pdf/10.1145/800209.806455) (ACM, 1981); [Writer's Workbench](https://en.wikipedia.org/wiki/Writer's_Workbench), Wikipedia.
+
+[^prose]: Joseph M. Williams, _Style: Lessons in Clarity and Grace_; George D. Gopen and Judith A. Swan, "The Science of Scientific Writing," _American Scientist_ 78 (1990); Steven Pinker, _The Sense of Style_ (2014); Francis-Noël Thomas and Mark Turner, _Clear and Simple as the Truth_ (1994).
+
+[^nygard]: Michael Nygard, "Documenting Architecture Decisions" (2011).
+
+[^bezos2015]: Jeff Bezos, [2015 letter to Amazon shareholders](https://www.sec.gov/Archives/edgar/data/1018724/000119312516530910/d168744dex991.htm), filed with the SEC as Exhibit 99.1 (April 2016).
+
+[^bardach]: Eugene Bardach, _A Practical Guide for Policy Analysis: The Eightfold Path to More Effective Problem Solving_.

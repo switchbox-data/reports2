@@ -45,6 +45,19 @@ an appendix or in the section that uses it.
 
 ### Building sections from the questions
 
+Requests come in two shapes, and both work the same way: the sections are the parts of the answer.
+
+- **Several questions**, independent or building on each other. Each question becomes a section.
+- **One big question** ("Why are California's rates so high?", "What does the literature say about the cost impact of
+  data centers?"). Break the answer into the parts a reader needs to follow it, the way the Pyramid Principle groups
+  support under a conclusion: the causes, the mechanisms, the competing estimates, or the steps of the argument in the
+  order they build. Each part becomes a section with an answer-first heading, and a section may have `###`
+  subsections when its part has parts. After the bottom line, add one sentence that lays out the route ("The answer
+  has three parts: …") so the reader knows how the sections connect. A long answer to one question is usually a Deep
+  dive.
+
+The rules below apply to both shapes.
+
 - Each question the user asked becomes one `##` section. Keep their wording recognizable so they can find their
   answer.
 - The heading gives the question in a few words and then the short answer, as in the water heater memo:
@@ -113,12 +126,14 @@ which judgments moved and why. Set the earlier memo's status to "Superseded by <
 
 ## Sources
 
-Group by kind, primary first: laws and rules, regulatory filings and orders, data, studies and reports, commentary and
+The footnotes carry the citations ([`citations.md`](citations.md)). This list is the reader's map of the evidence:
+what each source is, what it was used for, and how much of it was read. Group by kind, primary first: laws and rules, regulatory filings and orders, data, studies and reports, commentary and
 news. One entry per source:
 
 ```markdown
-- DOE, "Energy Conservation Program: Energy Conservation Standards for Consumer Water Heaters," final rule, 89 Fed.
-  Reg. XXXXX (Month D, YYYY). [Link](https://…). The rule itself; efficiency levels and compliance dates. Read in full.
+- DOE, [_Energy Conservation Program: Energy Conservation Standards for Consumer Water Heaters_](https://pub.switch.box/<citekey>),
+  final rule, 89 Fed. Reg. 37778 (May 6, 2024) [@<citekey>]. The rule itself; efficiency levels, compliance dates and
+  DOE's impact analysis. Read in part: summary and sections II–V.
 ```
 
 The last sentence of each entry says what it was used for and how much of it you read (in full, in part, summary only).

@@ -20,6 +20,7 @@ This file holds the standards every memo meets and the workflow. Read the file f
 | [`information-memo.md`](information-memo.md) | Writing an information memo (the default)                                 |
 | [`decision-memo.md`](decision-memo.md)       | Writing a decision memo                                                   |
 | [`research.md`](research.md)                 | Always, before researching: where to look and how to verify               |
+| [`citations.md`](citations.md)               | Always, before citing: ingest, pinpoints, footnote form, key checks       |
 | [`readers.md`](readers.md)                   | The reader check (workflow step 4): what each audience already knows      |
 | [`patterns.md`](patterns.md)                 | The material has a shape a table or timeline would show better than prose |
 | [`figures.md`](figures.md)                   | An image or chart would show something better than prose or a table       |
@@ -82,18 +83,22 @@ trust an information memo to be neutral.
      rescissions, amendments, new filings. Policy facts expire.
    - **Keep a source log** as you go. It becomes the Sources section and the "How this memo was made" note.
    - **Look for disagreement on purpose.** For every claim that matters, search for who disputes it.
-6. **Write the bottom line first**, before the body. If you cannot write it, you are not done researching.
-7. **Draft** the body by the type file, using [`patterns.md`](patterns.md) and [`figures.md`](figures.md) where the
+6. **Ingest and pinpoint**, following [`citations.md`](citations.md). Once you know which sources the memo rests on,
+   draft their ingest cards, get the user's approval in one batch, ingest, and take every pinpoint from the extract
+   with `just sources-cite`. A passage `sources-cite` cannot find is a passage to reread before citing. If approval
+   has to wait, draft with original URLs and mark those footnotes `[not yet in library]`.
+7. **Write the bottom line first**, before the body. If you cannot write it, you are not done researching.
+8. **Draft** the body by the type file, using [`patterns.md`](patterns.md) and [`figures.md`](figures.md) where the
    material calls for them.
-8. **Review** against the checklist at the end of this file. Fix, then review again.
-9. **Deliver.**
-   - Save the memo as Markdown to `context/memos/<YYYY-MM-DD>_<short_slug>.md` (the date is the "as of" date) and add
-     its row to `context/README.md` under `memos/`. If you were told not to edit other files, give the row in your
-     report instead.
-   - If the user wants a Google Doc, follow the `doc-style` skill (`just drive-create-doc`).
-   - List the primary sources worth keeping and offer to ingest them with the `ingest-source` skill. Do not ingest
-     without approval.
-   - In chat, give the bottom line, the path, and anything you could not reach or verify.
+9. **Review** against the checklist at the end of this file. Fix, then review again.
+10. **Deliver.**
+    - Save the memo as Markdown to `context/memos/<YYYY-MM-DD>_<short_slug>.md` (the date is the "as of" date) and add
+      its row to `context/README.md` under `memos/`. If you were told not to edit other files, give the row in your
+      report instead.
+    - If the user wants a Google Doc, follow the `doc-style` skill (`just drive-create-doc`).
+    - Run `just check-citekeys reports/references.yaml context/memos`, and tell the user which files ingest changed
+      (extracts, index rows, `references.yaml`) so they can commit them with the memo.
+    - In chat, give the bottom line, the path, and anything you could not reach or verify.
 
 ## Sizes
 
@@ -120,9 +125,10 @@ of the Congressional Research Service and GAO. The history file explains each.
 
 1. **Answer first.** The bottom line opens the memo. Each section opens with its answer. Method, caveats and detail come
    after the point they support.
-2. **Every factual claim has a source you opened.** Cite with a link and a pinpoint (page, section, paragraph, docket
-   page) wherever the source has one. Prefer the primary document. Never cite a document you did not open; never
-   reconstruct a citation from memory.
+2. **Every factual claim has a source you opened, cited so a reader can check it.** Cite in a footnote, in house
+   form ([`citations.md`](citations.md)): the document's name linked to its short link, a pinpoint (page, or page and
+   lines) taken from the library extract with `just sources-cite`, and the citation key. Prefer the primary document.
+   Never cite a document you did not open; never reconstruct a citation or a pinpoint from memory.
 3. **Facts and judgments look different.** State sourced facts plainly, with their citation. Mark judgments as ours
    ("We read this as…", "Our assessment:", "We think…") and give the reasoning. Judgments about what Switchbox should
    make of it go in the Implications section.
@@ -217,6 +223,8 @@ Run this before delivering. It is the memo's equivalent of a test suite.
 - [ ] Every cited document was opened; secondhand knowledge, and pages read only through a summarizing tool, are
       labeled as such. No quotation comes from a summary.
 - [ ] Every number and date was checked against the primary document.
+- [ ] Every cited source is in the library (or marked `[not yet in library]`), every pinpoint came from
+      `just sources-cite`, and `just check-citekeys reports/references.yaml context/memos` passes.
 - [ ] Every status claim has a date, and you searched for later developments.
 - [ ] Judgments are marked as ours and give their reasoning; none hides in a sentence that reads like fact.
 - [ ] Predictions use the likelihood ladder; key judgments state a confidence level.

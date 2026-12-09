@@ -103,7 +103,8 @@ def cmd_sync_bib(args: argparse.Namespace) -> int:
         print(f"strict: {len(errors)} errors; not writing {path}. Fix the items in Zotero and rerun.")
         return 1
     new_ids = {r["id"] for r in result.records}
-    dropped = sorted(k for k in _cited_keys(REPORTS_DIR) if k in _bibliography_ids(path) and k not in new_ids)
+    cited = {**_cited_keys(REPORTS_DIR), **(_cited_keys(env.MEMOS_DIR) if env.MEMOS_DIR.is_dir() else {})}
+    dropped = sorted(k for k in cited if k in _bibliography_ids(path) and k not in new_ids)
     if dropped and not args.force:
         print(f"Not writing {path}: {len(dropped)} cited keys would disappear: {', '.join(dropped[:10])}")
         print("Pin their keys in Zotero (or pass --force).")

@@ -1,0 +1,448 @@
+# DOE consumer water heater standard (2024): the 2029 shift from electric resistance to heat pump water heaters
+
+**Type:** Information memo\
+**As of:** 2026-12-09\
+**Prepared by:** Claude (draft) for Switchbox's executive director; **reviewed by:** not yet reviewed\
+**Status:** Draft\
+**Asked:** "My understanding is there's a forthcoming rule from the Biden administration that is going to effectively
+phase out electric resistance water heaters in favor of heat pump water heaters." Is that true; what the rule does,
+why it has that effect, why it survived the Trump administration and when it kicks in; whether anyone has evaluated
+the market impact; whether there are technical standards to make these water heaters grid-enabled; what policy idea
+goes with it; and what policy circles are saying.\
+**Related:** none (no earlier memo or context file on this rule)
+
+**Abstract.** Explains the U.S. Department of Energy's May 2024 efficiency standard for residential water heaters, which
+takes effect in May 2029, and its status as of December 2026 after two years of Trump-administration and congressional
+action on appliance standards. Covers what the rule requires and why it moves most electric tank water heaters to heat
+pumps, the market-impact evidence, demand-response standards (CTA-2045, AHRI 1430, ENERGY STAR, state port mandates),
+and the policy debate.
+
+## Bottom line
+
+The premise is right with one correction: the rule is final, not forthcoming. The Department of Energy (DOE) published
+it on May 6, 2024, and it applies to water heaters manufactured on or after May 6, 2029. It sets an efficiency floor for
+most electric tank water heaters of 20 to 120 gallons that resistance heating cannot physically reach, so they must
+become heat pumps; small "lowboy" tanks of 35 gallons or less are spared. DOE projects heat pumps rising from 3% of
+electric tank sales to 61%. As of December 9, 2026 the rule is unchanged: it was published too early for the
+Congressional Review Act, the statute bars DOE from weakening a published standard, and the Trump DOE has not proposed
+to reopen it. We think it is likely (55–80%) to take effect on schedule; moderate confidence, because two bills in
+Congress would loosen that statutory bar.
+
+##### Table 1: Key numbers
+
+| Number        | What it measures                                                                                                | Source                                                        |
+| ------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| May 6, 2029   | Compliance date, for units manufactured on or after it                                                          | 89 FR 37778                                                   |
+| 2.30 and 2.50 | Minimum uniform energy factor (UEF) for electric tanks of 20–55 and 55–120 gallons; resistance tops out at 1.00 | 89 FR 37780, 37834                                            |
+| 3% → 61%      | Heat pump share of electric tank sales, 2023 vs. DOE's 2030 projection                                          | 89 FR 37898                                                   |
+| $902 → $1,855 | Average installed cost, 20–55 gallon tank, resistance vs. compliant heat pump (2022$)                           | 89 FR 37892                                                   |
+| $340 → $171   | First-year operating cost, same comparison                                                                      | 89 FR 37892                                                   |
+| 35%           | Share of those buyers DOE expects to pay more over the product's life                                           | 89 FR 37892                                                   |
+| 5.03 million  | U.S. residential electric tank water heater shipments, 2025                                                     | Air-Conditioning, Heating, and Refrigeration Institute (AHRI) |
+
+Source: documents listed under Sources.
+
+## Is it true? Yes, but the rule is already final, and it spares small tanks
+
+DOE announced the rule on April 30, 2024 ([press release](https://www.energy.gov/articles/doe-finalizes-efficiency-standards-water-heaters-save-americans-over-7-billion-household))
+and published it on May 6, 2024, effective July 5, 2024, with compliance required from May 6, 2029 ([89 FR 37778](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf)). Only the compliance date is still ahead.
+
+"Phase out electric resistance water heaters" is right for the mainstream market and wrong at the edges. Three kinds of
+resistance water heater stay legal after 2029 (89 FR 37780, 37820–37821):
+
+- **Small electric storage water heaters:** 20 to 35 gallons and a first-hour rating (the hot water a full tank delivers
+  in its first hour) under 51 gallons, mostly lowboys under counters or in crawlspaces. Their standard does not change.
+- **Grid-enabled water heaters:** resistance tanks over 75 gallons that only run fully when a utility activates them for
+  a demand response program, a class Congress created in 2015. About 15,000 sold in 2021, against 3.8 million other
+  electric tanks (89 FR 37820, note 35).
+- **Tanks over 120 gallons** and tankless electric units.
+
+The rule raises the floor for gas tanks by 8% to 16%, a level the Northwest Energy Efficiency Alliance (NEEA) says can
+be met "without the need to install updated venting or add an electric outlet" ([NEEA fact sheet](https://hotwatersolutionsnw.org/wp-content/uploads/2024/11/HWS-DOE-HPWH-InfoSheet-Distributor-1124-DIGITAL-1.pdf),
+p. 3). Gas tankless units were split off into a separate December 2024 rule, which Congress repealed (below).
+
+## Why it has that effect: the floor is above what resistance heating can deliver
+
+The standard is a performance level, not a technology mandate, but only a heat pump can reach it (Appendix A defines
+the terms used here). Efficiency is measured
+as the uniform energy factor (UEF): heat delivered in hot water divided by energy consumed over DOE's 24-hour test. A
+resistance element turns each kilowatt-hour into at most one kilowatt-hour of heat, so resistance tanks have "a maximum
+UEF of 1.00" (89 FR 37834). A heat pump moves heat from the surrounding air into the tank, as a refrigerator moves heat
+out of its box, and uses "one-third or less of the energy" of a standard electric tank (NEEA fact sheet, p. 6).
+
+##### Table 2: Electric tank efficiency floors, current and from May 6, 2029
+
+| Product class                                                      | Typical size | Current minimum UEF            | 2029 minimum UEF |
+| ------------------------------------------------------------------ | ------------ | ------------------------------ | ---------------- |
+| 20–55 gal (excluding small)                                        | 36–50 gal    | 0.85–0.93                      | 2.30             |
+| 55–120 gal                                                         | 56–80 gal    | 1.9–2.2 (heat pump since 2015) | 2.50             |
+| Small electric storage (20–35 gal, first-hour rating under 51 gal) | 25–30 gal    | 0.86–0.92                      | unchanged        |
+
+Source: NEEA fact sheet (Nov. 2024), p. 2, summarizing 89 FR 37780. Ranges span DOE's test draw patterns.
+
+DOE expects the shift to stick this time for two reasons. Its 2010 rule already required heat pump efficiency above 55
+gallons, and NEEA reports the market "largely responded to this standard by shifting to smaller water heaters—often
+paired with mixing valves" (NEEA fact sheet, p. 4). The 2024 rule moves the line down to 35 gallons, and a 2023 test
+procedure counts a tank's storage temperature in its volume and tests tanks at their highest permanent setting, which
+closes the "small tank turned up hot" workaround (pp. 4–5).
+
+DOE chose this level over one that would also have forced lowboys to heat pumps, citing the 56% of lowboy buyers who
+would lose money and the cost of converting the whole market in five years. The level matches an October 2022
+recommendation from Rheem, Bradford White (which later withdrew), the American Council for an Energy-Efficient Economy
+(ACEEE), the Natural Resources Defense Council, the Appliance Standards Awareness Project (ASAP), NEEA and the Consumer
+Federation of America (89 FR 37790–37791, 37917–37918).
+
+## When it kicks in: products manufactured on or after May 6, 2029
+
+The standard binds manufacturers, not households. Units built before May 6, 2029 can be sold and installed until stock
+runs out (NEEA fact sheet, p. 4), and no one has to replace a working water heater. We expect the change to reach a
+household when its tank fails after distributor stock turns over, in late 2029 or 2030. The next administration takes
+office on January 20, 2029, three and a half months before compliance. Appendix B has the full history.
+
+## Why it survived the Trump administration: timing, statute, and no attempt to reopen it
+
+**It was published outside the Congressional Review Act window.** The Congressional Review Act (CRA) lets a new Congress
+repeal recent rules by simple majority, with no filibuster. For rules from the end of the 118th Congress, the window
+opened August 16, 2024 ([Public Citizen](https://www.citizen.org/news/congressional-review-act-tracker-methodology/),
+update of Jan. 9, 2025); this rule came out May 6. The gas tankless rule, published December 26, 2024, fell inside:
+Trump signed its repeal (H.J. Res. 20, P.L. 119-6) on May 9, 2025, and DOE withdrew it
+([90 FR 21390](https://www.govinfo.gov/content/pkg/FR-2025-05-20/pdf/2025-09030.pdf); Congressional Research Service,
+[CRS R49321](https://www.congress.gov/crs_external_products/R/PDF/R49321/R49321.1.pdf), p. 5).
+
+**The statute forbids DOE from weakening it.** The Energy Policy and Conservation Act (EPCA), the law behind federal
+appliance standards, bars DOE from any amended standard that "decreases the minimum required energy efficiency" of a
+covered product (42 U.S.C. 6295(o)(1)). The Second Circuit held in _NRDC v. Abraham_ (2004) that the bar attaches when a
+standard is published, before compliance ([CRS LSB11372](https://www.congress.gov/crs_external_products/LSB/PDF/LSB11372/LSB11372.1.pdf), p. 3). The Trump DOE argues
+for a narrower reading: a full rescission is not an "amended standard," and the bar only protects the levels written in
+the statute ([90 FR 20901](https://www.govinfo.gov/content/pkg/FR-2025-05-16/pdf/2025-08587.pdf)). The statutory floor
+for a 40- to 50-gallon electric tank is an energy factor (an older metric) of about 0.88 to 0.90 (89 FR 37790), so if
+that theory held up in court DOE could return water heaters to resistance levels. DOE has not applied it to water
+heaters or finalized it for any product.
+
+**DOE has not proposed to reopen it.** We searched every DOE Federal Register document from January 20, 2025 to December
+9, 2026 that mentions water heaters or energy conservation standards. DOE's May 2025 package of 24 standards rollbacks
+covered ovens, dishwashers, clothes washers, faucets, external power supplies and others, not consumer water heaters
+(CRS R49321, p. 5; Federal Register, May 16, 2025). DOE's Fall 2025 regulatory agenda has no entry to revisit the rule;
+it lists a general "regulations review" of consumer standards (regulation identifier 1904-AG13), planned for July 2026,
+which had not been published by December 9. DOE's 2026 regulatory sunset rule excluded appliance standards and was
+withdrawn on July 9 ([91 FR 31870](https://www.govinfo.gov/content/pkg/FR-2026-05-29/pdf/2026-10727.pdf)). We found no
+court challenge; petitions were due within 60 days of publication (CRS LSB11372, p. 3).
+
+Our assessment of why: the administration's fights are over the rules requiring condensing gas furnaces and commercial
+gas water heaters, which have an organized opponent in the gas industry. Its petition to DOE, its Supreme Court case and
+the Senate bill all target those two rules (91 FR 22477; S. 5338, § 2(f)). The electric rule had Rheem and the
+efficiency advocates behind it and no organized opponent we could find. Moderate confidence: this is inferred from what
+DOE has and has not done, not from anything DOE has said.
+
+## Has anyone evaluated the market impact? DOE in detail; others only in pieces
+
+DOE's analysis is the only full national evaluation we found. For 20–55 gallon tanks, a compliant heat pump costs $1,855
+installed against $902 for a resistance tank, and first-year operating cost falls from $340 to $171. The average buyer
+saves $859 over the product's life, payback is 5.6 years, and 35% of buyers come out behind (89 FR 37892). DOE estimates
+$25 billion (7% discount rate) to $82 billion (3%) in net consumer savings on units shipped 2030–2059 (89 FR 37782), and
+manufacturer conversion costs of $239.8 million, mostly for heat exchanger capacity (89 FR 37897–37898). Manufacturers
+shipped 5.03 million residential electric tanks in 2025
+([AHRI](https://www.ahrinet.org/sites/default/files/2026-02/December2025StatisticalRelease.pdf)), so 61% would be about
+three million heat pump units a year at that volume (our arithmetic).
+
+##### Table 3: What the evidence says about the rule's market effects
+
+| Finding                                                                   | Evidence | Agreement | Key sources                                                                                            |
+| ------------------------------------------------------------------------- | -------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| A heat pump tank cuts water heating electricity by half or more           | robust   | high      | 89 FR 37892; ACEEE (2023), p. 3; NEEA fact sheet, p. 6                                                 |
+| Heat pumps go from low single digits to a majority of electric tank sales | medium   | high      | 89 FR 37898; NEEA fact sheet, p. 2; CalMTA (2026), p. 16                                               |
+| Heat pump prices fall as volumes grow                                     | limited  | low       | NEEA fact sheet, p. 5 (yes); CalMTA (2026), p. 27 (manufacturers expect volume up, unit cost not down) |
+| Heat pump tanks serve utility load control as well as resistance tanks    | medium   | low       | NEEA's utility pilot evidence vs. rural cooperative and load-control vendor comments (89 FR 37799)     |
+
+Source: as cited. Evidence rates the amount and quality of studies; agreement rates how far they agree.
+
+Regional data show the starting line. NEEA puts heat pumps at 18% of electric water heater sales in the Northwest (fact
+sheet, p. 1). The California Market Transformation Administrator (CalMTA) estimates 21% in California new construction
+but 4% in replacements, where the rule bites ([CalMTA Appendix B](https://calmta.org/wp-content/uploads/2025/09/Residential-HPWH-Appendix-B-062326.pdf), June 2026, p. 15). Since DOE's
+analysis, the federal 25C tax credit (30%, up to $2,000) ended for heat pump water heaters placed in service after
+December 31, 2025 ([IRS](https://www.irs.gov/credits-deductions/energy-efficient-home-improvement-credit)), which raises
+buyers' net cost before 2029.
+
+## Are there technical standards to make the water heaters grid-enabled? Yes, but no federal requirement
+
+The standards exist; a federal mandate does not. DOE declined to require a demand response port in the 2024 rule, saying
+EPCA "does not directly grant DOE the authority to establish prescriptive design requirements" that do not change
+measured efficiency, and pointed to ENERGY STAR (89 FR 37819). The Tennessee Valley Authority and others had asked for a
+port on every electric tank of 32 gallons or more. DOE did exempt tanks that heat above 135°F only on a utility signal
+from its high-temperature test, so "load-up" programs still work (89 FR 37932–37933).
+
+- **CTA-2045 ("EcoPort"):** a national (American National Standards Institute) standard port and message set. A utility
+  or aggregator plugs a communications module into the port and sends commands such as "shed" or "load up" (heat now,
+  ahead of a peak)
+  ([ACEEE](https://www.aceee.org/sites/default/files/pdfs/demand_flexibility_of_water_heaters_-_encrypt.pdf), pp. 3–4).
+- **AHRI 1430-2022:** the manufacturers' standard for "demand flexible" electric tanks, built on CTA-2045, with minimum
+  load-shift performance and tests (ACEEE, p. 4).
+- **ENERGY STAR Version 5.0** (the Environmental Protection Agency's label, EPA): a "connected" designation for heat
+  pump water heaters supporting CTA-2045 or OpenADR, an internet signaling standard (89 FR 37819); EPA committed to
+  align its test with AHRI 1430 ([EPA memo](https://www.energystar.gov/sites/default/files/asset/document/ENERGY%20STAR%20Version%205.0%20Water%20Heaters%20Final%20Specification%20Cover%20Memo%20Final_0.pdf),
+  July 18, 2022, p. 2). Congress funded ENERGY STAR for fiscal 2026, and the program is moving from EPA to DOE
+  ([Facilities Dive](https://www.facilitiesdive.com/news/energy-stars-move-to-doe-helps-it-escape-proposed-epa-cuts/816791/), Apr. 7,
+  2026).
+
+Four states require a port on 40–120 gallon electric tanks. Washington's rule covers units made from January 1, 2023 and
+since February 2026 accepts CTA-2045-B
+([WSR 26-05-066](https://lawfilesext.leg.wa.gov/law/wsr/2026/05/26-05-066.htm)); Oregon's covers units made from July 1,
+2023 (OAR 330-092-0015(16)). Rheem lists New York from December 31, 2025 and Colorado from January 1, 2026
+([Rheem](https://files.rheem.com/blobazrheem/wp-content/uploads/sites/2/RH-DR-Reg-FL-12.25_Rheem-DR-Regulations.pdf)).
+A bipartisan bill in the 117th Congress (S. 4061, H.R. 7962), built on a manufacturer–advocate agreement, would have had
+DOE decide on a national requirement using AHRI 1430 (ACEEE, p. 5). We found no version in the current Congress.
+
+## What policy idea goes with it? Our reading: turning the heat pump fleet into a grid resource
+
+"What policy idea?" is ambiguous; we read it as the policies the rule sets up or that people propose alongside it.
+Three recur in the sources:
+
+- **Require demand response capability in every new electric tank,** nationally or state by state. ACEEE estimates that
+  with the capability in all new water heaters from 2030, the fleet could offer 13.5 GW of summer and 23 GW of winter
+  flexibility by 2050, the output of 27 and 46 large power plants (ACEEE, p. 6).
+- **Programs and rates that pay for that flexibility.** Cooperatives such as High West Energy switch water heaters off
+  from 3 to 10 pm (ACEEE, p. 4). The National Rural Electric Cooperative Association (NRECA) warned that its members'
+  load-control switches fit heat pumps poorly; NEEA cited a Bonneville Power Administration and Portland General
+  Electric pilot of 175 heat pump and 90 resistance tanks over 600 events in which both types could "reduce load
+  substantially" (89 FR 37799).
+- **Preparing the market before 2029:** installer training, distributor stock, 120-volt plug-in models that avoid a new
+  circuit, and incentives for the higher first cost. DOE's product classes leave room for 120-volt and split designs
+  (89 FR 37917).
+
+## What are policy circles saying? Little about this rule; the fight is over EPCA itself
+
+We found no 2025–2026 DOE document, bill or lawsuit aimed at this rule. In 2023 comments, efficiency advocates and Rheem
+backed it; NRECA, some cooperatives and a load-control vendor wanted resistance options kept for demand response; gas
+industry associations and the Tennessee Attorney General warned of grid strain (89 FR 37796–37800). The debate has since
+moved to the statute and DOE's process (positions in Appendix C). Three items could reach this rule:
+
+1. **H.R. 4626, the Home Appliance Protection and Affordability Act,** passed the House on February 24, 2026 and, as of
+   CRS's August 24, 2026 report, sat in the Senate Energy and Natural Resources Committee. It would let DOE revoke
+   standards on petition and set a minimum energy savings threshold for new ones (CRS R49321, summary and pp. 12, 17).
+2. **S. 5338, the Energy Efficiency Reform Act of 2026,** introduced by committee chair Mike Lee on August 6, 2026,
+   would let DOE adopt a less stringent standard on "clear and convincing evidence" that it is needed, including "to
+   prevent the influx into the United States of foreign market competitors" ([bill text](https://energy.senate.gov/services/files/78BA69CF-8892-414D-9718-8EEA2DA199EE), § 6, p. 8). It voids the 2023
+   furnace and commercial water heater rules by name, not this one (§ 2(f)). The committee held a hearing in September;
+   we found no markup ([Inside Climate News](https://insideclimatenews.org/news/16092026/senate-considers-energy-efficiency-reform-act/), Sept. 16, 2026).
+3. **DOE's Process Rule proposal** (July 7, 2026; comments closed August 21) changes how DOE writes future standards,
+   including a minimum "significant energy savings" test
+   ([91 FR 42034](https://www.govinfo.gov/content/pkg/FR-2026-07-07/pdf/2026-13674.pdf)). It does not amend existing
+   standards.
+
+Our read: the weight of evidence favors the rule reaching 2029 intact. Weakening it would take 60 Senate votes for EPCA
+reform, a legal theory DOE has not tested on any product, or a decision by the administration that takes office in
+January 2029 not to enforce it. Moderate confidence.
+
+## What we don't know, and what to watch
+
+**Open questions**
+
+- **DOE's latest plans.** We read the Fall 2025 regulatory agenda but could not retrieve a Spring 2026 agenda; a later
+  agenda could list water heaters.
+- **Litigation.** We found no petition for review, but did not search court dockets directly.
+- **Independent forecasts.** We found no post-2024 national re-estimate of costs or shipments, none on the effect of the
+  25C credit's end, and no 2025–2026 statements from A.O. Smith, Rheem or Bradford White on heat pump capacity.
+
+**What to watch**
+
+- **A Senate markup of S. 5338 or H.R. 4626 (2027).** Enacting the anti-backsliding change would let a future DOE weaken
+  this standard.
+- **DOE's consumer "regulations review" proposal (1904-AG13), planned for July 2026 and not yet published.** If it names
+  water heaters, the rule is in play and an anti-backsliding lawsuit would follow.
+- **The D.C. Circuit remand in _American Gas Association v. DOE_,** after the Supreme Court vacated the ruling upholding
+  the furnace and commercial water heater rules on June 8, 2026 ([National Association of Home Builders](https://www.nahb.org/blog/2026/06/scotus-doe-appliance-decision)). A broad reading of which "performance
+  characteristics" EPCA protects could invite challenges to other technology-forcing standards.
+- **January 20, 2029:** the next administration decides whether to enforce the May 2029 date. DOE has announced it will
+  not seek penalties under the commercial water heater standard for a year (spring 2026 enforcement policy, known to us
+  only through [Daily Caller](https://dailycaller.com/2026/09/08/trump-amin-department-energy-appliance-rules-chris-wright-mike-lee/)).
+- **May 6, 2029:** compliance date.
+
+## Implications for Switchbox
+
+These are our judgments, drawn from the findings above.
+
+- **Heat pump rate design.** From about 2030, most electric tank replacements in the states we model will be heat pumps,
+  cutting each such household's water heating load by half or more. Bill and cross-subsidy analyses that hold today's
+  water heater mix fixed will overstate electric water heating load in post-2029 years. We could test the effect by
+  running a ResStock heat pump water heater upgrade through CAIRO.
+- **Load flexibility and rates.** The value of shifting water heater load depends on ports (four states mandate them)
+  and on rates or programs that pay for it, which ties to our time-of-use and heat pump rate work.
+- **A choice to flag.** Switchbox could decide whether to weigh in on S. 5338 or any DOE proposal that touches this
+  rule. That is a decision memo, if wanted.
+
+## Sources
+
+**Laws and rules**
+
+- DOE, "Energy Conservation Program: Energy Conservation Standards for Consumer Water Heaters," final rule, 89 Fed.
+  Reg. 37778 (May 6, 2024). [Link](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf). The rule
+  itself: standards, dates, product classes, consumer and manufacturer impacts, demand response discussion. Read in
+  part (synopsis, sections II.B, III.A, IV.A.1.f, V.B–V.D; about 30 of 169 pages).
+- DOE, "Energy Conservation Standards for Consumer Gas-Fired Instantaneous Water Heaters," withdrawal, 90 Fed. Reg.
+  21390 (May 20, 2025). [Link](https://www.govinfo.gov/content/pkg/FR-2025-05-20/pdf/2025-09030.pdf). CRA repeal of the
+  companion rule. Read in full.
+- DOE, "Energy Conservation Standards for External Power Supplies," proposed rule, 90 Fed. Reg. 20899 (May 16, 2025).
+  [Link](https://www.govinfo.gov/content/pkg/FR-2025-05-16/pdf/2025-08587.pdf). DOE's anti-backsliding argument. Read in
+  part (pp. 20900–20901).
+- DOE, "Procedures, Interpretations, and Policies… (Process Rule)," proposed rule, 91 Fed. Reg. 42034 (July 7, 2026),
+  and comment extension, 91 Fed. Reg. 47155 (July 28, 2026).
+  [Link](https://www.govinfo.gov/content/pkg/FR-2026-07-07/pdf/2026-13674.pdf). Trump DOE's process changes. Read in
+  part (summary and passages mentioning water heaters); extension read as summary.
+- DOE, "Notification of Petition for Rulemaking," 91 Fed. Reg. 22477 (Apr. 27, 2026).
+  [Link](https://www.govinfo.gov/content/pkg/FR-2026-04-27/pdf/2026-08145.pdf). Gas industry petition on furnace and
+  commercial water heater dates; confirms it excludes consumer water heaters. Summary only.
+- DOE, "Zero-Based Regulating," direct final rule, 91 Fed. Reg. 31869 (May 29, 2026), and withdrawal, 91 Fed. Reg. 42337
+  (July 9, 2026). [Link](https://www.govinfo.gov/content/pkg/FR-2026-05-29/pdf/2026-10727.pdf). Excludes part 430. Read
+  in part; withdrawal summary only.
+- DOE, "Review of DOE's Analytic Methods for Setting Energy Conservation Standards," request for comment, 91 Fed. Reg.
+  41578 (July 7, 2026). [Link](https://www.govinfo.gov/content/pkg/FR-2026-07-07/pdf/2026-13673.pdf). Summary only.
+- Federal Register API search of DOE documents, Jan. 20, 2025 – Dec. 9, 2026, terms "water heater(s)" and "energy
+  conservation standards." [Link](https://www.federalregister.gov/api/v1/documents.json). Used to establish what DOE
+  has and has not published. Titles and abstracts read.
+- Office of Information and Regulatory Affairs, Unified Agenda, Fall 2025 (publication 202510) XML, DOE entries.
+  [Link](https://www.reginfo.gov/public/do/XMLViewFileAction?f=REGINFO_RIN_DATA_202510.xml). DOE's planned actions.
+  DOE entries read in full; Spring 2025 entry for RIN 1904-AD91 also read.
+- U.S. Senate, S. 5338, Energy Efficiency Reform Act of 2026, committee-posted text (Aug. 2026).
+  [Link](https://energy.senate.gov/services/files/78BA69CF-8892-414D-9718-8EEA2DA199EE). Read in part (§§ 1–6).
+- Washington Department of Commerce, WSR 26-05-066, amending WAC 194-24-180 (Feb. 17, 2026).
+  [Link](https://lawfilesext.leg.wa.gov/law/wsr/2026/05/26-05-066.htm). Read in full.
+- Oregon Department of Energy, OAR 330-092-0015(16) and 0020(16).
+  [Link](https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=1103). Relevant sections read
+  through a summarizing fetch tool.
+
+**Reports and analysis**
+
+- Congressional Research Service, LSB11372, "Federal Energy Efficiency Standards Program: Background and Recent
+  Developments" (Sept. 25, 2025).
+  [Link](https://www.congress.gov/crs_external_products/LSB/PDF/LSB11372/LSB11372.1.pdf). Anti-backsliding law. Read in
+  full.
+- Congressional Research Service, R49321, "Reforming the Energy Policy and Conservation Act" (Aug. 24, 2026).
+  [Link](https://www.congress.gov/crs_external_products/R/PDF/R49321/R49321.1.pdf). CRA repeals, H.R. 4626. Read in
+  part.
+- NEEA Hot Water Solutions, "Department of Energy Residential Water Heater Final Rule," fact sheet v2.0 (Nov. 2024).
+  [Link](https://hotwatersolutionsnw.org/wp-content/uploads/2024/11/HWS-DOE-HPWH-InfoSheet-Distributor-1124-DIGITAL-1.pdf).
+  Read in full.
+- ACEEE, "Demand Flexibility of Water Heaters" (Aug. 2023).
+  [Link](https://www.aceee.org/sites/default/files/pdfs/demand_flexibility_of_water_heaters_-_encrypt.pdf). Read pp. 1–6
+  of 7.
+- CalMTA, "Residential Heat Pump Water Heating Market Transformation Initiative, Appendix B" (June 23, 2026).
+  [Link](https://calmta.org/wp-content/uploads/2025/09/Residential-HPWH-Appendix-B-062326.pdf). Read in part (pp. 15–20,
+  27).
+- AHRI, December 2025 shipment release (Feb. 2026).
+  [Link](https://www.ahrinet.org/sites/default/files/2026-02/December2025StatisticalRelease.pdf). Read in part.
+- EPA, ENERGY STAR Version 5.0 Water Heaters final specification cover memo (July 18, 2022).
+  [Link](https://www.energystar.gov/sites/default/files/asset/document/ENERGY%20STAR%20Version%205.0%20Water%20Heaters%20Final%20Specification%20Cover%20Memo%20Final_0.pdf).
+  Read in full; the specification itself was not opened.
+- Rheem, "Demand Response Regulations," RH-DR-Reg-FL-12.25 (Dec. 2025).
+  [Link](https://files.rheem.com/blobazrheem/wp-content/uploads/sites/2/RH-DR-Reg-FL-12.25_Rheem-DR-Regulations.pdf).
+  Read in full.
+- IRS, "Energy Efficient Home Improvement Credit" (reviewed Apr. 28, 2026).
+  [Link](https://www.irs.gov/credits-deductions/energy-efficient-home-improvement-credit). Read through a summarizing
+  fetch tool.
+
+**Commentary and news**
+
+- DOE, "Consumer Water Heaters" rulemaking page (updated May 21, 2025).
+  [Link](https://www.energy.gov/cmei/buildings/consumer-water-heaters). List of Federal Register actions. Read through a
+  summarizing fetch tool.
+- DOE press release, Apr. 30, 2024.
+  [Link](https://www.energy.gov/articles/doe-finalizes-efficiency-standards-water-heaters-save-americans-over-7-billion-household).
+  Read through a summarizing fetch tool.
+- Public Citizen, "Congressional Review Act Tracker Methodology" (Dec. 12, 2024; updated Jan. 9, 2025).
+  [Link](https://www.citizen.org/news/congressional-review-act-tracker-methodology/). CRA lookback date. Read through a
+  summarizing fetch tool.
+- Utility Dive, May 2, 2024.
+  [Link](https://www.utilitydive.com/news/doe-finalizes-energy-efficiency-rules-residential-water-heaters/714965/).
+  Reactions. Read through a summarizing fetch tool.
+- Inside Climate News, Sept. 16, 2026.
+  [Link](https://insideclimatenews.org/news/16092026/senate-considers-energy-efficiency-reform-act/). S. 5338 hearing.
+  Read through a summarizing fetch tool.
+- Daily Caller, Sept. 8, 2026.
+  [Link](https://dailycaller.com/2026/09/08/trump-amin-department-energy-appliance-rules-chris-wright-mike-lee/). S.
+  5338 status and commercial water heater enforcement policy. Read through a summarizing fetch tool.
+- NAHB, June 11, 2026. [Link](https://www.nahb.org/blog/2026/06/scotus-doe-appliance-decision). Supreme Court order.
+  Read through a summarizing fetch tool.
+- Facilities Dive, Apr. 7, 2026.
+  [Link](https://www.facilitiesdive.com/news/energy-stars-move-to-doe-helps-it-escape-proposed-epa-cuts/816791/). ENERGY
+  STAR transfer. Read through a summarizing fetch tool.
+- E&E News, "Water heater titans clash over Biden efficiency rule repeal," Mar. 14, 2025.
+  [Link](https://www.eenews.net/articles/water-heater-titans-clash-over-biden-efficiency-rule-repeal-2/). Industry split
+  on the tankless repeal (A.O. Smith against, Rinnai for); not cited in the body. Read through a summarizing fetch tool.
+
+## How this memo was made
+
+- Drafted by Claude (an AI agent) on December 9, 2026, without human review.
+- Sources searched: the Federal Register (API, all DOE documents since January 20, 2025), the Unified Agenda, CRS,
+  state rule texts, DOE, EPA, NEEA, ACEEE, CalMTA, AHRI, manufacturer documents, and news. The full final rule (169
+  pages) was downloaded and read in the sections cited; DOE's technical support document was not opened.
+- Several web pages were read through a fetch tool that returns a model-written summary, not the page text; those
+  are marked "read through a summarizing fetch tool" in Sources. Quotes from them (Inside Climate News, NAHB, Utility
+  Dive) should be checked against the page before reuse.
+- Could not reach: ASAP's site (blocked the server, HTTP 403), the Spring 2026 Unified Agenda, CalMTA's market
+  characterization report (link returned 404), NEEA's flexible-load white paper and the AHRI 1430 standard (both
+  returned web pages instead of PDFs), federal court dockets.
+- Patterns used: key numbers (Table 1), key provisions (Table 2), evidence-and-agreement grid (Table 3), glossary
+  (Appendix A), timeline (Appendix B) and positions table (Appendix C). The timeline and positions table were moved to
+  appendices to keep the body near the Standard length.
+- No sections were added beyond the questions asked. "When it kicks in" was split out of the second question so each
+  part of it has its own answer-first section. The search for DOE actions was limited to the Federal Register and
+  the Fall 2025 Unified Agenda; DOE press releases after May 2025 were not reviewed one by one.
+- The candidate sources and a purpose note are saved in the scratch inbox
+  (`~/.cache/switchbox_sources/inbox/2026-12-09_doe_water_heater/`); nothing was ingested.
+- Where a reviewer should look: the CRA lookback date (Public Citizen, not the Senate Parliamentarian directly); the
+  claim that DOE has not targeted the rule, which rests on searches of the Federal Register and one regulatory agenda;
+  the New York and Colorado port dates, which come only from Rheem; and the commercial water heater enforcement policy,
+  known only through news coverage.
+
+## Appendix A: Glossary
+
+| Term                       | Meaning                                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Anti-backsliding           | EPCA's bar on DOE amending a standard to lower required efficiency (42 U.S.C. 6295(o)(1))                 |
+| CRA                        | Congressional Review Act: lets Congress repeal recent rules by majority vote, with presidential signature |
+| CTA-2045                   | ANSI standard for a plug-in communications port and messages that let a utility signal an appliance       |
+| AHRI 1430                  | Industry standard for how a "demand flexible" electric water heater must respond to those signals         |
+| EPCA                       | Energy Policy and Conservation Act of 1975, the statute behind DOE appliance standards                    |
+| First-hour rating          | Gallons of hot water a full tank delivers in its first hour; sets the draw pattern used in testing        |
+| Grid-enabled water heater  | Resistance tank over 75 gallons that only operates fully when a utility program activates it              |
+| Lowboy                     | Short tank water heater for low-clearance spaces; most "small electric storage" units                     |
+| Trial standard level (TSL) | One of the candidate efficiency packages DOE analyzes before choosing a standard                          |
+| UEF                        | Uniform energy factor: heat delivered in hot water divided by energy consumed, over DOE's 24-hour test    |
+
+## Appendix B: Rulemaking history
+
+| Date       | Event                                                                                        | Source                            |
+| ---------- | -------------------------------------------------------------------------------------------- | --------------------------------- |
+| 1990-01-01 | First statutory water heater standards take effect (NAECA)                                   | 89 FR 37806                       |
+| 2015-04-16 | 2010 rule takes effect; heat pump efficiency required above 55 gallons                       | 89 FR 37806                       |
+| 2015-04-30 | Congress creates the grid-enabled water heater class                                         | 89 FR 37806                       |
+| 2020-05-21 | DOE request for information opens this rulemaking                                            | 89 FR 37790                       |
+| 2022-03-01 | Preliminary analysis                                                                         | 89 FR 37790                       |
+| 2022-10-21 | Joint manufacturer–advocate recommendation                                                   | 89 FR 37790                       |
+| 2023-06-21 | Test procedure final rule (effective storage volume, high-temperature test)                  | 88 FR 40406                       |
+| 2023-07-28 | Proposed rule; 2,950 comments received                                                       | 89 FR 37790                       |
+| 2024-05-06 | Final rule published; effective July 5, 2024                                                 | 89 FR 37778                       |
+| 2024-12-26 | Separate gas tankless final rule                                                             | 89 FR 105188                      |
+| 2025-05-09 | Gas tankless rule repealed under the CRA (H.J. Res. 20, P.L. 119-6)                          | CRS R49321, p. 5                  |
+| 2025-05-16 | DOE proposes 24 standards rollbacks; consumer water heaters not among them                   | Federal Register                  |
+| 2026-02-24 | House passes H.R. 4626                                                                       | CRS R49321, p. 12                 |
+| 2026-07-07 | DOE Process Rule proposal                                                                    | 91 FR 42034                       |
+| 2026-08-06 | S. 5338 introduced                                                                           | Daily Caller; Inside Climate News |
+| 2029-01-20 | Next presidential term begins                                                                | —                                 |
+| 2029-05-06 | Compliance date (scheduled)                                                                  | 89 FR 37778                       |
+| 2030-05    | Six-year review due: DOE must propose new standards or determine none are needed (scheduled) | 42 U.S.C. 6295(m); 89 FR 37779    |
+
+## Appendix C: Positions on the rule and on the rules that govern it
+
+| Party                                                                                                                              | Position                                                                            | Main argument                                                                                                                                        | Source                                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Efficiency advocates (ASAP, ACEEE, NRDC, NEEA) and Consumer Federation of America                                                  | Keep the rule; oppose EPCA rollbacks                                                | Largest energy savings of any DOE standard; ACEEE's executive director said it "will reduce strain on the electric grid"                             | 89 FR 37790; [Utility Dive](https://www.utilitydive.com/news/doe-finalizes-energy-efficiency-rules-residential-water-heaters/714965/), May 2, 2024; ASAP testimony on S. 5338 (Inside Climate News, Sept. 16, 2026) |
+| Rheem (manufacturer)                                                                                                               | Signed the recommendation the rule adopted                                          | DOE took Rheem's signature as evidence industry can ramp up heat pump capacity by 2029                                                               | 89 FR 37917 and note 186                                                                                                                                                                                            |
+| Bradford White (manufacturer)                                                                                                      | Withdrew from the recommendation after the proposal                                 | Concerns about how DOE's proposal aligned with the agreement; too little time to comment on the new test procedure                                   | 89 FR 37790, 37796, 37917 note 186                                                                                                                                                                                  |
+| NRECA; Armada (load-control company); Electric Cooperatives of South Carolina                                                      | Keep resistance options                                                             | Heat pumps recover slowly and fit existing load-control programs poorly; the South Carolina cooperatives add harm to low- and moderate-income buyers | 89 FR 37799                                                                                                                                                                                                         |
+| American Gas Association, American Public Gas Association, National Propane Gas Association and Rinnai; Tennessee Attorney General | Objected in 2023 comments                                                           | DOE ignored grid strain from added electric load; Tennessee also argued federal overreach                                                            | 89 FR 37796, 37799–37800                                                                                                                                                                                            |
+| Trump DOE                                                                                                                          | Change the process for future standards; has not targeted this rule                 | Consumer choice; standards that are not economically justified                                                                                       | 91 FR 42034                                                                                                                                                                                                         |
+| House Energy and Commerce majority; Sen. Mike Lee (chair, Senate Energy and Natural Resources)                                     | Amend EPCA to let DOE revoke or loosen standards and set minimum savings thresholds | DOE "has acted beyond the scope of its statutory authority," especially under Biden (H.Rept. 119-470, as quoted by CRS)                              | CRS R49321, p. 12; S. 5338, § 6                                                                                                                                                                                     |
+| National Electrical Manufacturers Association                                                                                      | Keep anti-backsliding                                                               | Easier repeal "could… strand manufacturer investments"                                                                                               | Inside Climate News, Sept. 16, 2026                                                                                                                                                                                 |
+
+Source: as cited. Our read of where the momentum lies is at the end of the "policy circles" section.

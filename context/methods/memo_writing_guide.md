@@ -492,18 +492,26 @@ read goes in an appendix.
 3. **Look at what we already have**: earlier memos in [`context/memos/`](../memos/), extracts in `context/sources/`,
    and the index in [`context/README.md`](../README.md).
 4. **Research primary documents first**, keep a source log as you go (title, date, link, what you used it for, how
-   much you read), and look on purpose for who disagrees with each important claim.
-5. **Write the bottom line**, then the body.
-6. **Run the checklist** below. Better still, ask someone who doesn't know the topic to read the bottom line and tell
+   much you read), and look on purpose for who disagrees with each important claim. The `discover-sources` skill
+   knows where to search and checks what's already in our library.
+5. **Review the evidence before you write.** For each question, list the sources your answer will rest on, and note
+   the gaps: what you couldn't find, and which answers rest on one source. This is the moment to notice you're missing
+   the commission's order, while it's still cheap to go get it. Then ingest the sources you'll cite.
+6. **Write the bottom line**, then the body.
+7. **Run the checklist** below. Better still, ask someone who doesn't know the topic to read the bottom line and tell
    you what it says.
-7. **Save it** to `context/memos/<YYYY-MM-DD>_<topic>.md` and add a line to `context/README.md`, so it becomes part of
+8. **Save it** to `context/memos/<YYYY-MM-DD>_<topic>.md` and add a line to `context/README.md`, so it becomes part of
    the archive. If people will read it as a Google Doc, the `doc-style` skill makes one in house style.
 
 ### Working with Claude on a memo
 
 You can ask Claude to "write a memo on…" or give it a list of questions. It will follow the `memo` skill: check the
 premise, skim the material, ask you one question about what your readers know (unless it already has a profile for
-them), research, draft, run the checklist, and tell you what it couldn't reach. Review its draft the way you would a
+them), and research. Then it stops once, before drafting, to show you the evidence: for each question, the sources
+the answer will rest on, what's already in our library, what it couldn't find, and the library records it proposes to
+add. Redirect it there if it's missing something, and approve the records. It then drafts, runs the checklist, and
+tells you what it couldn't reach. If you tell it to go ahead without checking, it skips both pauses and shows you
+the evidence with the draft. Review its draft the way you would a
 new colleague's:
 
 - Check two or three citations against the source, especially for numbers and dates.

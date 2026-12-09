@@ -15,8 +15,9 @@ under "Where memos differ" below.
    settled which sources the memo rests on. Ingest gives each one a citation key, a public copy, a short link
    (`https://pub.switch.box/<citekey>`, or a `doi.org` link for papers) and a Markdown extract with page markers (and
    line markers for documents that print line numbers, such as testimony and transcripts).
-   - **Batch it.** Draft all the cards, present them together for one approval, then ingest them in one run (the
-     ingest skill's rules for several documents). Approval is the user's; never ingest without it.
+   - **Batch it, at the evidence checkpoint.** Draft all the cards and present them with the evidence-by-question
+     table (workflow step 6 in `SKILL.md`) for one approval, then ingest them in one run (the ingest skill's rules for
+     several documents). Approval is the user's; never ingest without it.
    - **What to ingest:** every primary document, every study and dataset, and every web page whose content could
      change (ingest snapshots it to the Wayback Machine). News articles that only report what a primary source says
      are better replaced by that source.

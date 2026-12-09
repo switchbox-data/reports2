@@ -72,9 +72,10 @@ trust an information memo to be neutral.
      outlive their first readers. An unfamiliar mechanism gets a paragraph, a familiar one a clause; a claim the
      readers would resist gets real evidence and the other side's best case, one they accept gets a citation.
    - In your report, propose the update to `readers.md` the answers imply.
-5. **Research**, following [`research.md`](research.md): where to look for federal rules, legislation, courts, state
-   dockets and literature; how to handle pages you could only read through a summarizing tool; and how to verify.
-   The short version:
+5. **Research**, following [`research.md`](research.md). Finding and downloading sources runs on the
+   `discover-sources` skill (its steps 1–4: search by its `where-to-look.md`, download to the inbox, check each
+   candidate against the library), so a memo reuses what we already hold. `research.md` adds what is specific to
+   memos: how to read, how to verify, and pages you could only read through a summarizing tool. The short version:
    - **Primary documents first:** the rule, statute, order, filing, tariff or study itself, not an article about it.
    - **Read what you cite.** If you know a document only through someone else's summary, cite it that way ("according
      to ACEEE's summary of the final rule").
@@ -83,10 +84,21 @@ trust an information memo to be neutral.
      rescissions, amendments, new filings. Policy facts expire.
    - **Keep a source log** as you go. It becomes the Sources section and the "How this memo was made" note.
    - **Look for disagreement on purpose.** For every claim that matters, search for who disputes it.
-6. **Ingest and pinpoint**, following [`citations.md`](citations.md). Once you know which sources the memo rests on,
-   draft their ingest cards, get the user's approval in one batch, ingest, and take every pinpoint from the extract
-   with `just sources-cite`. A passage `sources-cite` cannot find is a passage to reread before citing. If approval
-   has to wait, draft with original URLs and mark those footnotes `[not yet in library]`.
+6. **Evidence checkpoint, then ingest and pinpoint**, following [`citations.md`](citations.md). When research has
+   settled which sources the memo rests on, and before drafting, stop once and show the user:
+   - **The evidence, by question:** for each question (or each part of one big question), the sources the answer will
+     rest on. This is the `discover-sources` triage table rearranged, and it shows all of that table's fields: title,
+     issuer, date, docket, what the source shows, and whether it is already in the library (with its key) or new.
+   - **The gaps:** what you looked for and could not find or reach, and which answers rest on a single source or on
+     secondhand reporting.
+   - **The draft ingest cards** for the new sources (the `ingest-source` skill), for approval in the same reply.
+
+   This is the user's chance to redirect cheaply ("you missed the commission's order", "don't lean on that trade
+   piece"), and their approval of the cards. Then ingest, and take every pinpoint from the extract with
+   `just sources-cite`; a passage it cannot find is a passage to reread before citing.
+
+   If the user said to proceed without checking, do not stop: draft with original URLs, mark those footnotes
+   `[not yet in library]`, and present the checkpoint with the finished draft.
 7. **Write the bottom line first**, before the body. If you cannot write it, you are not done researching.
 8. **Draft** the body by the type file, using [`patterns.md`](patterns.md) and [`figures.md`](figures.md) where the
    material calls for them.
@@ -223,7 +235,8 @@ Run this before delivering. It is the memo's equivalent of a test suite.
 - [ ] Every cited document was opened; secondhand knowledge, and pages read only through a summarizing tool, are
       labeled as such. No quotation comes from a summary.
 - [ ] Every number and date was checked against the primary document.
-- [ ] Every cited source is in the library (or marked `[not yet in library]`), every pinpoint came from
+- [ ] The evidence checkpoint was held (or presented with the draft), and every cited source is in the library (or
+      marked `[not yet in library]`), every pinpoint came from
       `just sources-cite`, and `just check-citekeys reports/references.yaml context/memos` passes.
 - [ ] Every status claim has a date, and you searched for later developments.
 - [ ] Judgments are marked as ours and give their reasoning; none hides in a sentence that reads like fact.

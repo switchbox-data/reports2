@@ -3,6 +3,15 @@
 Uploads are tagged with the citation key in DocumentCloud's key-value data (``data_citekey``), so a rerun can
 find a document whose ID was never recorded on the Zotero item. Only verified organizations can publish
 publicly; ``just sources-doctor`` shows the account's organization.
+
+DocumentCloud sits behind Cloudflare, which blocks requests from AWS (our dev servers). MuckRock allowlists
+known integrations by User-Agent, so every request this module makes (login, API, file upload to storage)
+carries the same one, built from ``DOCUMENTCLOUD_CONTACT_EMAIL``. The string must match what MuckRock has on
+its allowlist exactly: change :data:`USER_AGENT_FORMAT` or the email only after telling them.
+
+MuckRock also asks that every upload say where the document came from, since an agent is involved: the
+uploader's organization goes in ``source``, and the original URL and its Wayback snapshot go in the
+description and in the key-value data.
 """
 
 from __future__ import annotations
@@ -13,23 +22,75 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+import requests
 from documentcloud import DocumentCloud
+from documentcloud import documents as dc_documents
 
 from lib.sources import env
 
 DEFAULT_TIMEOUT = 900.0  # large filings (hundreds of pages) take minutes to process
 IN_PROGRESS = frozenset({"pending", "readable", "nofile"})
+USER_AGENT_FORMAT = "switch.box reporting tool email: {email}"
 
 
 class UploadError(RuntimeError):
     """DocumentCloud could not process the upload."""
 
 
+def user_agent() -> str:
+    """The User-Agent MuckRock allowlists for us; identical on every machine."""
+    env.require("DOCUMENTCLOUD_CONTACT_EMAIL")
+    return USER_AGENT_FORMAT.format(email=env.get("DOCUMENTCLOUD_CONTACT_EMAIL"))
+
+
+class _Client(DocumentCloud):
+    """``DocumentCloud`` with our User-Agent on every session it opens.
+
+    The library makes requests through ``requests_retry_session``: with its main session for API calls, and with
+    fresh sessions for the login and token refresh. Overriding it covers all of them.
+    """
+
+    def requests_retry_session(self, *args: Any, **kwargs: Any) -> requests.Session:
+        session = super().requests_retry_session(*args, **kwargs)
+        session.headers["User-Agent"] = user_agent()
+        return session
+
+
+def _upload_session_with_user_agent() -> None:
+    """Give the file upload to storage (a module-level helper in ``documentcloud.documents``) our User-Agent."""
+    original = dc_documents.requests_retry_session
+    if original.__name__ == "with_user_agent":  # already wrapped
+        return
+
+    def with_user_agent(*args: Any, **kwargs: Any) -> requests.Session:
+        session = original(*args, **kwargs)
+        session.headers["User-Agent"] = user_agent()
+        return session
+
+    dc_documents.requests_retry_session = with_user_agent  # ty: ignore[invalid-assignment]
+
+
 @cache
 def client() -> DocumentCloud:
-    """Authenticated client (credentials from ``.env``)."""
+    """Authenticated client (credentials from ``.env``) that sends our allowlisted User-Agent."""
     env.require(*env.VARIABLES["documentcloud"])
-    return DocumentCloud(env.get("DOCUMENTCLOUD_USERNAME"), env.get("DOCUMENTCLOUD_PASSWORD"))
+    _upload_session_with_user_agent()
+    c = _Client(env.get("DOCUMENTCLOUD_USERNAME"), env.get("DOCUMENTCLOUD_PASSWORD"))
+    c.session.headers["User-Agent"] = user_agent()
+    c.documents._asset_session.headers["User-Agent"] = user_agent()  # fetches of files on s3.documentcloud.org
+    return c
+
+
+def provenance(source_url: str | None, wayback_url: str | None) -> tuple[str, dict[str, list[str]]]:
+    """Description lines and key-value data saying where a document came from."""
+    lines, data = [], {}
+    if source_url:
+        lines.append(f"Original: {source_url}")
+        data["source_url"] = [source_url]
+    if wayback_url:
+        lines.append(f"Archived: {wayback_url}")
+        data["wayback_url"] = [wayback_url]
+    return "\n".join(lines), data
 
 
 def _data_values(doc: Any, key: str) -> list[str]:
@@ -60,14 +121,20 @@ def start_upload(
     project: str | None,
     citekey: str,
     access: str = "public",
+    source_url: str | None = None,
+    wayback_url: str | None = None,
 ) -> int:
-    """Upload ``path`` and return the DocumentCloud ID as soon as processing has started."""
+    """Upload ``path`` and return the DocumentCloud ID as soon as processing has started.
+
+    ``source`` names who published the document; ``source_url`` and ``wayback_url`` say where it came from.
+    """
+    where, data = provenance(source_url, wayback_url)
     kwargs: dict[str, Any] = {
         "title": title,
         "source": source,
-        "description": description,
+        "description": "\n\n".join(part for part in (description, where) if part),
         "access": access,
-        "data": {"citekey": [citekey]},
+        "data": {"citekey": [citekey], **data},
     }
     if project:
         kwargs["project"] = project_id(project)
@@ -108,9 +175,11 @@ def upload(
     project: str | None,
     citekey: str,
     access: str = "public",
+    source_url: str | None = None,
+    wayback_url: str | None = None,
 ) -> tuple[int, str]:
     """Upload, wait for processing, and return ``(id, canonical_url)``."""
-    doc_id = start_upload(path, title, source, description, project, citekey, access)
+    doc_id = start_upload(path, title, source, description, project, citekey, access, source_url, wayback_url)
     return doc_id, wait_until_ready(doc_id)
 
 

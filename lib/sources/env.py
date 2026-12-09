@@ -18,7 +18,7 @@ REFERENCES_YAML = REPORTS_DIR / "references.yaml"
 # Variables the pipeline reads, by service. ``doctor`` checks each one.
 VARIABLES: dict[str, tuple[str, ...]] = {
     "zotero": ("ZOTERO_API_KEY", "ZOTERO_GROUP_ID"),
-    "documentcloud": ("DOCUMENTCLOUD_USERNAME", "DOCUMENTCLOUD_PASSWORD"),
+    "documentcloud": ("DOCUMENTCLOUD_USERNAME", "DOCUMENTCLOUD_PASSWORD", "DOCUMENTCLOUD_CONTACT_EMAIL"),
     "google_oauth": ("G_CLIENT_ID", "G_CLIENT_SECRET", "G_PROJECT_ID", "G_AUTH_URI", "G_TOKEN_URI"),
     "gdrive": ("GDRIVE_PUBLIC_FOLDER_ID",),
     "wayback": ("IA_ACCESS_KEY", "IA_SECRET_KEY"),

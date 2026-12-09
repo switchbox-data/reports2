@@ -17,6 +17,11 @@ def test_valid_card_has_no_problems():
     assert problems(make_card()) == []
 
 
+def test_a_memo_project_name_is_accepted_and_other_dated_names_are_not():
+    assert problems(make_card(projects=["2026-12-09_doe_water_heater_standard"])) == []
+    assert any("snake_case" in p for p in problems(make_card(projects=["2026-12-09-doe"])))
+
+
 def test_citekey_must_be_the_rules_key():
     card = make_card().model_copy(update={"citekey": "madpu_Wrong_2025"})
     assert any("is not the rule's key" in p for p in problems(card))
@@ -180,3 +185,9 @@ def test_card_round_trips_through_yaml(tmp_path):
 def test_key_rule_matches_citekeys_module():
     card = make_card()
     assert card.citekey == citekeys.propose_key(card.zotero_data(), set())
+
+
+def test_online_news_and_blog_posts_are_captured_like_web_pages() -> None:
+    for item_type in ("webpage", "blogPost", "newspaperArticle", "magazineArticle"):
+        assert make_card(item_type=item_type, source_url="https://x.org/a").is_web_page
+    assert not make_card(item_type="report").is_web_page

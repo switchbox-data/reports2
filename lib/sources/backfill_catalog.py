@@ -123,7 +123,7 @@ def report(plan: CatalogPlan, apply: bool) -> str:
 
 def run(apply: bool = False, root: Path | None = None) -> tuple[CatalogPlan, list[str]]:
     items = zotero.all_items(refresh=True)
-    reports = set(zotero.collection_tree(zotero.REPORTS))
+    reports = set(zotero.bibliography_tree())
     plan = make_plan(items, reports, root)
     if not apply or not plan.items:
         return plan, []

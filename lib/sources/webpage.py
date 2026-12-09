@@ -126,6 +126,31 @@ def html_to_markdown(html: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
 
 
+_BOT_CHECK = re.compile(
+    r"verification successful|waiting for \S+ to respond|just a moment\.\.\.|checking (if the site connection is secure"
+    r"|your browser)|enable javascript and cookies to continue|attention required|are you a robot|press (&|and) hold"
+    r"|verify you are (a )?human|access denied",
+    re.I,
+)
+MIN_WORDS = 40  # a captured article shorter than this is almost always a bot check or an empty script shell
+MAX_BOT_CHECK_WORDS = 300  # interstitials are short; a longer page that mentions the phrases is a real page
+
+
+def blocked_reason(html: str) -> str | None:
+    """Why a captured page looks like a bot check or an empty shell rather than the page itself, or ``None``.
+
+    Sites that block servers often answer a headless browser with HTTP 200 and an interstitial ("Verification
+    successful. Waiting for ... to respond") or a page whose main content never renders.
+    """
+    text = html_to_markdown(html)
+    words = len(re.findall(r"[A-Za-z]{2,}", text))
+    if words < MAX_BOT_CHECK_WORDS and (m := _BOT_CHECK.search(text)):  # an article may quote the phrases
+        return f"it shows a bot check ({m.group(0)!r})"
+    if words < MIN_WORDS:
+        return f"its main content is only {words} words"
+    return None
+
+
 # --- Wayback Machine ---------------------------------------------------------------------------
 
 

@@ -30,7 +30,6 @@ from lib.sources import bib, checks, citations, env, extra, zotero
 REPO_ROOT = env.REPO_ROOT
 DEFAULT_REFERENCES = env.REFERENCES_YAML
 REPORTS_DIR = env.REPORTS_DIR
-COLLECTION = "Reports"
 
 
 def _bibliography_ids(path: Path) -> set[str]:
@@ -49,18 +48,20 @@ def _cited_keys(reports_dir: Path) -> dict[str, list[citations.Citation]]:
 
 
 def cmd_zotero_verify(_: argparse.Namespace) -> int:
-    """Read-only checks of the API key, the Reports tree and the data shapes code relies on."""
+    """Read-only checks of the API key, the Reports and Memos trees and the data shapes code relies on."""
     z = zotero.client()
     access = z.key_info().get("access", {})
     group_access = access.get("groups", {})
     print("Key access (groups):", group_access or "none")
     cols = zotero.collections()
-    tree = zotero.collection_tree(COLLECTION, cols)
+    tree = zotero.bibliography_tree(cols)
     top = sorted(c["data"]["name"] for c in cols if not c["data"]["parentCollection"])
     print(f"Library version {zotero.library_version()}; {len(cols)} collections; top level: {', '.join(top)}")
     items = zotero.items_in_collections(tree)
     bibl = zotero.bibliographic(items)
-    print(f"{COLLECTION} (recursive): {len(tree)} collections, {len(items)} top-level items, {len(bibl)} bibliographic")
+    print(
+        "Reports and Memos (recursive): {len(tree)} collections, {len(items)} top-level items, {len(bibl)} bibliographic"
+    )
     print("  item types:", dict(Counter(i["data"]["itemType"] for i in bibl).most_common()))
     shapes = Counter("name" if "name" in c else "firstName/lastName" for i in bibl for c in i["data"]["creators"])
     print("  creator shapes:", dict(shapes))
@@ -88,7 +89,7 @@ def cmd_sync_bib(args: argparse.Namespace) -> int:
     if not args.force and bib.header_version(path) == version:
         print(f"{path} is up to date with library version {version}.")
         return 0
-    items = zotero.items_in_collections(zotero.collection_tree(COLLECTION))
+    items = zotero.items_in_collections(zotero.bibliography_tree())
     result = bib.build_references(items)
     data_by_key = {bib.pinned_key(i["data"]): i["data"] for i in zotero.bibliographic(items)}
     findings = checks.run_checks(
@@ -103,7 +104,8 @@ def cmd_sync_bib(args: argparse.Namespace) -> int:
         print(f"strict: {len(errors)} errors; not writing {path}. Fix the items in Zotero and rerun.")
         return 1
     new_ids = {r["id"] for r in result.records}
-    dropped = sorted(k for k in _cited_keys(REPORTS_DIR) if k in _bibliography_ids(path) and k not in new_ids)
+    cited = {**_cited_keys(REPORTS_DIR), **(_cited_keys(env.MEMOS_DIR) if env.MEMOS_DIR.is_dir() else {})}
+    dropped = sorted(k for k in cited if k in _bibliography_ids(path) and k not in new_ids)
     if dropped and not args.force:
         print(f"Not writing {path}: {len(dropped)} cited keys would disappear: {', '.join(dropped[:10])}")
         print("Pin their keys in Zotero (or pass --force).")
@@ -365,7 +367,7 @@ def cmd_doctor(_: argparse.Namespace) -> int:
 
 
 def cmd_projects(_: argparse.Namespace) -> int:
-    """Projects (report folders, Zotero subcollections and source folders), and where each exists."""
+    """Projects (report folders or memos, Zotero subcollections and source folders), and where each exists."""
     from lib.sources import projects
 
     try:
@@ -376,7 +378,7 @@ def cmd_projects(_: argparse.Namespace) -> int:
         where = ", ".join(
             label
             for label, present in (
-                ("report", p.report_folder),
+                ("memo" if p.memo else "report", p.report_folder),
                 ("zotero", p.zotero_collection),
                 ("sources", p.source_folder),
             )
@@ -539,7 +541,10 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("ingest", help="ingest approved card(s) into Zotero, public hosts, short links and the repo")
     p.add_argument("path_cards", nargs="+", metavar="PATH_CARD")
-    p.add_argument("--path-source", help="the original file (only with a single card)")
+    p.add_argument(
+        "--path-source",
+        help="the original file (only with a single card); for a web page the site blocks, its text read in a browser (.md, .txt or .html)",
+    )
     p.add_argument("--path-source-dir", help="folder searched recursively for each card's source_file")
     p.add_argument(
         "--path-provenance-csv", help="staging PROVENANCE_FOR_ZOTERO.csv: finds each card's original by extract path"

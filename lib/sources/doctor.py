@@ -84,7 +84,8 @@ def check_zotero() -> list[Check]:
         names = {c["data"]["name"] for c in cols if not c["data"]["parentCollection"]}
         if zotero.REPORTS not in names:
             return Check("Zotero 'Reports' collection", FAIL, "missing", "create a top-level collection named Reports")
-        return Check("Zotero 'Reports' collection", OK, f"{len(zotero.project_collections(cols))} projects")
+        memos = "" if zotero.MEMOS in names else "; no Memos collection yet (the first memo project creates it)"
+        return Check("Zotero 'Reports' collection", OK, f"{len(zotero.project_collections(cols))} projects{memos}")
 
     def inbox() -> Check:
         if zotero.inbox_key() is None:

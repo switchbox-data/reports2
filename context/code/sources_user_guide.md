@@ -60,9 +60,10 @@ You found the document yourself (a link someone sent, a PDF on your machine). At
 
 You can also put a source straight into Zotero. There are two choices to make.
 
-**Where it goes:** one of two places, and only these two.
+**Where it goes:** one of three places, and only these three.
 
 - **A project subcollection under `Reports`** (for example `Reports > ma_hp_rates`, or `Reports > general_reference` for sources that serve no single report). Prefer this when you know the project.
+- **A memo's subcollection under `Memos`**, named after the memo's file (for example `Memos > 2026-12-09_doe_water_heater_standard`), for sources a memo cites.
 - **The top-level `Inbox` collection**, when you're not sure which project it belongs to.
 
 Anywhere else in Zotero (another top-level collection, or no collection at all) is general reading: the pipeline ignores it, and it never becomes a source.
@@ -72,7 +73,7 @@ Anywhere else in Zotero (another top-level collection, or no collection at all) 
 - **The Zotero browser button:** select the target collection in the Zotero app, then click the button on the page. It saves the PDF (including paywalled PDFs you can open) and often fills in many of the details for you, especially for academic articles, where it pulls the publisher's official metadata.
 - **By hand in the Zotero app:** drag a file into the collection. A dragged-in file doesn't need an item: the agent creates one when it ingests the file.
 
-Either way, the source is now **pending**: it's in Zotero but hasn't been through ingest, so it has no locked citation key and `just sync-bib` leaves it out of `references.yaml`. Pending means anything in the Inbox, plus anything under `Reports` that isn't tagged `processed` (for `Reports`, only items added since the pipeline went live count). Nothing else is pending: items in other top-level collections, or in no collection, are general reading, not report sources, and ingest never touches them. To make one a source, move it into the Inbox or a project collection. When you next start a chat in Cursor, the agent tells you they're waiting, with an opening line like:
+Either way, the source is now **pending**: it's in Zotero but hasn't been through ingest, so it has no locked citation key and `just sync-bib` leaves it out of `references.yaml`. Pending means anything in the Inbox, plus anything under `Reports` or `Memos` that isn't tagged `processed` (only items added since the pipeline went live count). Nothing else is pending: items in other top-level collections, or in no collection, are general reading, not report sources, and ingest never touches them. To make one a source, move it into the Inbox or a project collection. When you next start a chat in Cursor, the agent tells you they're waiting, with an opening line like:
 
 > 2 sources in Zotero are waiting for ingest: Eversource Connecticut 2026; U.S. Energy Information Administration 2018. Want me to process them?
 
@@ -124,7 +125,7 @@ From there, the agent does the following.
    - **Date.** The date the document took its present form, as printed on it: an order's issue date, testimony's filing date, a tariff's effective date, a report's publication date. It's written `YYYY-MM-DD` when the day is printed, else `YYYY-MM` or `YYYY`, and never taken from a filename. See [Which date to use](source_metadata_conventions.md#which-date-to-use).
    - **DOI.** Only one printed on the document itself (its first pages, its metadata or its landing page), and only after Crossref confirms the DOI belongs to a document with this title. DOIs in a reference list belong to other papers and are ignored. Most regulatory documents have none.
    - **Citation key.** Built by the pipeline from the card, not by Zotero: the author's short form, the first three significant words of the title, and the year. `madpu` + `Docket2508Order` + `2026` gives `madpu_Docket2508Order_2026`. If that key is taken, it adds `a`, `b`, and so on. Once ingested, the key is locked in Zotero and never changes. See [Citation keys](source_metadata_conventions.md#citation-keys).
-   - **Project.** It maps the source to an existing project. A project exists in three places with the same name: the report folder (`reports/ma_hp_rates/`), the Zotero collection (`Reports > ma_hp_rates`) and the source folder (`context/sources/ma_hp_rates/`). If none fits, it suggests a new project for you to confirm, or `general_reference` for sources that serve no single report.
+   - **Project.** It maps the source to an existing project. A project exists in three places with the same name: the report folder (`reports/ma_hp_rates/`), the Zotero collection (`Reports > ma_hp_rates`) and the source folder (`context/sources/ma_hp_rates/`). A memo is a project too: its name is the memo's file name, its collection is under `Memos` and its folder is `context/sources/memos/<memo>/`. If none fits, it suggests a new project for you to confirm, or `general_reference` for sources that serve no single report.
    - **Short link.** Derived from the citation key: `https://pub.switch.box/madpu_Docket2508Order_2026`. Sources with a DOI don't get one; they link to `https://doi.org/<doi>`.
    - **Index row.** Two or three sentences (at most 70 words) answering, in order: the document's context (why it exists: who made it, for whom, what it responds to or sets in motion), its contents (what is in it, broadly), and why it's here (what we might use it for). It becomes the source's row in `context/README.md` (see step 4). The extract's front matter repeats these as `context`, `contents` and `why_here`. The agent works out the first two from the document; for the third, it uses the purpose recorded when an agent found the source, and otherwise proposes a guess and asks you to confirm it. See [Index rows and descriptions](source_metadata_conventions.md#index-rows-and-descriptions).
 

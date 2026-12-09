@@ -25,13 +25,13 @@ Search, download, de-duplicate and recommend. **Do not write to Zotero, Document
    - `candidates.json`: a list of `{file, title, issuer, date, docket, source_url, doi, why_relevant}`. Only record facts you saw on the document or its landing page; leave unknown fields `null`. `why_relevant` says what this candidate could do for the purpose below, specifically.
    - `PURPOSE.md`: the request in the user's own terms: the project, the question or work the sources serve, and who asked. Ingest reads it to write each source's "why it's here", so a later session (or another agent) can ingest these files without this chat.
 4. **De-duplicate.** For each candidate run `just sources-dedupe --path-file <file> --url <source_url>` (add `--doi` or `--title` when known). Matches by file hash, URL, DOI or title in the repo or Zotero mean the library already has it; list the existing citation key.
-5. **Triage table in chat**, one row per candidate: title, issuer, date, docket, relevance in one line, a recommendation (ingest / skip / already in library as `<citekey>`), and the file path. Put the strongest candidates first. Say what you searched and what you could not reach.
+5. **Triage table in chat**, one row per candidate: title, issuer, date, docket, relevance in one line, a recommendation (ingest / skip / already in library as `<citekey>`), and the file path. Put the strongest candidates first. Say what you searched and what you could not reach, and for anything blocked, offer a Claude in Chrome prompt in the same message ([`browser-handoff.md`](browser-handoff.md)).
    **Called from another skill:** a skill that researches for a document of its own (the `memo` skill, for one) may present the same information differently, for example grouped by the question each source answers, and combine this step with its own checkpoint. It must still show every field above.
 6. **Hand off.** Ask which candidates to ingest. For each approved one, continue with the `ingest-source` skill, passing the downloaded file as `--path-source` and the inbox folder's `PURPOSE.md` and `why_relevant` as the basis for "why it's here".
 
 ## Rules
 
 - Do not download paywalled material by working around the paywall; list it with its landing page for the user to fetch.
-- When a site blocks the server but opens in the browser (PURA, for one), do not build workarounds. Tell the user plainly that they need to download files, and list each one with a direct link and the inbox folder it goes in. Subagents put that list in their report instead.
+- When a site blocks the server but opens in the browser, do not build workarounds. Write the user a Claude in Chrome prompt that saves each item to Zotero with the Connector, where ingest picks it up ([`browser-handoff.md`](browser-handoff.md)); offer it unasked, as soon as you know what is blocked. PURA has its own flow (`ctpura-documents`). Subagents put the list of blocked items in their report instead.
 - A candidate is not a recommendation to cite it. Relevance notes say what the document contains, not what it proves.
 - Leave the inbox folder in place; the user cleans it.

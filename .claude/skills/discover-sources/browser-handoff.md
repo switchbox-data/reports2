@@ -1,0 +1,69 @@
+# Handing blocked sources to Claude in Chrome
+
+Some pages block the server, Playwright included (a 403, a bot check, a site that serves a web page instead of the
+PDF), but open fine in the user's own browser. Claude in Chrome, running in that browser, can reach them. You cannot
+drive it: the user pastes a prompt you write. Read [`SKILL.md`](SKILL.md) first.
+
+## When to offer it
+
+As soon as you know a source is blocked, not only at the end: in the triage table (step 5) or the memo's evidence
+checkpoint, list every candidate you could not get, and offer the prompt below in the same message. Do it without being
+asked. Offer it for:
+
+- sites that block the server (HTTP 403, bot checks, empty pages from Playwright);
+- links that return a web page instead of the document;
+- pages you could only read through a summarizing fetch tool and need to quote or cite exactly.
+
+Not for paywalled material the user cannot open either, and never to get past a login or paywall: Claude in Chrome
+uses only the access the user already has.
+
+## Where the files go: Zotero, not the Downloads folder
+
+Have Claude in Chrome save each item with the **Zotero Connector** into the project's collection
+(`Reports > <project>`, or `Memos > <memo file name>` for a memo), or the top-level `Inbox` when the project is unclear.
+Anything saved there is **pending**: Zotero syncs it to the group library, `just sources-pending` lists it with its
+item key, and you ingest it with `just sources-ingest-item <card> <ZOTERO_ITEM_KEY>` (the `ingest-source` skill). The
+user never moves a file by hand.
+
+The Connector saves to the collection selected in the Zotero desktop app (its popup can change it), so the prompt
+tells the user to select it first. If Claude in Chrome cannot press the Connector itself, the prompt has it leave each
+page open in its own tab, so the user can click the Connector once per tab.
+
+A project or memo collection that does not exist yet is created by the first ingest with `new_project: true`; until
+then, use `Inbox`.
+
+## The prompt
+
+Fill in the collection and one numbered item per source, then give it to the user in a code block. For each item, say
+what you need from it: the document itself, and the exact passages or facts you want to check (dates, numbers, quotes),
+since a page you read only through a summary is not evidence.
+
+```text
+I'm collecting sources for Switchbox's research library. Before you start: I have the Zotero desktop app open with the
+collection "<Memos > 2026-12-09_doe_water_heater_standard>" selected.
+
+For each item below:
+1. Open it in its own tab. If the page is blocked or asks me to log in or pay, stop on that item and tell me; don't try
+   to get around it.
+2. If the item is a PDF link, or the page links to the document as a PDF, open the PDF itself.
+3. Save it to Zotero with the Zotero Connector (the toolbar button, or Cmd+Shift+S / Ctrl+Shift+S), into the selected
+   collection. If you can't use the Connector, leave the tab open and tell me, and I'll click it.
+4. Tell me the exact title, author(s), publisher or site, and publication date as printed.
+5. Copy word for word the passages I ask about, or say plainly that the page doesn't contain them.
+
+1. <URL>
+   Need: <the document; the passage on X; the date of Y>
+2. <URL>
+   Need: <...>
+
+At the end, list each item with: saved to Zotero (yes / no, and why), title, date, and the passages.
+```
+
+## After the user runs it
+
+1. The user pastes Claude in Chrome's report back to you. Treat it as the user's material: the passages are what the
+   page says, but check each against the saved copy once it is ingested.
+2. `just sources-pending` shows the new items and their keys (sync can take a minute).
+3. Draft cards for them, get approval, and ingest with `just sources-ingest-item <card> <ZOTERO_ITEM_KEY>`.
+4. Whatever Claude in Chrome could not save, list for the user with its link; if it is still needed, the user saves it
+   with the Connector or downloads it to the scratch inbox.

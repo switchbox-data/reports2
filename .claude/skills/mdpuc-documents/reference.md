@@ -26,8 +26,10 @@ moment..." page with a Turnstile checkbox). A non-browser User-Agent gets 403
 on http too. Headless Playwright Chrome (system `google-chrome`) gets the
 checkbox and is re-challenged after clicking. Path case, trailing slashes,
 query strings, POST, and Referer/Sec-Fetch headers do not avoid it. The Cursor
-IDE browser passes immediately, so read the viewer's `btnOpenPdfFile`
-`data-pdf` there and download over http with `--pdf-path` (see SKILL.md).
+IDE browser and Claude in Chrome pass, but the `data-pdf` path they read is
+bound to that browser's session: from the server it returns "File Not Found".
+Download the file in Claude in Chrome and move it over with
+`just sources-pull-download` (see SKILL.md).
 
 ## Technique 1: MailLog search (step by step)
 

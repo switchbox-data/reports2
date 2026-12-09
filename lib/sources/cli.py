@@ -253,6 +253,19 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_pull_download(args: argparse.Namespace) -> int:
+    """Move a file Claude in Chrome downloaded into Drive's sources_inbox to a local folder; print the path."""
+    from lib.sources import browser_inbox
+
+    try:
+        path = browser_inbox.pull(args.name, args.path_dest_dir, timeout=args.timeout, keep=args.keep)
+    except browser_inbox.NotArrived as err:
+        print(err, file=sys.stderr)
+        return 2
+    print(path.resolve())
+    return 0
+
+
 def _git_ignored(path: Path) -> bool:
     """Whether git ignores ``path``; a fetched original must never become committable by accident."""
     import subprocess
@@ -569,6 +582,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("citekey")
     p.add_argument("--path-output-dir")
     p.set_defaults(func=cmd_fetch)
+    p = sub.add_parser("pull-download", help="move a browser download from Drive's sources_inbox to a local folder")
+    p.add_argument("name", help="the file name Chrome saved it under")
+    p.add_argument("path_dest_dir", metavar="PATH_DEST_DIR", help="local folder, e.g. the discover-sources inbox")
+    p.add_argument("--timeout", type=float, default=180, help="seconds to wait for Drive to sync (default 180)")
+    p.add_argument("--keep", action="store_true", help="leave the file in sources_inbox")
+    p.set_defaults(func=cmd_pull_download)
     p = sub.add_parser("pending", help="Zotero items waiting for ingest")
     p.add_argument(
         "--brief", action="store_true", help="one line, silent when nothing is waiting or Zotero is unreachable"

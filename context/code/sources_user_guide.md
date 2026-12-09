@@ -28,6 +28,12 @@ In other words, every source ends up:
    - **Contact email:** `SOURCES_CONTACT_EMAIL` (your email, used for polite access to Crossref and Unpaywall when looking up DOIs).
 3. `just google-login` once. It opens a browser to sign in with your Switchbox Google account and caches the token at `~/.config/gspread/authorized_user_reports2.json`; the Sheets helpers share it. On a machine without a browser (EC2), run it on your laptop and copy that file to the same path on the machine.
 4. `just sources-doctor`. Every line should be green; each red or yellow line says how to fix it. You need push access to [`switchbox-data/pub`](https://github.com/switchbox-data/pub) (the short-link repo); doctor checks it.
+5. **Let agents download through your Chrome.** Some sites (the Maryland PSC docket, Connecticut PURA) block the server but open in your browser. Agents fetch those files with Claude in Chrome, which runs on your laptop, and the files reach the server through Google Drive. On the laptop:
+   - Install Google Drive for Desktop, sign in with your switch.box account, and check that it is syncing.
+   - In Chrome, open `chrome://settings/downloads`. Next to **Location**, click **Change…** and pick **Google Drive › Shared drives › Switchbox Public Sources › sources_inbox**.
+   - Turn off **Ask where to save each file before downloading**.
+
+   From then on, a file the agent downloads in Chrome syncs to `sources_inbox`. `just sources-pull-download <name> <folder>` moves it to the server and empties it from the folder. Your own downloads land in `sources_inbox` too while this is set, so switch the location back when you want.
 
 **About the Google Drive copy.** Workbooks are uploaded as you: ingest uses your own Google login, not a shared key. They land in a folder in a Google shared drive, so Switchbox, not you, owns the files and they stay if you leave. Two things must be true: your Google account is a member of that shared drive, and the Workspace admin allows "anyone with the link" sharing for it (otherwise the public link asks for a sign-in, and `just sources-doctor` or the first upload will say so). If the OAuth consent screen is set to External with publishing status Testing, your cached login expires every 7 days and you must run `just google-login` again; an Internal app avoids this.
 

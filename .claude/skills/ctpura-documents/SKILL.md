@@ -27,10 +27,10 @@ Zotero, the public copy, the short link, the front matter and the index rows.
    then `just sources-dedupe` on the PDF (see `ingest-source`). Earlier sets in
    the same docket give the naming and citation-key precedent.
 3. Know where you are running. PURA refuses connections from the dev server,
-   so on the server you read PURA in the browser and the user downloads the
-   files (next section).
+   so on the server you read PURA in the browser and download through Claude
+   in Chrome into Drive's `sources_inbox` (next section).
 
-## PURA blocks the server: the user downloads
+## PURA blocks the server: download through Chrome
 
 PURA's site refuses connections from the dev server (AWS addresses), from
 Cursor's web fetch, and, as of November 2026, from the Internet Archive's
@@ -52,18 +52,20 @@ What does work:
   returns a snapshot, download the original bytes with
   `curl -L -o <file> 'https://web.archive.org/web/<timestamp>id_/<PURA URL>'`
   and check the `%PDF` header. This is read-only and needs no approval.
-- **Everything else, the user downloads.** The Cursor browser cannot save
-  files to the laptop (a download link clicked there saves nothing), so do
-  not build zips or download links in it. Instead, as soon as you know what
-  you need, say so plainly in chat ("I need you to download 6 PURA files"),
-  and give one list with, for each file: a direct link (the `$FILE` URL from
-  the filing page, so one click downloads it), its size if you know it, and
-  the inbox folder to put it in
-  (`~/.cache/switchbox_sources/inbox/<folder>/`). Tell the user to open the
-  links in their normal browser and drag the files into that folder in
-  Cursor's file explorer. Then stop and wait; when they say the files are
-  there, check each one (`%PDF` header or a valid `.xlsx`, size over 1 KB)
-  before going on.
+- **Everything else, Claude in Chrome downloads.** It runs on the user's
+  laptop, whose Chrome saves downloads into the synced shared-drive folder
+  `sources_inbox`. In a Claude in Chrome tab on PURA, `fetch()` each `$FILE`
+  URL with `credentials: 'include'` and save the blob under a name you choose
+  (`<a download="<name>">`). Then run `just sources-pull-download "<name>"
+  ~/.cache/switchbox_sources/inbox/<folder>/`, and check each file (`%PDF`
+  header or a valid `.xlsx`, size over 1 KB) before going on. Full route:
+  AGENTS.md, "Files only the browser can fetch". The Cursor browser cannot
+  save files, so do not build zips or download links in it.
+- **If Chrome is not set up** (the tools are not connected, or the pull
+  command times out and prints its setup steps), relay those steps. Then give
+  one list with, for each file: a direct link (the `$FILE` URL), its size if
+  you know it, and the inbox folder it goes in. Stop and wait until the user
+  says the files are there.
 
 Subagents cannot ask the user. A subagent that needs PURA files lists them
 (link, folder, why) in its report and carries on with what it has; the parent
@@ -98,7 +100,7 @@ Have a filing page URL (…?OpenDocument)?
 
 The helper uses only the standard library (plus `pypdf` for `--merge`). It
 works only on a network PURA accepts, such as a laptop; on the dev server use
-the browser and the handoff above, then `--merge` the uploaded files with
+Claude in Chrome and `sources-pull-download` as above, then `--merge` the uploaded files with
 `pypdf` if a set needs merging:
 
 ```bash

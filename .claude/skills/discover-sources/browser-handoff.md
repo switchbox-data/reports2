@@ -7,11 +7,12 @@ browser, in this order:
 1. **Drive it yourself.** Claude Code connects to the Claude in Chrome extension, also from a remote session (the
    extension reaches Claude Code through Anthropic's bridge, so an agent on the dev server can drive Chrome on the
    user's laptop). Check whether you can: load the `claude-in-chrome` tools with ToolSearch if they are deferred, then
-   call `tabs_context_mcp`. If it answers, open each blocked page in the user's Chrome, read its text there, save it
-   to the scratch inbox and ingest it as below. If the tools are missing or the call says the extension is not
+   call `tabs_context_mcp`. If it answers, open each blocked page in the user's Chrome. Read web pages' text there;
+   download document files (PDFs, workbooks) into Drive's `sources_inbox` and move them to the scratch inbox with
+   `just sources-pull-download` (AGENTS.md, "Files only the browser can fetch"); then ingest as below. If the tools are missing or the call says the extension is not
    connected, tell the user, in the same message that lists the blocked sources, with the message below.
 2. **Hand the user a prompt** for Claude in Chrome's side panel, when they cannot or would rather not connect it, or
-   when you need the document file itself (see below). The rest of this file is that path.
+   when their Chrome is not set up to download into `sources_inbox` (see below). The rest of this file is that path.
 
 ## Asking the user to connect the browser
 
@@ -36,7 +37,9 @@ the [Claude Code Chrome docs](https://code.claude.com/docs/en/chrome).
 
 ## Driving it yourself: what comes back
 
-Text comes back; files do not.
+Text comes back directly. Files come back through Drive: Chrome on each Switchboxer's laptop downloads into the shared
+folder `Switchbox Public Sources/sources_inbox`, which Drive for Desktop syncs (setup:
+`context/code/sources_user_guide.md`, One-time setup, step 5).
 
 - `get_page_text` returns a whole article. On some sites it picks the wrong `<article>` (a petition box). Then use
   `javascript_tool` to return `document.body.innerText`, sliced from the headline in 800-character chunks, as an
@@ -46,8 +49,10 @@ Text comes back; files do not.
 - To use the text, write it to the scratch inbox yourself (article text only, without menus and newsletter boxes),
   then ingest the web-page card with `--path-source <text.md>`: the text becomes the extract and the Wayback
   snapshot and short link are made as usual. Ingest refuses a capture that is a bot check, and says so.
-- A PDF or the HTML file cannot be moved this way. For a document file, or for a Zotero item the pipeline should
-  attach, use the prompt below, so the Connector saves it.
+- A PDF, workbook or other file: in the page, `fetch()` its URL with `credentials: 'include'`, check the status and
+  type, and save the blob with `<a download="<name>">`. Then `just sources-pull-download "<name>" <inbox folder>`
+  waits for Drive to sync it, saves it locally, checks its md5 and clears it from `sources_inbox`. If it times out,
+  it prints the Chrome setup steps: relay them, or fall back to the prompt below so the Connector saves it.
 - Close the tabs you opened when done.
 
 ## When to offer it

@@ -258,6 +258,11 @@ def share_anyone(file_id: str) -> None:
     service().permissions().create(fileId=file_id, body=body, supportsAllDrives=True).execute()
 
 
+def trash_file(file_id: str) -> None:
+    """Move a file to the Drive trash (it can be restored from there for 30 days)."""
+    service().files().update(fileId=file_id, body={"trashed": True}, supportsAllDrives=True).execute()
+
+
 def upload_file(
     path: str | Path,
     folder: str,

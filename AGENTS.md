@@ -873,6 +873,14 @@ Credentials in `reports2/.env` (gitignored; never print or commit them): `ZOTERO
 
 **Getting a source's PDF.** PDFs are not committed (`context/sources/**/*.pdf` is gitignored). The original lives as a file attachment on the Zotero item. When you need it (to extract, validate or check a figure), run **`just fetch-source <citekey>`**; it downloads the file next to the extract and prints the path. Read the extract's front matter (`citekey`, `public_url`, `short_url`) for where the document lives.
 
+**Files only the browser can fetch.** Some sites block the server but open in the user's own Chrome: the Maryland PSC DMS (Cloudflare), Connecticut PURA, sometimes others. This applies to any PDF or file you need, inside a skill or not. When a fetch from the shell fails because the site blocks the server, do not build proxies or other workarounds. Use **Claude in Chrome** (the `mcp__claude-in-chrome__*` tools; load them with ToolSearch). Chrome runs on the user's laptop, and each Switchboxer has set its download folder, once, to the shared-drive folder **Switchbox Public Sources/sources_inbox**, which Drive for Desktop syncs. The route:
+
+1. In a Chrome tab on the site, get the file into the page and save it under a name you choose: `fetch()` the file URL with `credentials: 'include'`, make a blob, and click an `<a download="<name>">` built from it. Check the status, content type and size the fetch returns. A download needs the user's go-ahead: their request to fetch or ingest those sources counts.
+2. Run **`just sources-pull-download "<name>" <local folder>`**. It waits up to 3 minutes for Drive to sync the file, saves it into the local folder (the run's `~/.cache/switchbox_sources/inbox/<folder>/` for discovery, or whichever inbox folder ingest will read), checks its md5, and moves it out of `sources_inbox` to the Drive trash. From there it is an ordinary local file for dedupe, ingest and extraction.
+3. If the file never arrives, the command exits with the one-time setup steps. Relay them to the user and stop. Also stop and tell the user if the Claude in Chrome tools are not connected. Never pass a Google or other token into a page, and never try to get past a CAPTCHA.
+
+Claude in Chrome's own `file_upload` reads only folders the user has connected to the session, so do not count on it to reach a laptop's Downloads folder. Setup for people: `context/code/sources_user_guide.md`, One-time setup.
+
 **Workbooks** (`.xlsx` workpapers and model files) are sources too: item type `dataset`, hosted on Google Drive, kept in the repo only when under 600 KB. Read them with polars (`pl.read_excel`) or openpyxl, not by extracting to markdown; the markdown file beside one is a stub with its front matter and a short description.
 
 **Source index rule.** Every file under `context/sources/` has exactly one row in the global `## sources/` table of `context/README.md`, keyed by its path; a folder with a `(directory)` row covers its files, and a folder README's `File` table gets a row too. Ingest writes these rows from the card; if you add or move a source file by hand, add or update the row yourself.
@@ -1289,7 +1297,7 @@ More **PUC document skills** for other jurisdictions (e.g. RI PUC, ICC) may be a
 
 PUC skills follow a common two-phase pattern:
 
-1. **Fetch** — jurisdiction-specific (MailLog/DMS, commission website uploads, case jacket browser). Then ingest the PDF with the `ingest-source` skill; later, `just fetch-source <citekey>` retrieves it again.
+1. **Fetch** — jurisdiction-specific (MailLog/DMS, commission website uploads, case jacket browser). A site that blocks the server is fetched through Claude in Chrome (see "Files only the browser can fetch" under Adding sources). Then ingest the PDF with the `ingest-source` skill; later, `just fetch-source <citekey>` retrieves it again.
 2. **Extract** — shared quality bar: `.cursor/commands/extract-pdf-to-markdown.md` (and `validate-pdf-to-markdown-extraction.md`), with an existing high-quality extract in `context/sources/<jurisdiction>_hp_rates/` as reference.
 
 Committed context stores **markdown only**; local PDFs are ephemeral fetch artifacts. Index entries in `context/README.md` cite `.md` paths and Maillog/case metadata, not local PDF filenames.

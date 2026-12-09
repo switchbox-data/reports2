@@ -73,6 +73,10 @@ sources-ingest-item path_card zotero_item:
 fetch-source citekey:
     uv run python -m lib.sources.cli fetch {{ citekey }}
 
+# Move a file Claude in Chrome downloaded into Drive's sources_inbox to a local folder (prints the path)
+sources-pull-download name path_dest_dir:
+    uv run python -m lib.sources.cli pull-download "{{ name }}" "{{ path_dest_dir }}"
+
 # List Zotero items waiting for ingest (add --brief for one line)
 sources-pending *flags="":
     uv run python -m lib.sources.cli pending {{ flags }}

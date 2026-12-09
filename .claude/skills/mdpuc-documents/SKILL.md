@@ -66,14 +66,23 @@ DMS host gets a Cloudflare Turnstile challenge (HTTP 403, `cf-mitigated:
 challenge`); headless Chrome does not pass it. Over `http://` with a browser
 User-Agent, `maillogsearch` and the final `pdfview` download pass, but the
 `maillogpdfview` viewer and case jacket are still challenged. The script uses
-http and stops with instructions when the viewer is challenged:
+http and stops with instructions when the viewer is challenged. Then fetch the
+file through Claude in Chrome (AGENTS.md, "Files only the browser can fetch"):
 
 1. Open `https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/<ML>/0`
-   in a real browser. The Cursor IDE browser works (it runs on your own
-   machine), and its `Runtime.evaluate` can read
-   `document.querySelector('.btnOpenPdfFile').getAttribute('data-pdf')`.
-2. Rerun the script with `--pdf-path '<that data-pdf>'`. A filing with several
-   attachments has one `btnOpenPdfFile` per file; run once per file.
+   in a Claude in Chrome tab. The Cloudflare check usually clears by itself
+   within a few seconds; wait for `[data-pdf]` to appear (never solve a CAPTCHA).
+2. In that tab, `fetch()` the `data-pdf` path of `.btnOpenPdfFile` with
+   `credentials: 'include'`, check for `application/pdf`, and save the blob with
+   `<a download="mdpuc_<ML>_<slug>.pdf">`. A filing with several attachments has
+   one `btnOpenPdfFile` per file; save each under its own name.
+3. `just sources-pull-download "mdpuc_<ML>_<slug>.pdf" <inbox folder>` moves it
+   from Drive's `sources_inbox` to the server.
+
+Do not pass the browser's `data-pdf` to `--pdf-path` from the server. The path
+is bound to the browser's session, so the server gets "File Not Found". The
+same tab can run a MailLog search to find ML numbers near a known filing, for
+example the other parties' briefs filed the same day.
 
 Newer filings' paths use the uploaded filename
 (`.../DMS%6032%601573%60/Johnston_BGE%202025%20Mid-Year...~pdf`), not a

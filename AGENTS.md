@@ -1090,21 +1090,18 @@ This section covers getting plotting **code** right. For getting the **chart** r
 ### The cardinal rule: look it up, then test it
 
 1. **Never guess at a plotting API.** Before writing or modifying any plot code, look up the exact function signatures using Context7 MCP (for plotnine, ggplot2, matplotlib, etc.) or web fetch. This is not optional. Training data for plotting libraries is unreliable — parameter names, types, and defaults change across versions.
-2. **Always test plot changes in isolation before editing the notebook.** Write a minimal standalone Python script that exercises the exact plotting code you're about to use, run it via the Shell tool, save the output to a PNG, and read the image to verify it looks correct. Only after the test passes should you edit the `.qmd` file.
-3. **Never make multiple untested changes at once.** If you need to change the title position AND the label positions AND the axis limits, test each change individually or test them together in a standalone script first. Do not edit the notebook and hope it works.
+2. **Always test plot changes before editing the notebook,** on the real data, and look at the image. Only after the test passes should you edit the `.qmd` file.
+3. **Never make multiple untested changes at once.** If you need to change the title position AND the label positions AND the axis limits, test each change individually or test them together first. Do not edit the notebook and hope it works.
 
-### The test-plot workflow
+### Where to develop: a Positron session
 
-Every time you create or modify a plot, follow this workflow:
+In Positron (the dev server), do EDA and develop plots and notebook code in a live Python session through the `positron` MCP tools, not with `uv run python -c` or throwaway scripts from the shell. Objects stay inspectable in the Variables pane, the code shows in the user's console, and `get_plot` shows you the figure.
 
-```
-1. Look up docs for any API you're not 100% certain about
-2. Write a standalone test script (/tmp/test_plot.py) with synthetic data
-3. Run it: `uv run python3 /tmp/test_plot.py`
-4. Save output: p.save("/tmp/test_plot.png", dpi=100)
-5. Read the image to verify it looks right
-6. ONLY THEN edit the notebook cell
-```
+- The `positron` tools are often deferred: load them with ToolSearch (`select:mcp__positron__list_sessions,...`) before the first data step.
+- `list_sessions` first. If no session runs reports2's environment, start one: `run_positron_command` with `workbench.action.language.runtime.getRegisteredRuntimes`, then `positron.languageRuntime.startNewAgentConsoleSession` with the `uv: reports2` runtime's id. `execute_code` with `os.chdir` to the repo root so `lib` imports.
+- **Freestyle or notebook: your call.** Quick questions ("what's in this file?", "show me a chart") stay in the console. When the analysis should persist or the user will want to read it, write a `.qmd` in the report's `notebooks/`, run its chunks one at a time in the session with `execute_code`, and render once at the end (`just render` or the `render-preview` skill) as the clean top-to-bottom check.
+- Show a plotnine figure in the Plots pane with `p.draw(show=True)`. `get_plot` can lag one figure behind: call it again if it shows the previous one. The pane draws at its own size, not `figure_size`; check final sizing with `p.save(...)` and Read.
+- Outside Positron (CI, a laptop without the MCP), fall back to a standalone script in the scratchpad, `uv run python` it, `p.save(...)` a PNG and Read it.
 
 This applies even for "small" changes like adjusting a font size or moving a label. Plotting libraries have non-obvious interactions between parameters, and the only way to know if something works is to see the rendered output.
 

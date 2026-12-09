@@ -95,8 +95,7 @@ sheet so that decades of internal work stayed findable.
 ### The bottom line
 
 The bottom line is the most important paragraph you write. Three to six sentences, at most 150 words, in prose. It
-answers the main question, gives the one or two numbers or dates that matter most, says how confident we are, and, if
-the question rested on a false premise, says so first.
+answers the main question, gives the one or two numbers or dates that matter most, and says how confident we are.
 
 The test: **a reader who stops after the bottom line can describe the topic correctly in a meeting.**
 
@@ -105,18 +104,11 @@ The test: **a reader who stops after the bottom line can describe the topic corr
 
 That is a table of contents. It tells the reader what you looked at, not what you found.
 
-> **A bottom line**, from our [water heater memo](../memos/2026-12-09_doe_water_heater_standard.md): The premise is
-> right with one correction: the rule is final, not forthcoming. The Department of Energy (DOE) published it on May 6,
-> 2024, and it applies to water heaters manufactured on or after May 6, 2029. It sets an efficiency floor for most
-> electric tank water heaters of 20 to 120 gallons that resistance heating cannot physically reach, so they must become
-> heat pumps; small "lowboy" tanks of 35 gallons or less are spared. DOE projects heat pumps rising from 3% of electric
-> tank sales to 61%. As of December 9, 2026 the rule is unchanged: it was published too early for the Congressional
-> Review Act, the statute bars DOE from weakening a published standard, and the Trump DOE has not proposed to reopen
-> it. We think it is likely (55–80%) to take effect on schedule; moderate confidence, because two bills in Congress
-> would loosen that statutory bar.
+> **A bottom line**, from our [water heater memo](../memos/2026-12-09_doe_water_heater_standard.md): The Department of Energy's (DOE) 2024 efficiency standard for residential water heaters will move most new electric tank water heaters from resistance heating to heat pumps. DOE published the rule on May 6, 2024, and it applies to water heaters manufactured on or after May 6, 2029. It sets an efficiency floor for electric tanks of 20 to 120 gallons that resistance heating cannot physically reach; small "lowboy" tanks of 35 gallons or less are spared. DOE projects heat pumps rising from 3% of electric tank sales to 61%. As of December 9, 2026 the rule is unchanged: it was published too early for the Congressional Review Act, the statute bars DOE from weakening a published standard, and the Trump DOE has not proposed to reopen it. We think it is likely (55–80%) to take effect on schedule; moderate confidence, because two bills in Congress would loosen that statutory bar.
 
-That is 149 words. It corrects the premise first, gives the two dates and the one number that matter, explains the
-mechanism in a clause, answers "why did it survive" in three reasons, and ends with a calibrated judgment.
+That is 150 words. It leads with what the rule does, gives the two dates and the one number that matter,
+explains the mechanism in a clause, answers "why did it survive" in three reasons, and ends with a calibrated judgment.
+The request had called the rule "forthcoming"; the bottom line never says so, because the dates already do.
 
 Write the bottom line **before** the body. If you can't, you don't yet know what you think, and more drafting won't
 fix that; more research or more thinking will.
@@ -160,9 +152,14 @@ don't fit and squeezes out the question that matters but has no slot.
 mislead without it: the rule is being challenged in court, the docket was merged with another, the program's money runs
 out next year. Say in "How this memo was made" what you added and why, so the person who asked can push back.
 
-**When the premise is wrong**, say so in the bottom line, then answer whatever part of each question still makes sense.
-If someone asks "why did the rule survive the Trump administration?" and it didn't, the section explains what happened
-to it.
+**When the premise is wrong**, answer the question as it should have been asked, and don't argue with the request in
+the memo. Tell the person who asked when you hand it over, and note their original wording in "How this memo was
+made". The memo will be read long after the conversation that prompted it, by people who never saw the request, and
+"your premise is wrong" at the top reads as a reply to someone who isn't in the room. The facts carry the correction:
+"DOE published the rule on May 6, 2024" says it isn't forthcoming without saying anyone thought it was. If someone asks
+"why did the rule survive the Trump administration?" and it didn't, the section is "What happened to the rule". The
+exception is a mistake so common that readers will meet it elsewhere; then state it as a fact about the world ("often
+described as forthcoming, the rule has been final since 2024").
 
 ### What we don't know, and what to watch
 
@@ -488,7 +485,8 @@ read goes in an appendix.
 
 1. **Write down the questions** before you research. If you were only given a topic, draft the 4–8 questions the
    reader most needs answered and check them with whoever asked.
-2. **Check the premise.** "The forthcoming Biden rule" may be final, delayed or repealed. Check before building on it.
+2. **Check the premise.** "The forthcoming Biden rule" may be final, delayed or repealed. Check before building on it,
+   and if it's wrong, write the memo to the corrected question (see "When the premise is wrong" above).
 3. **Look at what we already have**: earlier memos in [`context/memos/`](../memos/), extracts in `context/sources/`,
    and the index in [`context/README.md`](../README.md).
 4. **Research primary documents first**, keep a source log as you go (title, date, link, what you used it for, how

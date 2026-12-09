@@ -335,7 +335,11 @@ The first test of the skill, a memo on DOE's water heater standard, added one mo
 it a model-written summary of a page rather than the page itself, so the agent can "read" a source without seeing a
 word of it. The skill now treats such a page as a summary: it is labeled in the memo, nothing is quoted from it, and no
 number rests on it alone. The test also confirmed why the premise check matters: the request described a
-"forthcoming" rule that had in fact been final for two and a half years.
+"forthcoming" rule that had in fact been final for two and a half years. The first draft opened by saying so ("The
+premise is right with one correction"), and reading it settled where a correction belongs. A memo is an archive
+document, read long after the conversation that prompted it; an opening that argues with the request will age badly.
+The memo now answers the question as it should have been asked, and the correction goes to the requester when the memo
+is delivered, with their original wording recorded in "How this memo was made".
 
 Two more came from the people who will use the memos. First, **strict definitions for key terms**. Utility
 regulation is full of words everyone uses and nobody defines ("cost shift", "opt-out", "heat pump rate"), so a memo

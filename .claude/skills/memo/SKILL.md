@@ -53,7 +53,13 @@ trust an information memo to be neutral.
    - If the user gave only a topic, draft the 4–8 questions the reader most needs answered, show them, and wait for a
      go-ahead, unless the user said to proceed without checking.
 2. **Check the premise.** Requests carry assumptions ("a forthcoming rule from the Biden administration", "Colorado
-   requires heat pump rates"). Verify each one first. If one is wrong or out of date, that is the memo's first finding.
+   requires heat pump rates"). Verify each one first. If one is wrong or out of date, **answer the question as it
+   should have been asked**, and do not argue with the request in the memo: it outlives the conversation, and "your
+   premise is wrong" reads oddly to everyone who comes later. The header's **Asked** states the corrected questions;
+   the bottom line and headings state the facts. Tell the requester about the correction when you deliver, and record
+   their original wording in "How this memo was made". The one exception: a mistake that is common and that readers
+   will meet elsewhere can be stated as a fact about the world ("often described as forthcoming, it has been final
+   since 2024"), never as a reply to the requester.
 3. **Check what we already have.** Search `context/` (the README index, `context/memos/`, `context/sources/`) and
    `reports/references.yaml` for the topic. Earlier memos and extracts save time and keep us consistent; if an earlier
    memo exists, this one updates it (see "Changed since the last memo" in the type file).
@@ -213,7 +219,8 @@ they want. Topic and scope, not the findings.>
 ```
 
 A memo drafted by an agent says so: `**Prepared by:** Claude (draft) for <requester's name>`. For **Asked**, quote
-the request if it is a sentence or two; for a longer one, quote the premise and paraphrase the questions. The abstract describes; the
+the request if it is a sentence or two, and paraphrase a longer one. If a premise was wrong, state the questions as
+answered, corrected, and keep the original wording for "How this memo was made" (workflow step 2). The abstract describes; the
 bottom line concludes. They are different on purpose.
 
 ## Review checklist

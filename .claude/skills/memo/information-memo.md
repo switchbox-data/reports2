@@ -23,8 +23,8 @@ The spine is fixed. What goes in the body is not: it comes from the questions.
 ## Bottom line
 
 Three to six sentences, at most 150 words. It answers the main question directly, gives the one or two numbers or
-dates that matter most, says how confident we are in the key judgment, and, if the premise of the request was wrong,
-says so first.
+dates that matter most, and says how confident we are in the key judgment. If the premise of the request was wrong,
+the bottom line simply states the facts; it does not say "the premise is wrong" (workflow step 2 in `SKILL.md`).
 
 Write it as prose, not bullets. A reader who stops after the bottom line should be able to describe the topic
 correctly in a meeting.
@@ -68,8 +68,9 @@ The rules below apply to both shapes.
   and what is uncertain about it.
 - Order: the user's order, unless a different order makes the memo easier to follow (for example, "what does the rule
   require" before "when does it kick in"). Questions that overlap can share a section; say so in the heading.
-- If the premise of a question turned out false, answer the question that survives rather than dropping it. Asked
-  "why did the rule survive the Trump administration?" about a rule that was repealed, explain what happened to it.
+- If the premise of a question turned out false, answer the question that survives rather than dropping it, and
+  phrase the heading as that question. Asked "why did the rule survive the Trump administration?" about a rule that
+  was repealed, the section is "What happened to the rule", and it explains the repeal.
 - If a question is ambiguous, open its section with the reading you chose: "'What policy idea?' is ambiguous; we read
   it as the policies the rule sets up or that people propose alongside it."
 - Positions that a primary document summarizes, such as public comments described in a final rule, can be cited to

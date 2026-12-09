@@ -54,7 +54,9 @@ page URLs in the meantime.
 
 If the user has not approved ingest yet, or a source cannot be ingested (paywalled, blocked, too large), cite it in
 full with its original URL and a pinpoint taken from the document itself, and add `[not yet in library]` at the end of
-the footnote. List those footnotes in "How this memo was made". A memo marked Final has none, unless the user agreed
+that source's first (full) footnote; short forms after it need no mark. Check each pinpoint by searching the
+document's text for the cited words, since `sources-cite` needs a library extract. Say in "How this memo was made"
+which sources are not in the library and how their pinpoints were checked. A memo marked Final has none, unless the user agreed
 to an exception.
 
 ## Where memos differ from testimony

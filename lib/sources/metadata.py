@@ -65,6 +65,7 @@ CONTAINER_FIELD = {
 ITEM_TYPES = tuple(PUBLISHER_FIELD)
 # Types that can carry a file in addition to the record itself.
 WORKBOOK_TYPES = ("dataset", "document", "report")
+WEB_ITEM_TYPES = ("webpage", "blogPost", "newspaperArticle", "magazineArticle")  # captured, not uploaded
 
 ItemType = Literal[
     "document",
@@ -162,7 +163,8 @@ class SourceMetadata(BaseModel):
 
     @property
     def is_web_page(self) -> bool:
-        return self.item_type == "webpage"
+        """Online pages, posts and articles are captured and snapshotted alike (conventions doc, "Web pages")."""
+        return self.item_type in WEB_ITEM_TYPES
 
     @property
     def wants_wayback(self) -> bool:

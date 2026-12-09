@@ -1,0 +1,689 @@
+---
+title: "Residential time-of-use enrollment in the US: what EIA-861 says"
+
+toc: true
+reference-location: margin
+fig-cap-location: bottom
+
+appendix-style: default
+citation-location: document
+citation:
+  container-title: Switchbox
+
+format:
+  html:
+    page-layout: full
+---
+
+This notebook maps the residential time-of-use (TOU) landscape in the US. It
+uses the one national dataset that covers every utility: the Dynamic Pricing
+file of Form EIA-861, as cleaned by Catalyst Cooperative's PUDL.
+
+## What the data can and cannot tell us
+
+Every utility that files the long Form EIA-861 reports, for each customer class:
+
+- the **number of customers enrolled** in a time-based rate or program, and
+- **yes/no flags** for which kinds it offers: time-of-use pricing (TOU),
+  real-time pricing, variable peak pricing, critical peak pricing and critical
+  peak rebates (peak-time rebates).
+
+Four limitations shape everything below:
+
+1. **One count covers every program type.** A utility with a TOU rate *and* a
+   peak-time rebate reports a single total. So "customers on TOU" here means
+   "customers on any time-based rate, at utilities that flag TOU". Utilities
+   whose count comes only from peak-time rebates (BGE, Pepco, ComEd and
+   Delmarva, for example) have large counts and no TOU flag. We keep them out of
+   the TOU numbers.
+2. **No rate design, vintage, pilot status or opt-in/opt-out.** EIA collects
+   none of these. We *infer* default (opt-out) TOU where enrollment jumps to a
+   majority of residential customers in one or two years. Brattle, LBNL and
+   commission filings are needed to confirm the inference.
+3. **Reporting is noisy for some large utilities.** PG&E and SDG&E swing by
+   millions of customers from year to year, which does not match their actual
+   default TOU transitions. Where default TOU is new, EIA lags. LIPA moved to
+   default TOU in 2024–2025, but its TOU flag is still off in 2025.
+4. **Double counting in retail choice and CCA markets.** Community choice
+   aggregators (CCAs) and retail marketers report their own enrollees. In some
+   years the distribution utility appears to report the same customers. We show
+   national totals two ways: all reporters, and distribution utilities only.
+
+### Imports
+
+```{python}
+import pickle
+from pathlib import Path
+
+import polars as pl
+from great_tables import GT
+from plotnine import (
+    aes,
+    facet_wrap,
+    geom_col,
+    geom_histogram,
+    geom_line,
+    geom_point,
+    ggplot,
+    labs,
+    scale_color_manual,
+    scale_x_continuous,
+    scale_y_continuous,
+    theme,
+    element_text,
+    coord_flip,
+)
+
+from lib.great_tables import get_switchbox_gt_tab_options
+from lib.plotnine import SB_COLORS, theme_switchbox
+from lib.quarto import display_figure, display_gt
+
+report_vars: dict = {}
+```
+
+### Parameters
+
+```{python}
+PUDL_BASE = "s3://pudl.catalyst.coop/stable/"
+PUDL_STORAGE = {"aws_region": "us-west-2", "skip_signature": "true"}
+
+# Utilities need at least this many residential customers to make the ranked
+# tables (keeps out tiny co-ops and munis whose shares swing on a handful of
+# accounts).
+MIN_RES_CUSTOMERS = 50_000
+
+# An enrollment share at or above this is treated as a likely default
+# (opt-out) or near-universal TOU rate.
+LIKELY_DEFAULT_SHARE = 0.5
+
+# Enrollment at or above this share of residential customers usually means the
+# entity reported its whole customer base (or eligible customers), not
+# enrollees. Fort Collins (mandatory TOU) is a real case; PSO and SWEPCO since
+# 2013 are not. We flag these rows and show national totals without them.
+ALL_CUSTOMERS_SHARE = 0.98
+
+# Entity types EIA uses for load-serving entities that are not the wires
+# utility. They are kept for "all reporters" totals and dropped for
+# "distribution utilities only".
+NON_WIRES_ENTITY_TYPES = [
+    "Community Choice Aggregator",
+    "Retail Power Marketer",
+    "Power Marketer",
+    "Wholesale Power Marketer",
+    "Unregulated",
+    "Behind the Meter",
+    "Facility",
+]
+```
+
+### Load PUDL tables
+
+PUDL publishes its tables as public parquet on S3 (no credentials needed). We
+need three residential tables: dynamic pricing (enrollment and flags), sales
+(the residential customer count, our denominator, and the entity type), and
+advanced metering infrastructure (AMI, for context on who could take a TOU
+rate).
+
+```{python}
+def read_pudl(table: str) -> pl.DataFrame:
+    return (
+        pl.scan_parquet(f"{PUDL_BASE}{table}.parquet", storage_options=PUDL_STORAGE)
+        .filter(pl.col("customer_class") == "residential")
+        .with_columns(year=pl.col("report_date").dt.year())
+        .collect()
+    )
+
+
+dynamic_pricing = read_pudl("core_eia861__yearly_dynamic_pricing")
+sales = read_pudl("core_eia861__yearly_sales")
+ami = read_pudl("core_eia861__yearly_advanced_metering_infrastructure")
+
+for name, df in [("dynamic_pricing", dynamic_pricing), ("sales", sales), ("ami", ami)]:
+    print(f"{name}: {df.shape}, years {df['year'].min()}–{df['year'].max()}")
+```
+
+```{python}
+LATEST_YEAR = int(dynamic_pricing["year"].max())
+report_vars["latest_year"] = LATEST_YEAR
+print(dynamic_pricing.group_by("data_maturity").len())
+```
+
+### Build a utility–state–year table
+
+Dynamic pricing rows come at utility × state × balancing authority grain. We sum
+over balancing authorities, so a multi-state utility (SWEPCO, for example) gets
+one row per state.
+
+**Denominator.** The sales table splits customers by service type. A wires
+utility in a retail choice or CCA market reports `bundled` and `delivery`
+customers; the CCA or retailer reports `energy` customers. We count bundled plus
+delivery customers for an entity that has any, and energy customers otherwise
+(CCAs and retailers). That way each entity's share is measured against the
+customers it actually serves.
+
+```{python}
+enrollment = dynamic_pricing.group_by("utility_id_eia", "state", "year").agg(
+    utility_name_eia=pl.col("utility_name_eia").first(),
+    enrolled=pl.col("customers").sum(),
+    offers_tou=pl.col("time_of_use_pricing").any(),
+    offers_cpp=pl.col("critical_peak_pricing").any(),
+    offers_ptr=pl.col("critical_peak_rebate").any(),
+    offers_rtp=pl.col("real_time_pricing").any(),
+    offers_vpp=pl.col("variable_peak_pricing").any(),
+)
+
+denominators = (
+    sales.group_by("utility_id_eia", "state", "year")
+    .agg(
+        wires_customers=pl.col("customers")
+        .filter(pl.col("service_type").is_in(["bundled", "delivery"]))
+        .sum(),
+        energy_customers=pl.col("customers")
+        .filter(pl.col("service_type") == "energy")
+        .sum(),
+        entity_type=pl.col("entity_type").drop_nulls().first(),
+    )
+    .with_columns(
+        res_customers=pl.when(pl.col("wires_customers") > 0)
+        .then(pl.col("wires_customers"))
+        .otherwise(pl.col("energy_customers"))
+    )
+)
+
+utility_year = (
+    enrollment.join(denominators, on=["utility_id_eia", "state", "year"], how="left")
+    .with_columns(
+        share=pl.when(pl.col("res_customers") > 0).then(
+            pl.col("enrolled") / pl.col("res_customers")
+        ),
+        is_wires=~pl.col("entity_type").is_in(NON_WIRES_ENTITY_TYPES).fill_null(False),
+    )
+    .with_columns(share_capped=pl.col("share").clip(upper_bound=1.0))
+    .with_columns(
+        reports_all_customers=(pl.col("share") >= ALL_CUSTOMERS_SHARE).fill_null(False)
+    )
+)
+
+print(utility_year.shape)
+print(
+    "rows with no matching residential customers in sales:",
+    utility_year.filter(pl.col("share").is_null()).height,
+)
+print(
+    "rows with share > 100% (reporting errors):",
+    utility_year.filter(pl.col("share") > 1).height,
+)
+print(
+    f"rows with share >= {ALL_CUSTOMERS_SHARE:.0%} (likely whole customer base):",
+    utility_year.filter(pl.col("reports_all_customers")).height,
+)
+utility_year.filter(pl.col("year") == LATEST_YEAR).sort(
+    "enrolled", descending=True
+).head(5)
+```
+
+## How many utilities offer residential TOU?
+
+We count the entities that flag a residential TOU rate in each year.
+
+**What the denominator is.** The total is every entity that filed a residential
+row in the long-form dynamic pricing schedule. That is not every utility in the
+country: short-form filers, mostly small co-ops and munis, skip the schedule. So
+the share is "share of long-form reporters", and an upper bound on the share of
+all utilities.
+
+```{python}
+all_res_entities = (
+    sales.filter(pl.col("customers") > 0)
+    .group_by("year")
+    .agg(n_all_entities=pl.col("utility_id_eia").n_unique())
+)
+
+offer_counts = (
+    utility_year.group_by("year")
+    .agg(
+        n_tou=pl.col("utility_id_eia").filter(pl.col("offers_tou")).n_unique(),
+        n_tou_iou=pl.col("utility_id_eia")
+        .filter(pl.col("offers_tou") & (pl.col("entity_type") == "Investor Owned"))
+        .n_unique(),
+        n_any_tvr=pl.col("utility_id_eia")
+        .filter(pl.col("enrolled") > 0)
+        .n_unique(),
+    )
+    .join(all_res_entities, on="year")
+    .sort("year")
+)
+offer_counts
+```
+
+```{python}
+latest_offer_by_type = (
+    utility_year.filter(pl.col("year") == LATEST_YEAR)
+    .group_by("entity_type")
+    .agg(
+        n_offering_tou=pl.col("utility_id_eia").filter(pl.col("offers_tou")).n_unique(),
+        res_customers_at_tou_utilities=pl.col("res_customers")
+        .filter(pl.col("offers_tou"))
+        .sum(),
+        tou_enrolled=pl.col("enrolled").filter(pl.col("offers_tou")).sum(),
+    )
+    .with_columns(
+        enrolled_share_where_offered=pl.col("tou_enrolled")
+        / pl.col("res_customers_at_tou_utilities")
+    )
+    .sort("n_offering_tou", descending=True)
+)
+
+n_iou_total = (
+    sales.filter(
+        (pl.col("year") == LATEST_YEAR)
+        & (pl.col("entity_type") == "Investor Owned")
+        & (pl.col("customers") > 0)
+    )["utility_id_eia"].n_unique()
+)
+n_iou_tou = offer_counts.filter(pl.col("year") == LATEST_YEAR)["n_tou_iou"].item()
+report_vars["n_tou_utilities_latest"] = offer_counts.filter(
+    pl.col("year") == LATEST_YEAR
+)["n_tou"].item()
+report_vars["share_iou_offering_tou_latest"] = n_iou_tou / n_iou_total
+print(f"IOUs with residential customers in {LATEST_YEAR}: {n_iou_total}; flag TOU: {n_iou_tou}")
+latest_offer_by_type
+```
+
+## National enrollment over time
+
+The figure shows three national series:
+
+- **All reporters:** every entity's enrolled count over all residential
+  customers.
+- **Distribution utilities:** CCAs and retail marketers removed. This
+  guards against counting a customer once at the CCA and again at the wires
+  utility.
+- **Excluding ≥98% reporters:** distribution utilities, also dropping entities whose reported enrollment
+  equals their whole residential customer base. This is a lower bound: it
+  also drops real near-universal programs like Fort Collins, Consumers and
+  Xcel Colorado in years they report ≥98%.
+
+Each series has two lines: TOU utilities only, and any time-based rate.
+
+```{python}
+national_res_customers = (
+    sales.filter(pl.col("service_type").is_in(["bundled", "delivery"]))
+    .group_by("year")
+    .agg(res_customers=pl.col("customers").sum())
+)
+
+
+def national_series(df: pl.DataFrame, label: str) -> pl.DataFrame:
+    return (
+        df.group_by("year")
+        .agg(
+            any_tvr=pl.col("enrolled").sum(),
+            tou=pl.col("enrolled").filter(pl.col("offers_tou")).sum(),
+        )
+        .join(national_res_customers, on="year")
+        .unpivot(
+            index=["year", "res_customers"],
+            on=["any_tvr", "tou"],
+            variable_name="measure",
+            value_name="enrolled",
+        )
+        .with_columns(
+            share=pl.col("enrolled") / pl.col("res_customers"), reporters=pl.lit(label)
+        )
+    )
+
+
+national = pl.concat(
+    [
+        national_series(utility_year, "All reporters"),
+        national_series(utility_year.filter(pl.col("is_wires")), "Utilities only"),
+        national_series(
+            utility_year.filter(pl.col("is_wires") & ~pl.col("reports_all_customers")),
+            "Utilities excl. ≥98% reporters",
+        ),
+    ]
+).with_columns(
+    measure=pl.col("measure").replace(
+        {"any_tvr": "Any time-based rate", "tou": "At utilities offering TOU"}
+    ),
+    reporters=pl.col("reporters").cast(
+        pl.Enum(["All reporters", "Utilities only", "Utilities excl. ≥98% reporters"])
+    ),
+)
+
+_latest_nat = national.filter(
+    (pl.col("year") == LATEST_YEAR) & (pl.col("measure") == "At utilities offering TOU")
+)
+report_vars["national_tou_share_latest_by_series"] = dict(
+    zip(_latest_nat["reporters"], _latest_nat["share"])
+)
+national.filter(pl.col("year").is_in([2013, 2018, LATEST_YEAR])).sort(
+    "reporters", "measure", "year"
+)
+```
+
+```{python}
+#| label: fig-national-trend
+#| fig-cap: "Share of US residential customers enrolled in time-based rates, Form EIA-861. The dip in 2024 is mostly a reporting artifact at SDG&E."
+#| fig-width: 10
+#| fig-height: 4
+
+_p = (
+    ggplot(national, aes("year", "share", color="measure"))
+    + geom_line(size=1)
+    + geom_point(size=1.8)
+    + facet_wrap("reporters", ncol=3)
+    + scale_y_continuous(
+        breaks=[0, 0.03, 0.06, 0.09, 0.12],
+        labels=lambda xs: [f"{x:.0%}" for x in xs],
+        limits=(0, None),
+    )
+    + scale_x_continuous(breaks=[2013, 2016, 2019, 2022, 2025])
+    + scale_color_manual(values=[SB_COLORS["gray"], SB_COLORS["carrot"]])
+    + labs(x="", y="Share of residential customers", color="")
+    + theme_switchbox()
+    + theme(legend_position="bottom")
+)
+display_figure(_p.draw())
+```
+
+## Where TOU enrollment is high
+
+The table ranks utilities with at least `MIN_RES_CUSTOMERS` residential
+customers by their latest-year enrollment share. These are the places where TOU
+is the norm rather than a niche. Either the rate is the default (Xcel Colorado,
+Consumers, Ameren Missouri, Evergy, SMUD, the California IOUs and CCAs) or it
+is long-standing and heavily marketed (APS, SRP, OG&E).
+
+```{python}
+ranked_latest = (
+    utility_year.filter(
+        (pl.col("year") == LATEST_YEAR)
+        & pl.col("offers_tou")
+        & (pl.col("res_customers") >= MIN_RES_CUSTOMERS)
+    )
+    .sort("share_capped", descending=True)
+    .select(
+        "utility_name_eia",
+        "state",
+        "entity_type",
+        "res_customers",
+        "enrolled",
+        "share_capped",
+        "offers_cpp",
+        "offers_ptr",
+        "reports_all_customers",
+    )
+)
+report_vars["n_large_utilities_majority_tou"] = ranked_latest.filter(
+    pl.col("share_capped") >= LIKELY_DEFAULT_SHARE
+).height
+ranked_latest.head(40)
+```
+
+```{python}
+#| label: tbl-top-share
+#| tbl-cap: "Largest residential time-based rate enrollment shares, utilities offering TOU, latest EIA-861 year"
+
+_gt = (
+    GT(ranked_latest.head(30))
+    .cols_label(
+        utility_name_eia="Utility",
+        state="State",
+        entity_type="Type",
+        res_customers="Residential customers",
+        enrolled="Enrolled",
+        share_capped="Share",
+        offers_cpp="CPP",
+        offers_ptr="PTR",
+        reports_all_customers="≥98% (verify)",
+    )
+    .fmt_integer(columns=["res_customers", "enrolled"])
+    .fmt_percent(columns="share_capped", decimals=0)
+    .tab_options(**get_switchbox_gt_tab_options())
+)
+display_gt(_gt)
+```
+
+### Distribution of enrollment shares
+
+The ranked table shows the high end. Most utilities that offer TOU have almost
+nobody on it.
+
+```{python}
+#| label: fig-share-distribution
+#| fig-cap: "Distribution of residential enrollment share among TOU-offering utilities, latest EIA-861 year"
+#| fig-width: 7
+#| fig-height: 3.5
+
+_dist = utility_year.filter(
+    (pl.col("year") == LATEST_YEAR) & pl.col("offers_tou") & pl.col("share").is_not_null()
+)
+report_vars["median_share_tou_utilities"] = _dist["share_capped"].median()
+report_vars["share_tou_utilities_under_1pct"] = (_dist["share_capped"] < 0.01).mean()
+print(
+    f"median {report_vars['median_share_tou_utilities']:.2%}; "
+    f"{report_vars['share_tou_utilities_under_1pct']:.0%} of TOU utilities have <1% enrolled"
+)
+
+_p = (
+    ggplot(_dist, aes("share_capped"))
+    + geom_histogram(binwidth=0.025, boundary=0, fill=SB_COLORS["midnight"])
+    + scale_x_continuous(labels=lambda xs: [f"{x:.0%}" for x in xs])
+    + labs(x="Share of residential customers enrolled", y="Utilities")
+    + theme_switchbox()
+)
+display_figure(_p.draw())
+```
+
+## When did default TOU arrive? An inference from enrollment jumps
+
+EIA does not record whether a rate is opt-in or opt-out. A default rollout
+leaves a fingerprint, though: enrollment goes from a few percent to most
+customers within a year or two. For each large utility whose share ever crossed
+`LIKELY_DEFAULT_SHARE`, the table gives:
+
+- the first year it crossed,
+- its share two years earlier, and
+- its peak share.
+
+A low "two years before" share means a sudden jump, which suggests a default
+rollout. Rows flagged "≥98% (verify)" reported enrollment equal to their whole
+residential base in some year. For a utility that has been a majority since
+2013, that more likely means it reported every customer than that it ran a real
+program. A high share all along points to long-standing opt-in success (APS,
+SRP) or default TOU before 2013.
+
+```{python}
+large_tou = utility_year.filter(
+    pl.col("offers_tou") & (pl.col("res_customers") >= MIN_RES_CUSTOMERS)
+)
+
+first_cross = (
+    large_tou.filter(pl.col("share_capped") >= LIKELY_DEFAULT_SHARE)
+    .group_by("utility_id_eia", "state")
+    .agg(
+        first_year_majority=pl.col("year").min(),
+        peak_share=pl.col("share_capped").max(),
+        utility_name_eia=pl.col("utility_name_eia").last(),
+        entity_type=pl.col("entity_type").last(),
+        ever_reports_all_customers=pl.col("reports_all_customers").any(),
+    )
+)
+
+share_lookup = utility_year.select(
+    "utility_id_eia", "state", "year", pl.col("share_capped").alias("share_2y_before")
+)
+
+default_inference = (
+    first_cross.with_columns(year=pl.col("first_year_majority") - 2)
+    .join(share_lookup, on=["utility_id_eia", "state", "year"], how="left")
+    .join(
+        utility_year.filter(pl.col("year") == LATEST_YEAR).select(
+            "utility_id_eia", "state", pl.col("share_capped").alias("share_latest")
+        ),
+        on=["utility_id_eia", "state"],
+        how="left",
+    )
+    .with_columns(
+        pattern=pl.when(pl.col("first_year_majority") == dynamic_pricing["year"].min())
+        .then(pl.lit("majority since data begins"))
+        .when(pl.col("share_2y_before") < 0.15)
+        .then(pl.lit("sudden jump (likely default)"))
+        .otherwise(pl.lit("gradual"))
+    )
+    .select(
+        "utility_name_eia",
+        "state",
+        "entity_type",
+        "first_year_majority",
+        "share_2y_before",
+        "peak_share",
+        "share_latest",
+        "pattern",
+        "ever_reports_all_customers",
+    )
+    .sort("first_year_majority", "utility_name_eia")
+)
+default_inference
+```
+
+```{python}
+#| label: tbl-default-inference
+#| tbl-cap: "Utilities whose residential time-based enrollment crossed 50%, with the year it first did"
+
+_gt = (
+    GT(default_inference)
+    .cols_label(
+        utility_name_eia="Utility",
+        state="State",
+        entity_type="Type",
+        first_year_majority="First year ≥50%",
+        share_2y_before="Share 2 yrs before",
+        peak_share="Peak share",
+        share_latest=f"Share {LATEST_YEAR}",
+        pattern="Pattern",
+        ever_reports_all_customers="≥98% (verify)",
+    )
+    .fmt_percent(columns=["share_2y_before", "peak_share", "share_latest"], decimals=0)
+    .sub_missing(missing_text="–")
+    .tab_options(**get_switchbox_gt_tab_options())
+)
+display_gt(_gt)
+```
+
+## Enrollment by state
+
+Large default programs dominate state shares. The figure shows the latest-year
+enrollment share by state, counting distribution utilities that offer TOU.
+
+```{python}
+state_res = (
+    sales.filter(
+        (pl.col("year") == LATEST_YEAR)
+        & pl.col("service_type").is_in(["bundled", "delivery"])
+    )
+    .group_by("state")
+    .agg(res_customers=pl.col("customers").sum())
+)
+
+state_share = (
+    utility_year.filter(
+        (pl.col("year") == LATEST_YEAR) & pl.col("offers_tou") & pl.col("is_wires")
+    )
+    .group_by("state")
+    .agg(enrolled=pl.col("enrolled").sum())
+    .join(state_res, on="state", how="right")
+    .with_columns(
+        enrolled=pl.col("enrolled").fill_null(0),
+    )
+    .with_columns(share=(pl.col("enrolled") / pl.col("res_customers")).clip(upper_bound=1))
+    .sort("share", descending=True)
+)
+state_share.head(15)
+```
+
+```{python}
+#| label: fig-state-share
+#| fig-cap: "Residential enrollment at TOU-offering distribution utilities, share of state residential customers, latest EIA-861 year. California understates, because CCA enrollees are excluded and PG&E and SDG&E report erratically."
+#| fig-width: 7
+#| fig-height: 9
+
+_top_states = state_share.filter(pl.col("share") > 0.005).with_columns(
+    state=pl.col("state").cast(pl.Enum(state_share.filter(pl.col("share") > 0.005)["state"].reverse().to_list()))
+)
+_p = (
+    ggplot(_top_states, aes("state", "share"))
+    + geom_col(fill=SB_COLORS["carrot"])
+    + coord_flip()
+    + scale_y_continuous(labels=lambda xs: [f"{x:.0%}" for x in xs])
+    + labs(x="", y="Share of residential customers")
+    + theme_switchbox()
+    + theme(axis_text_y=element_text(size=8))
+)
+display_figure(_p.draw())
+```
+
+## Smart meters are no longer the constraint
+
+A utility cannot bill TOU without interval meters. Here we compare AMI coverage
+with TOU enrollment.
+
+```{python}
+ami_national = (
+    ami.group_by("year")
+    .agg(ami_meters=pl.col("advanced_metering_infrastructure").sum())
+    .join(national_res_customers, on="year")
+    .with_columns(ami_share=pl.col("ami_meters") / pl.col("res_customers"))
+    .sort("year")
+)
+report_vars["ami_share_latest"] = ami_national.filter(pl.col("year") == LATEST_YEAR)[
+    "ami_share"
+].item()
+ami_national
+```
+
+## Reporting problems to keep in mind
+
+These are the large utilities whose enrollment moves more than 50% (up or down)
+from one year to the next. Some moves are real default rollouts (Consumers in
+2023, Xcel Colorado in 2022); others are reporting errors (PG&E and SDG&E).
+Check any utility in this list against its filings before citing its number.
+
+```{python}
+volatility = (
+    utility_year.filter(pl.col("res_customers") >= 200_000)
+    .sort("utility_id_eia", "state", "year")
+    .with_columns(
+        prev=pl.col("enrolled").shift(1).over("utility_id_eia", "state"),
+    )
+    .with_columns(change=(pl.col("enrolled") - pl.col("prev")) / pl.col("prev"))
+    .filter((pl.col("prev") > 50_000) & (pl.col("change").abs() > 0.5))
+    .select("utility_name_eia", "state", "year", "prev", "enrolled", "change")
+    .sort("utility_name_eia", "year")
+)
+volatility
+```
+
+## What this leaves unanswered
+
+EIA-861 answers *who offers TOU* (for long-form filers) and *how many customers
+are enrolled*. It does not answer:
+
+- **Rate design:** peak window length and peak/off-peak ratio. The source for
+  these is the OpenEI Utility Rate Database (URDB). Its schedules can be parsed
+  for peak-hour counts and price ratios; Brattle's 2018 and 2021 surveys did
+  exactly that.
+- **Vintage, pilot status and whether the rate is open to new enrollment.**
+  These come from tariff sheets and URDB start and end dates.
+- **Opt-in vs. opt-out.** The jump inference above is only a screen. Confirm it
+  against commission orders.
+
+```{python}
+path_vars = Path("../cache/report_variables.pkl")
+path_vars.parent.mkdir(exist_ok=True)
+existing = pickle.loads(path_vars.read_bytes()) if path_vars.exists() else {}
+path_vars.write_bytes(pickle.dumps(existing | report_vars))
+report_vars
+```

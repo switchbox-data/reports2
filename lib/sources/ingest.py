@@ -357,7 +357,7 @@ class Ingest:
     def _upload_dc(self) -> int:
         assert self.item_key
         meta = self.meta
-        project = meta.projects[0] if meta.projects else None
+        project = projects.root(meta.projects[0]) if meta.projects else None
         path = self.local_file()
         author = ", ".join(c.name or f"{c.first_name} {c.last_name}" for c in meta.creators)
         dc_id = documentcloud.start_upload(path, meta.title, author, meta.title, project, meta.citekey)
@@ -386,7 +386,7 @@ class Ingest:
         known = extra.get(self._item_extra(), zotero.DRIVE_ID)
         path = self.local_file()
         md5 = self.md5 or zotero.file_md5(path)
-        project = meta.projects[0]
+        project = projects.root(meta.projects[0])
         result = _public_drive_copy(path, project, meta.citekey, md5, file_id=known)
         if known != result.id:
             zotero.set_extra_fields(self.item_key, {zotero.DRIVE_ID: result.id})

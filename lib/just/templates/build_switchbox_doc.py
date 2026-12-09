@@ -10,8 +10,8 @@ The styles come from **Switchbox Document Template** (Admin shared drive; see :m
   the template's 6 pt list spacing.
 * What the template shows but a named style cannot hold comes from the house constants: links (MIDNIGHT lighter,
   underlined), footnote numbers (CARROT, bold Plex), the "Caption Lead" character style (CARROT, applied by
-  ``filters/switchbox_doc.lua`` to "Table 1:" / "Figure 1:"), the "Source" paragraph style (Plex 9, grey) and the
-  Table style (Plex 10, 2.25 pt rule above the header, 0.5 pt rules below it and between rows, no vertical rules).
+  ``filters/switchbox_doc.lua`` to "Table 1:" / "Figure 1:"), the "Source" paragraph style (Plex 8, grey), footnote text (Plex 8 pt, grey #999999 like Source lines, 4 pt apart), Heading 5 captions at 10 pt
+  (:data:`lib.data.house_style.NAMED_STYLE_OVERRIDES`) and the Table style (Plex 9, 2.25 pt rule above the header, 0.5 pt rules below it and between rows, no vertical rules).
 
 Fonts are named, not embedded: Word users need Lora and IBM Plex Sans installed (free, from Google Fonts). Google Docs
 has both, and :func:`lib.data.house_style.apply_house_style` finishes the job there.
@@ -137,6 +137,7 @@ def _style(
 
 def house_styles(named: dict[str, dict[str, Any]]) -> dict[str, str]:
     """Word ``<w:style>`` elements keyed by style ID, built from the template's named styles and the house constants."""
+    named = hs.with_house_overrides(named)
     normal = named["NORMAL_TEXT"]
     normal_ppr = _ppr(normal.get("paragraphStyle", {}))
     sans = _fonts(hs.SANS)
@@ -179,6 +180,14 @@ def house_styles(named: dict[str, dict[str, Any]]) -> dict[str, str]:
             custom=True,
             rpr=f'<w:color w:val="{hs.CARROT.lstrip("#")}"/>',
         ),
+        "FootnoteText": _style(
+            "FootnoteText",
+            "Footnote Text",
+            custom=True,
+            ppr=f'<w:spacing w:before="0" w:after="{hs.FOOTNOTE_SPACE_BELOW * 20}" w:line="240" w:lineRule="auto"/>',
+            rpr=f'{sans}<w:color w:val="{hs.FOOTNOTE_COLOR.lstrip("#")}"/><w:sz w:val="{hs.FOOTNOTE_FONT_SIZE * 2}"/>'
+            f'<w:szCs w:val="{hs.FOOTNOTE_FONT_SIZE * 2}"/>',
+        ),
         "Source": _style(
             "Source",
             "Source",
@@ -200,7 +209,7 @@ def house_styles(named: dict[str, dict[str, Any]]) -> dict[str, str]:
             ppr=_ppr(s.get("paragraphStyle", {}), heading_level=level),
             rpr=_rpr(s.get("textStyle", {})),
         )
-    # Table: Plex 10, single-spaced cells, 2.25 pt black rule above the header, 0.5 pt black rule below it, 0.5 pt
+    # Table: Plex 9, single-spaced cells, 2.25 pt black rule above the header, 0.5 pt black rule below it, 0.5 pt
     # grey rules between body rows and at the bottom, no vertical rules. Word sizes borders in eighths of a point.
     pad = round(hs.TABLE_CELL_PADDING * 20)
     top, rule = round(hs.TABLE_HEADER_TOP_RULE * 8), round(hs.TABLE_RULE * 8)

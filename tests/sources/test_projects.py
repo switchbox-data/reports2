@@ -67,3 +67,13 @@ def test_is_memo_needs_the_date_prefix():
     assert not projects.is_memo("ma_hp_rates")
     assert not projects.is_memo("2026-12-09")
     assert not projects.is_memo("2026-12-09_Doe")
+
+
+def test_nested_project_has_a_nested_source_folder(tmp_path):
+    reports, sources = tmp_path / "reports", tmp_path / "sources"
+    (reports / "ct_hp_rates").mkdir(parents=True)
+    (sources / "ct_hp_rates" / "grid_data").mkdir(parents=True)
+    found = {p.name: p for p in projects.list_projects(reports, sources, ["ct_hp_rates", "ct_hp_rates/grid_data"])}
+    assert found["ct_hp_rates/grid_data"].complete
+    assert projects.source_folder("ct_hp_rates/grid_data", sources) == sources / "ct_hp_rates" / "grid_data"
+    assert projects.root("ct_hp_rates/grid_data") == "ct_hp_rates" and projects.root("ct_hp_rates") == "ct_hp_rates"

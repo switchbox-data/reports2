@@ -1,0 +1,526 @@
+---
+title: "Residential TOU rate designs and EV rates in the US: what URDB says"
+
+toc: true
+reference-location: margin
+fig-cap-location: bottom
+
+appendix-style: default
+citation-location: document
+citation:
+  container-title: Switchbox
+
+format:
+  html:
+    page-layout: full
+---
+
+The companion notebook (`analysis.qmd`) uses Form EIA-861 to count who offers
+residential time-of-use (TOU) rates and how many customers are on them. EIA
+says nothing about the rates themselves. This notebook uses NREL's Utility Rate
+Database (URDB) to answer three questions EIA cannot:
+
+1. **Design.** How long are TOU peak windows, and how big is the gap between
+   peak and off-peak prices? Are rates "modern" (short peak, high ratio) or
+   "old" (long peak, low ratio)?
+2. **Vintage.** When did each rate first appear?
+3. **EV rates.** How many residential TOU rates are EV rates, by name or
+   eligibility? Are there EV rates that are not TOU?
+
+## What URDB can and cannot tell us
+
+URDB is a crowd-sourced, NREL-curated library of retail tariffs, one record per
+rate version. Each record gives the energy prices by period and tier, and a
+12 × 24 weekday schedule that assigns a period to each hour of each month.
+
+Five limitations matter here:
+
+1. **Many records are stale.** A rate with no end date is the latest version
+   URDB has, not necessarily the one in effect today. Most residential records
+   were last updated in 2015. We show every result twice: all current records,
+   and records updated in or after `RECENT_YEAR`.
+2. **Energy prices can be partial.** For utilities in retail choice states, a
+   record may hold only delivery charges, or bundle supply in as an
+   "adjustment". Peak-to-off-peak ratios use the first tier's rate plus
+   adjustment, so they understate or overstate the ratio a customer sees when
+   supply is priced differently.
+3. **No enrollment, pilot status or opt-in/opt-out.** URDB says whether a rate
+   is the utility's default only for a minority of records.
+4. **Vintage is censored.** URDB starts around 2012. A rate's first URDB
+   version is its first appearance in URDB, not its creation date.
+5. **EV is a text flag.** We find EV rates by searching names and descriptions.
+   This misses EV rates whose names do not say so, and URDB sometimes miscodes
+   the schedule (BGE's "Residential Electric Vehicle Time-of-Use" is coded with
+   a flat schedule, for example).
+
+### Imports
+
+```{python}
+import json
+import pickle
+import re
+import urllib.request
+from pathlib import Path
+
+import polars as pl
+from great_tables import GT
+from plotnine import (
+    aes,
+    facet_wrap,
+    geom_hline,
+    geom_point,
+    position_jitter,
+    geom_vline,
+    ggplot,
+    labs,
+    scale_x_continuous,
+)
+
+from lib.great_tables import get_switchbox_gt_tab_options
+from lib.plotnine import SB_COLORS, theme_switchbox
+from lib.quarto import display_figure, display_gt
+
+report_vars: dict = {}
+```
+
+### Parameters
+
+```{python}
+URDB_URL = "https://apps.openei.org/USURDB/download/usurdb.csv.gz"
+PATH_URDB = Path("../cache/usurdb.csv.gz")
+
+# Records last updated in or after this year count as "recently updated".
+RECENT_YEAR = 2023
+
+# A TOU rate is "modern" when its peak window is short and its price gap wide.
+SHORT_PEAK_MAX_HOURS = 5
+HIGH_RATIO_MIN = 3.0
+
+# EV rates: the name or description mentions electric vehicles.
+EV_PATTERN = re.compile(
+    r"\bEVs?\b|electric[- ]vehicle|plug[- ]in|\bPEV\b|\bPHEV\b|vehicle charg|\bEVSE\b",
+    re.IGNORECASE,
+)
+```
+
+### Load URDB
+
+URDB publishes the full database as one CSV (about 12 MB compressed). We cache
+it in `cache/` (gitignored) and download it only when it is missing.
+
+```{python}
+if not PATH_URDB.exists():
+    PATH_URDB.parent.mkdir(exist_ok=True)
+    urllib.request.urlretrieve(URDB_URL, PATH_URDB)
+
+urdb = pl.read_csv(PATH_URDB, infer_schema_length=0)
+report_vars["urdb_n_records"] = urdb.height
+urdb.select(pl.len(), pl.col("utility").n_unique().alias("utilities"))
+```
+
+### Classify each residential rate
+
+For each record we read the weekday schedule and the price of each period
+(first tier, rate plus adjustment), then:
+
+- **TOU** if the price changes within the day in at least one month;
+  **seasonal only** if prices differ between months but not within a day;
+  otherwise **flat or tiered**.
+- For TOU rates, take the month with the highest peak price. The **peak
+  window** is the number of weekday hours at that price, and the **ratio** is
+  the peak price over the lowest price in that month.
+- **First seen** is the start date of the oldest version in the rate's
+  `supersedes` chain.
+
+```{python}
+def period_price(row: dict, period: int) -> float | None:
+    rate = row.get(f"energyratestructure/period{period}/tier0rate")
+    if rate in (None, ""):
+        return None
+    adj = row.get(f"energyratestructure/period{period}/tier0adj") or 0
+    try:
+        return float(rate) + float(adj)
+    except ValueError:
+        return None
+
+
+def classify(row: dict) -> dict:
+    out = {"kind": "no schedule", "peak_hours": None, "ratio": None, "peak_blocks": None}
+    if not row.get("energyweekdayschedule"):
+        return out
+    months = json.loads(row["energyweekdayschedule"])
+    prices = {p: period_price(row, p) for month in months for p in month}
+    if any(v is None for v in prices.values()):
+        return out | {"kind": "missing prices"}
+    by_month = [[prices[p] for p in month] for month in months]
+    intraday = [hours for hours in by_month if max(hours) - min(hours) > 1e-6]
+    if not intraday:
+        distinct = {round(v, 8) for hours in by_month for v in hours}
+        return out | {"kind": "seasonal only" if len(distinct) > 1 else "flat or tiered"}
+    peak_month = max(intraday, key=max)
+    hi, lo = max(peak_month), min(peak_month)
+    at_peak = [abs(v - hi) < 1e-9 for v in peak_month]
+    blocks = sum(1 for h in range(24) if at_peak[h] and not at_peak[h - 1])
+    return {
+        "kind": "TOU",
+        "peak_hours": sum(at_peak),
+        "ratio": hi / lo if lo > 0 else None,
+        "peak_blocks": max(blocks, 1),
+    }
+
+
+residential = urdb.filter(pl.col("sector") == "Residential")
+superseded = set(urdb["supersedes"].drop_nulls())
+
+# Earliest start date along each rate's supersedes chain.
+start_of = dict(zip(urdb["label"], urdb["startdate"]))
+parent_of = dict(zip(urdb["label"], urdb["supersedes"]))
+
+
+def first_seen(label: str) -> str | None:
+    seen, earliest = set(), start_of.get(label)
+    while (label := parent_of.get(label)) and label not in seen:
+        seen.add(label)
+        start = start_of.get(label)
+        if start and (earliest is None or start < earliest):
+            earliest = start
+    return earliest
+
+
+rates = (
+    pl.concat(
+        [
+            residential.select(
+                "label", "eiaid", "utility", "name", "description", "startdate",
+                "enddate", "latest_update", "is_default",
+            ),
+            pl.DataFrame([classify(r) for r in residential.iter_rows(named=True)]),
+        ],
+        how="horizontal",
+    )
+    .with_columns(
+        is_current=pl.col("enddate").is_null() & ~pl.col("label").is_in(list(superseded)),
+        is_recent=pl.col("latest_update").str.slice(0, 4).cast(pl.Int32) >= RECENT_YEAR,
+        ev_name=pl.col("name").map_elements(
+            lambda s: bool(EV_PATTERN.search(s or "")), return_dtype=pl.Boolean
+        ),
+        ev_any=pl.concat_str(["name", "description"], separator=" ", ignore_nulls=True)
+        .map_elements(lambda s: bool(EV_PATTERN.search(s or "")), return_dtype=pl.Boolean),
+        first_seen_year=pl.col("label")
+        .map_elements(first_seen, return_dtype=pl.String)
+        .str.slice(0, 4)
+        .cast(pl.Int32),
+    )
+    .with_columns(
+        design=pl.when(pl.col("kind") != "TOU")
+        .then(None)
+        .when((pl.col("peak_hours") <= SHORT_PEAK_MAX_HOURS) & (pl.col("ratio") >= HIGH_RATIO_MIN))
+        .then(pl.lit("Modern: short peak, high ratio"))
+        .when((pl.col("peak_hours") > SHORT_PEAK_MAX_HOURS) & (pl.col("ratio") < HIGH_RATIO_MIN))
+        .then(pl.lit("Old: long peak, low ratio"))
+        .when(pl.col("peak_hours") <= SHORT_PEAK_MAX_HOURS)
+        .then(pl.lit("Short peak, low ratio"))
+        .otherwise(pl.lit("Long peak, high ratio"))
+    )
+)
+
+current = rates.filter(pl.col("is_current"))
+SCOPES = {
+    "All current records": current,
+    f"Updated {RECENT_YEAR} or later": current.filter(pl.col("is_recent")),
+}
+report_vars["urdb_n_current_residential"] = current.height
+report_vars["urdb_n_recent_residential"] = SCOPES[f"Updated {RECENT_YEAR} or later"].height
+report_vars["urdb_share_current_last_updated_2015_or_earlier"] = (
+    current["latest_update"].str.slice(0, 4).cast(pl.Int32) <= 2015
+).mean()
+print(
+    f"{current.height:,} current residential records; "
+    f"{report_vars['urdb_share_current_last_updated_2015_or_earlier']:.0%} last updated in 2015 or earlier"
+)
+```
+
+## How many residential rates are TOU?
+
+```{python}
+def kind_summary(df: pl.DataFrame, scope: str) -> pl.DataFrame:
+    return (
+        df.group_by("kind")
+        .agg(rates=pl.len(), utilities=pl.col("utility").n_unique())
+        .with_columns(share_of_rates=pl.col("rates") / pl.col("rates").sum(), scope=pl.lit(scope))
+    )
+
+
+kinds = pl.concat([kind_summary(df, s) for s, df in SCOPES.items()]).sort("scope", "rates", descending=[False, True])
+for scope, df in SCOPES.items():
+    tou = df.filter(pl.col("kind") == "TOU")
+    report_vars[f"urdb_tou_rates[{scope}]"] = tou.height
+    report_vars[f"urdb_tou_utilities[{scope}]"] = tou["utility"].n_unique()
+
+_gt = (
+    GT(kinds.select("scope", "kind", "rates", "utilities", "share_of_rates"), groupname_col="scope")
+    .cols_label(kind="Rate structure", rates="Rates", utilities="Utilities", share_of_rates="Share of rates")
+    .fmt_integer(["rates", "utilities"])
+    .fmt_percent("share_of_rates", decimals=0)
+    .tab_options(**get_switchbox_gt_tab_options())
+)
+display_gt(_gt)
+```
+
+## Design: peak window length and price ratio
+
+Each point is one current TOU rate. The dashed lines mark the thresholds for
+"modern" (at most `SHORT_PEAK_MAX_HOURS` peak hours and a ratio of at least
+`HIGH_RATIO_MIN`) versus "old" designs.
+
+```{python}
+tou_current = current.filter(pl.col("kind") == "TOU")
+design_counts = pl.concat(
+    [
+        df.filter(pl.col("kind") == "TOU")
+        .group_by("design")
+        .agg(rates=pl.len())
+        .with_columns(share=pl.col("rates") / pl.col("rates").sum(), scope=pl.lit(s))
+        for s, df in SCOPES.items()
+    ]
+).sort("scope", "rates", descending=[False, True])
+for row in design_counts.iter_rows(named=True):
+    report_vars[f"urdb_design_share[{row['scope']}][{row['design']}]"] = row["share"]
+
+for scope, df in SCOPES.items():
+    t = df.filter(pl.col("kind") == "TOU")
+    report_vars[f"urdb_median_peak_hours[{scope}]"] = t["peak_hours"].median()
+    report_vars[f"urdb_median_ratio[{scope}]"] = t["ratio"].median()
+    print(f"{scope}: median peak {t['peak_hours'].median():.0f} h, median ratio {t['ratio'].median():.2f}")
+
+_gt = (
+    GT(design_counts.select("scope", "design", "rates", "share"), groupname_col="scope")
+    .cols_label(design="Design", rates="TOU rates", share="Share")
+    .fmt_integer("rates")
+    .fmt_percent("share", decimals=0)
+    .tab_options(**get_switchbox_gt_tab_options())
+)
+display_gt(_gt)
+```
+
+```{python}
+#| label: fig-design-scatter
+#| fig-cap: "Peak window length and peak-to-off-peak price ratio of current residential TOU rates in URDB (peak month, weekdays). Ratios above 8 are drawn at 8."
+#| fig-width: 10
+#| fig-height: 4.5
+
+_plot = pl.concat(
+    [
+        df.filter(pl.col("kind") == "TOU").with_columns(scope=pl.lit(s))
+        for s, df in SCOPES.items()
+    ]
+).with_columns(
+    ratio_capped=pl.col("ratio").clip(upper_bound=8),
+    scope=pl.col("scope").cast(pl.Enum(list(SCOPES))),
+)
+_p = (
+    ggplot(_plot, aes("peak_hours", "ratio_capped"))
+    + geom_point(alpha=0.35, size=1.6, color=SB_COLORS["midnight"], position=position_jitter(width=0.3, height=0, random_state=1))
+    + facet_wrap("scope", ncol=2)
+    + scale_x_continuous(breaks=[0, 4, 8, 12, 16, 20, 24], limits=(0, 24))
+    + labs(x="Peak window (hours)", y="Peak / off-peak price")
+    + geom_vline(xintercept=SHORT_PEAK_MAX_HOURS + 0.5, linetype="dashed", color=SB_COLORS["gray"])
+    + geom_hline(yintercept=HIGH_RATIO_MIN, linetype="dashed", color=SB_COLORS["gray"])
+    + theme_switchbox()
+)
+display_figure(_p.draw())
+```
+
+## Vintage: when did these rates first appear?
+
+URDB's coverage starts around 2012, so every rate already in place then shows
+up as first seen in 2012–2014. The question this can answer is whether rates
+added since then look different.
+
+```{python}
+vintage = (
+    tou_current.filter(pl.col("first_seen_year").is_not_null())
+    .with_columns(
+        cohort=pl.when(pl.col("first_seen_year") <= 2014)
+        .then(pl.lit("2014 or earlier"))
+        .when(pl.col("first_seen_year") <= 2019)
+        .then(pl.lit("2015–2019"))
+        .otherwise(pl.lit("2020 or later"))
+    )
+    .group_by("cohort")
+    .agg(
+        rates=pl.len(),
+        median_peak_hours=pl.col("peak_hours").median(),
+        median_ratio=pl.col("ratio").median(),
+        share_modern=(pl.col("design") == "Modern: short peak, high ratio").mean(),
+        share_old=(pl.col("design") == "Old: long peak, low ratio").mean(),
+    )
+    .sort("cohort")
+)
+for row in vintage.iter_rows(named=True):
+    report_vars[f"urdb_vintage[{row['cohort']}]"] = row
+
+_gt = (
+    GT(vintage)
+    .cols_label(
+        cohort="First seen in URDB",
+        rates="TOU rates",
+        median_peak_hours="Median peak hours",
+        median_ratio="Median ratio",
+        share_modern="Modern",
+        share_old="Old",
+    )
+    .fmt_integer("rates")
+    .fmt_number(["median_peak_hours", "median_ratio"], decimals=1)
+    .fmt_percent(["share_modern", "share_old"], decimals=0)
+    .tab_options(**get_switchbox_gt_tab_options())
+)
+display_gt(_gt)
+```
+
+## EV rates
+
+### How many TOU rates are EV rates?
+
+We count a rate as an EV rate in two ways: the name mentions EVs, or the name
+or description does (descriptions often state EV eligibility even when the name
+does not).
+
+```{python}
+def ev_summary(df: pl.DataFrame, scope: str) -> dict:
+    tou = df.filter(pl.col("kind") == "TOU")
+    ev = df.filter(pl.col("ev_name"))
+    return {
+        "scope": scope,
+        "tou_rates": tou.height,
+        "ev_tou_by_name": tou["ev_name"].sum(),
+        "ev_tou_by_name_or_desc": tou["ev_any"].sum(),
+        "share_by_name": tou["ev_name"].mean(),
+        "share_by_name_or_desc": tou["ev_any"].mean(),
+        "ev_named_rates": ev.height,
+        "ev_named_utilities": ev["utility"].n_unique(),
+        "ev_named_not_tou": ev.filter(pl.col("kind") != "TOU").height,
+    }
+
+
+ev_table = pl.DataFrame([ev_summary(df, s) for s, df in SCOPES.items()])
+for row in ev_table.iter_rows(named=True):
+    report_vars[f"urdb_ev[{row['scope']}]"] = row
+
+_gt = (
+    GT(ev_table)
+    .cols_label(
+        scope="",
+        tou_rates="TOU rates",
+        ev_tou_by_name="EV by name",
+        ev_tou_by_name_or_desc="EV by name or description",
+        share_by_name="Share (name)",
+        share_by_name_or_desc="Share (name or description)",
+        ev_named_rates="EV-named rates",
+        ev_named_utilities="Utilities with an EV-named rate",
+        ev_named_not_tou="EV-named rates that are not TOU",
+    )
+    .fmt_integer(
+        ["tou_rates", "ev_tou_by_name", "ev_tou_by_name_or_desc", "ev_named_rates",
+         "ev_named_utilities", "ev_named_not_tou"]
+    )
+    .fmt_percent(["share_by_name", "share_by_name_or_desc"], decimals=1)
+    .tab_options(**get_switchbox_gt_tab_options())
+)
+display_gt(_gt)
+```
+
+### Are EV TOU rates designed differently?
+
+```{python}
+ev_design = pl.concat(
+    [
+        df.filter(pl.col("kind") == "TOU")
+        .group_by("ev_name")
+        .agg(
+            rates=pl.len(),
+            median_peak_hours=pl.col("peak_hours").median(),
+            median_ratio=pl.col("ratio").median(),
+            share_modern=(pl.col("design") == "Modern: short peak, high ratio").mean(),
+        )
+        .with_columns(
+            scope=pl.lit(s),
+            rate_type=pl.when(pl.col("ev_name")).then(pl.lit("EV-named TOU")).otherwise(pl.lit("Other TOU")),
+        )
+        for s, df in SCOPES.items()
+    ]
+).sort("scope", "rate_type")
+for row in ev_design.iter_rows(named=True):
+    report_vars[f"urdb_ev_design[{row['scope']}][{row['rate_type']}]"] = row
+
+_gt = (
+    GT(ev_design.select("scope", "rate_type", "rates", "median_peak_hours", "median_ratio", "share_modern"), groupname_col="scope")
+    .cols_label(
+        rate_type="",
+        rates="Rates",
+        median_peak_hours="Median peak hours",
+        median_ratio="Median ratio",
+        share_modern="Modern design",
+    )
+    .fmt_integer("rates")
+    .fmt_number(["median_peak_hours", "median_ratio"], decimals=1)
+    .fmt_percent("share_modern", decimals=0)
+    .tab_options(**get_switchbox_gt_tab_options())
+)
+display_gt(_gt)
+```
+
+### EV rates that are not TOU
+
+These are the current EV-named rates whose URDB schedule has no within-day
+price change. Read the descriptions before counting them: several are coding
+errors in URDB, not flat EV rates.
+
+```{python}
+ev_not_tou = current.filter(pl.col("ev_name") & (pl.col("kind") != "TOU")).select(
+    "utility", "name", "kind", "startdate", "latest_update",
+    description=pl.col("description").str.slice(0, 160),
+)
+ev_not_tou
+```
+
+What we know about these from the tariffs and other sources:
+
+- **BGE Schedule EV** is a TOU rate ("Time-of-Use" is in its name); URDB codes a
+  flat schedule.
+- **DTE D1.9** is a separately metered EV rate with a daytime peak; URDB codes
+  a flat schedule.
+- **San Francisco (SFPUC) REV-1** is an experimental EV program on top of the
+  residential schedule, and **Evergy Kansas (Westar) REV** is a residential EV
+  schedule; both look like genuine non-TOU EV rates in URDB.
+- **Lane Electric EV-1** is a three-phase charging-station rate, not a home EV
+  rate.
+
+Most non-TOU EV offerings are not standalone tariffs, so URDB does not see
+them: flat-fee charging subscriptions (Xcel's EV Accelerate at Home, Austin
+Energy's EV360), off-peak charging rebates or bill credits on a standard rate
+(National Grid, Xcel's Optimize Your Charge), and managed-charging programs.
+LBNL's 2023 snapshot of investor-owned utilities found 30 of 136 offered
+EV-specific rates (residential and commercial) with no time variation
+[@cappers_SnapshotEVSpecificRate_2023]. SEPA and Brattle's 2019 count of 64
+residential EV rates found 58 TOU rates, 1 subscription rate and 5 off-peak
+credit programs [@sepa_ResidentialElectricVehicle_2019].
+
+## What this leaves unanswered
+
+- **Which of these rates people are on.** URDB has no enrollment; join to
+  EIA-861 by `eiaid` for utility-level enrollment, but EIA does not split it by
+  rate.
+- **Pilot vs. full tariff and open enrollment.** Not in URDB; descriptions
+  sometimes say "pilot", "experimental" or "closed to new customers" and could
+  be text-searched.
+- **Stale records.** The recently updated subset is small and skewed toward
+  utilities URDB's curators revisited. A clean national answer needs current
+  tariffs, for example from a commercial tariff database.
+
+```{python}
+path_vars = Path("../cache/report_variables.pkl")
+existing = pickle.loads(path_vars.read_bytes()) if path_vars.exists() else {}
+path_vars.write_bytes(pickle.dumps(existing | report_vars))
+{k: v for k, v in report_vars.items() if not isinstance(v, dict)}
+```

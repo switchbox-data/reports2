@@ -83,8 +83,9 @@ paired with mixing valves."[^neea-2010] The 2024 rule moves the line down to 35 
 counts a tank's storage temperature in its volume and tests tanks at their highest permanent setting, which closes the
 "small tank turned up hot" workaround.[^neea-tp]
 
-DOE chose this level over one that would also have forced lowboys to heat pumps, citing the 56% of lowboy buyers who
-would lose money and the cost of converting the whole market in five years.[^fr-tsl3] The level matches an October
+DOE chose this level over one that would also have forced lowboys to heat pumps, citing net costs for most lowboy buyers
+(77% in its analysis of that level, 56% in its conclusion) and doubt that industry could supply and install heat pumps
+for the whole market within the compliance period.[^fr-tsl3] The level closely tracks an October
 2022 recommendation from Rheem, Bradford White (which later withdrew), the American Council for an Energy-Efficient
 Economy (ACEEE), the Natural Resources Defense Council, the Appliance Standards Awareness Project (ASAP), NEEA and the
 Consumer Federation of America.[^fr-joint]
@@ -118,7 +119,8 @@ dishwashers, clothes washers, faucets, external power supplies and other product
 heaters.[^fr-api] DOE's Fall 2025 regulatory agenda has no entry to revisit the rule; it lists a general "regulations
 review" of consumer standards (regulation identifier 1904-AG13), planned for July 2026, which had not been published by
 December 9.[^ua] DOE's 2026 regulatory sunset rule left appliance standards out of the regulations it set to
-expire,[^zbr] and was withdrawn on July 9. We found no court challenge; petitions were due within 60 days of
+expire,[^zbr] and was withdrawn on July 9 after adverse comments; DOE said it would answer them in any final action on a
+parallel proposed rule, which is still pending.[^zbr-w] We found no court challenge; petitions were due within 60 days of
 publication.[^lsb-60]
 
 Our assessment of why: the administration's fights are over the rules requiring condensing gas furnaces and commercial
@@ -149,18 +151,19 @@ product's life, in 2022 dollars.
 
 ##### Table 3: What the evidence says about the rule's market effects
 
-| Finding                                                                   | Evidence | Agreement | Key sources                                                                          |
-| ------------------------------------------------------------------------- | -------- | --------- | ------------------------------------------------------------------------------------ |
-| A heat pump tank cuts water heating electricity by half or more           | robust   | high      | DOE;[^t3-doe-energy] ACEEE;[^t3-aceee-half] NEEA[^t3-neea-third]                     |
-| Heat pumps go from low single digits to a majority of electric tank sales | medium   | high      | DOE;[^t3-doe-share] NEEA;[^t3-neea-share] CalMTA[^t3-calmta-share]                   |
-| Heat pump prices fall as volumes grow                                     | limited  | low       | NEEA (yes);[^t3-neea-price] CalMTA (volume up, unit cost not down)[^t3-calmta-price] |
-| Heat pump tanks serve utility load control as well as resistance tanks    | medium   | low       | NEEA's pilot evidence vs. cooperative and vendor comments[^t3-dr]                    |
+| Finding                                                                   | Evidence | Agreement | Key sources                                                                                                         |
+| ------------------------------------------------------------------------- | -------- | --------- | ------------------------------------------------------------------------------------------------------------------- |
+| A heat pump tank cuts water heating electricity by half or more           | robust   | high      | DOE;[^t3-doe-energy] ACEEE;[^t3-aceee-half] NEEA[^t3-neea-third]                                                    |
+| Heat pumps go from low single digits to a majority of electric tank sales | medium   | high      | DOE;[^t3-doe-share] NEEA;[^t3-neea-share] CalMTA (a step up in 2029)[^t3-calmta-share]                              |
+| Heat pump prices hold steady or fall as volumes grow                      | limited  | low       | NEEA (stable after inflation);[^t3-neea-price] CalMTA (volume up, unit cost not necessarily down)[^t3-calmta-price] |
+| Heat pump tanks serve utility load control as well as resistance tanks    | medium   | low       | NEEA's pilot evidence vs. cooperative and vendor comments[^t3-dr]                                                   |
 
 Evidence rates the amount and quality of studies; agreement rates how far they agree.
 
 Regional data show the starting line. NEEA puts heat pumps at 18% of electric water heater sales in the
-Northwest.[^neea-18] The California Market Transformation Administrator (CalMTA) estimates 21% in California new
-construction but 4% in replacements, where the rule bites.[^calmta-share] Since DOE's analysis, the federal 25C tax
+Northwest.[^neea-18] The California Market Transformation Administrator (CalMTA) estimates heat pumps at 21% of California
+new construction but 4% of replacements, gas and electric together; replacements are where the rule
+bites.[^calmta-share] Since DOE's analysis, the federal 25C tax
 credit (30%, up to $2,000) ended for heat pump water heaters placed in service after December 31, 2025,[^irs] which
 raises buyers' net cost before 2029.
 
@@ -172,9 +175,9 @@ measured efficiency, and pointed to ENERGY STAR. The Tennessee Valley Authority 
 electric tank of 32 gallons or more.[^fr-port] DOE did exempt tanks that heat above 135°F only on a utility signal from
 its high-temperature test, so "load-up" programs still work.[^fr-hightemp]
 
-- **CTA-2045 ("EcoPort"):** a national (American National Standards Institute) standard port and message set. A utility
-  or aggregator plugs a communications module into the port and sends commands such as "shed" or "load up" (heat now,
-  ahead of a peak).[^aceee-cta]
+- **CTA-2045 ("EcoPort"):** a national (American National Standards Institute) standard port and message set. A
+  communications module plugs into the port, and through it a utility or aggregator signals the water heater to cut or
+  shift its load.[^aceee-cta]
 - **AHRI 1430-2022:** the manufacturers' standard for "demand flexible" electric tanks, built on CTA-2045, with minimum
   load-shift performance and tests.[^aceee-1430]
 - **ENERGY STAR Version 5.0** (the Environmental Protection Agency's label, EPA): a "connected" designation for heat
@@ -183,7 +186,7 @@ its high-temperature test, so "load-up" programs still work.[^fr-hightemp]
   DOE.[^fd]
 
 Four states require a port on 40–120 gallon electric tanks. Washington's rule covers units made from January 1, 2023 and
-since February 2026 accepts CTA-2045-B;[^wsr] Oregon's covers units made from July 1, 2023.[^oar] Rheem lists New York
+since March 20, 2026 accepts CTA-2045-B;[^wsr] Oregon's covers units made from July 1, 2023.[^oar] Rheem lists New York
 from December 31, 2025 and Colorado from January 1, 2026.[^rheem] A bipartisan bill in the 117th Congress (S. 4061, H.R.
 7962), built on a manufacturer–advocate agreement, would have had DOE decide on a national requirement using AHRI
 1430.[^aceee-bill] We found no version in the current Congress.
@@ -220,8 +223,9 @@ could reach this rule:
 2. **S. 5338, the Energy Efficiency Reform Act of 2026,** introduced by committee chair Mike Lee on August 6,
    2026,[^s5338-intro] would let DOE adopt a less stringent standard on "clear and convincing evidence" that it is
    needed, including "to prevent the influx into the United States of foreign market competitors."[^bill-s6] It voids
-   the 2023 furnace and commercial water heater rules by name, not this one.[^bill-s2f] The committee held a hearing in
-   September; we found no markup.[^icn]
+   the 2023 furnace and commercial water heater rules by name, not this one.[^bill-s2f] At the committee's September 16
+   hearing, DOE said the bill "would compel DOE to finalize" its Process Rule proposal (item 3).[^doe-testimony] The
+   bill was not on the committee's September 30 or December 1 business meeting agendas; we found no markup.[^icn]
 3. **DOE's Process Rule proposal** (July 7, 2026; comments closed August 21) changes how DOE writes future standards,
    including a minimum "significant energy savings" test.[^process] It does not amend existing standards.
 
@@ -248,9 +252,9 @@ January 2029 not to enforce it. Moderate confidence.
 - **The D.C. Circuit remand in _American Gas Association v. DOE_,** after the Supreme Court vacated the ruling upholding
   the furnace and commercial water heater rules on June 8, 2026.[^nahb] A broad reading of which "performance
   characteristics" EPCA protects could invite challenges to other technology-forcing standards.
-- **January 20, 2029:** the next administration decides whether to enforce the May 2029 date. DOE has announced it will
-  not seek penalties under the commercial water heater standard for a year (a spring 2026 enforcement policy, known to us
-  only through news coverage).[^dc]
+- **January 20, 2029:** the next administration decides whether to enforce the May 2029 date. DOE has already declined to
+  seek civil penalties under the 2023 commercial gas water heater standards for equipment made before October 6, 2027,
+  citing the pending Supreme Court case.[^dc]
 - **May 6, 2029:** compliance date.
 
 ## Implications for Switchbox
@@ -271,103 +275,108 @@ These are our judgments, drawn from the findings above.
 **Laws and rules**
 
 - DOE, "Energy Conservation Program: Energy Conservation Standards for Consumer Water Heaters," final rule, 89 Fed.
-  Reg. 37778 (May 6, 2024). [Link](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf). The rule
+  Reg. 37778 (May 6, 2024). [Link](https://pub.switch.box/doe_EnergyConservationProgram_2024). The rule
   itself: standards, dates, product classes, consumer and manufacturer impacts, demand response discussion. Read in
-  part (synopsis, sections II.B, III.A, IV.A.1.f, V.B–V.D; about 30 of 169 pages).
+  part (synopsis, sections II.B, III.A, IV.A.1.f, V.B–V.D; about 30 of 169 pages); every pinpoint was then checked
+  against the full library extract.
 - DOE, "Energy Conservation Program: Energy Conservation Standards for Consumer Gas-Fired Instantaneous Water Heaters,"
   final rule; withdrawal, 90 Fed. Reg. 21390 (May 20, 2025).
-  [Link](https://www.govinfo.gov/content/pkg/FR-2025-05-20/pdf/2025-09030.pdf). CRA repeal of the companion rule. Read
+  [Link](https://pub.switch.box/doe_EnergyConservationProgram_2025a). CRA repeal of the companion rule. Read
   in full.
 - DOE, "Energy Conservation Program: Energy Conservation Standards for External Power Supplies," proposed rule, 90 Fed.
-  Reg. 20899 (May 16, 2025). [Link](https://www.govinfo.gov/content/pkg/FR-2025-05-16/pdf/2025-08587.pdf). DOE's
+  Reg. 20899 (May 16, 2025). [Link](https://pub.switch.box/doe_EnergyConservationProgram_2025). DOE's
   anti-backsliding argument. Read in part (pp. 20900–20901).
 - DOE, "Energy Conservation Program: Procedures, Interpretations, and Policies for Consideration of New or Revised
   Energy Conservation Standards and Test Procedures for Consumer Products and Certain Commercial/Industrial Equipment,"
   proposed rule, 91 Fed. Reg. 42034 (July 7, 2026), and comment extension, 91 Fed. Reg. 47155 (July 28, 2026).
-  [Link](https://www.govinfo.gov/content/pkg/FR-2026-07-07/pdf/2026-13674.pdf). Trump DOE's process changes. Read in
+  [Link](https://pub.switch.box/doe_EnergyConservationProgram_2026a). Trump DOE's process changes. Read in
   part (summary and passages mentioning water heaters); extension read as summary.
 - DOE, "Energy Conservation Program: Notification of Petition for Rulemaking," 91 Fed. Reg. 22477 (Apr. 27, 2026).
-  [Link](https://www.govinfo.gov/content/pkg/FR-2026-04-27/pdf/2026-08145.pdf). Gas industry petition on furnace and
+  [Link](https://pub.switch.box/doe_EnergyConservationProgram_2026). Gas industry petition on furnace and
   commercial water heater dates; confirms it excludes consumer water heaters. Summary only.
 - DOE, "Zero-Based Regulating," direct final rule, 91 Fed. Reg. 31869 (May 29, 2026), and withdrawal, 91 Fed. Reg. 42337
-  (July 9, 2026). [Link](https://www.govinfo.gov/content/pkg/FR-2026-05-29/pdf/2026-10727.pdf). The parts it set to
-  expire, which leave out part 430. Read in part; withdrawal summary only.
+  (July 9, 2026). [Link](https://pub.switch.box/doe_ZeroBasedRegulating_2026);
+  [withdrawal](https://pub.switch.box/doe_ZeroBasedRegulatingWithdrawal_2026). The parts it set to expire, which leave
+  out part 430, and the pending parallel proposed rule. Rule read in part; withdrawal read in full.
 - DOE, "Review of DOE's Analytic Methods for Setting Energy Conservation Standards," request for comment, 91 Fed. Reg.
   41578 (July 7, 2026). [Link](https://www.govinfo.gov/content/pkg/FR-2026-07-07/pdf/2026-13673.pdf). Summary only;
   not cited in the body.
 - Federal Register API search of DOE documents, Jan. 20, 2025 – Dec. 9, 2026, terms "water heater(s)" and "energy
   conservation standards." [Link](https://www.federalregister.gov/api/v1/documents.json). Used to establish what DOE
   has and has not published. Titles and abstracts read.
-- Office of Information and Regulatory Affairs, Unified Agenda, Fall 2025 (publication 202510) XML, DOE entries.
-  [Link](https://www.reginfo.gov/public/do/XMLViewFileAction?f=REGINFO_RIN_DATA_202510.xml). DOE's planned actions.
-  DOE entries read in full; Spring 2025 entry for RIN 1904-AD91 also read.
-- U.S. Senate Committee on Energy and Natural Resources, Energy Efficiency Reform Act of 2026, committee-posted draft
-  text (ELT26805), introduced as S. 5338 (Aug. 2026).
-  [Link](https://energy.senate.gov/services/files/78BA69CF-8892-414D-9718-8EEA2DA199EE). Read in part (§§ 1–6). The
-  draft leaves the bill number blank; the number and introduction date come from news coverage.
-- Washington Department of Commerce, WSR 26-05-066, amending WAC 194-24-180 (Feb. 17, 2026).
-  [Link](https://lawfilesext.leg.wa.gov/law/wsr/2026/05/26-05-066.htm). Read in full.
+- Office of Information and Regulatory Affairs, Unified Agenda, Fall 2025 (publication 202510), DOE entries.
+  [XML](https://www.reginfo.gov/public/do/XMLViewFileAction?f=REGINFO_RIN_DATA_202510.xml); the entry for RIN 1904-AG13
+  is in the library ([link](https://pub.switch.box/oira_RegulationsReviewConsumer_2025)). DOE's planned actions. DOE
+  entries read in full; Spring 2025 entry for RIN 1904-AD91 also read.
+- U.S. Senate Committee on Energy and Natural Resources, business meeting agendas for Sept. 30, 2026
+  ([link](https://pub.switch.box/senateenr_BusinessMeetingConsider_2026)) and Dec. 1, 2026
+  ([link](https://pub.switch.box/senateenr_BusinessMeetingConsider_2026a)). Neither lists S. 5338. Read in full.
+- S. 5338, Energy Efficiency Reform Act of 2026, 119th Cong. (as introduced, Aug. 6, 2026).
+  [Link](https://pub.switch.box/ussenate_EnergyEfficiencyReform_2026). Read in part (§§ 1–6).
+- Alex Fitzsimmons (DOE), testimony before the Senate Committee on Energy and Natural Resources (Sept. 16, 2026).
+  [Link](https://pub.switch.box/fitzsimmons_TestimonyAlexFitzsimmons_2026). DOE's position on S. 5338. Read in full.
+- DOE, "Enforcement Policy Statement: Commercial Water Heaters" (May 5, 2026).
+  [Link](https://pub.switch.box/doe_EnforcementPolicyStatement_2026). Read in full.
+- Washington State Department of Commerce, WSR 26-05-066, amending WAC 194-24-180 (filed Feb. 17, 2026; effective Mar.
+  20, 2026). [Link](https://pub.switch.box/wacommerce_WSR2605066Permanent_2026). Read in full.
 - Oregon Department of Energy, OAR 330-092-0015(16) and 0020(16).
-  [Link](https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=1103). Relevant sections read
-  through a summarizing fetch tool.
+  [Link](https://pub.switch.box/odoe_Chapter330Division_2023). Relevant sections read.
 
 **Reports and analysis**
 
 - Congressional Research Service, LSB11372, "Federal Energy Efficiency Standards Program: Background and Recent
   Developments" (Sept. 25, 2025).
-  [Link](https://www.congress.gov/crs_external_products/LSB/PDF/LSB11372/LSB11372.1.pdf). Anti-backsliding law. Read in
+  [Link](https://pub.switch.box/vann_FederalEnergyEfficiency_2025). Anti-backsliding law. Read in
   full.
 - Congressional Research Service, R49321, "Reforming the Energy Policy and Conservation Act: Balancing Costs and
   Benefits and Curating the Law's Energy Standards" (Aug. 24, 2026).
-  [Link](https://www.congress.gov/crs_external_products/R/PDF/R49321/R49321.1.pdf). CRA repeals, H.R. 4626. Read in
+  [Link](https://pub.switch.box/offutt_ReformingEnergyPolicy_2026). CRA repeals, H.R. 4626. Read in
   part.
 - NEEA Hot Water Solutions, fact sheet on the DOE residential water heater final rule, Distributors Version 2.0 (Nov.
   2024).
-  [Link](https://hotwatersolutionsnw.org/wp-content/uploads/2024/11/HWS-DOE-HPWH-InfoSheet-Distributor-1124-DIGITAL-1.pdf).
+  [Link](https://pub.switch.box/neea_DepartmentEnergyResidential_2024).
   Read in full.
 - ACEEE, "Demand Flexibility of Water Heaters" (Aug. 2023).
-  [Link](https://www.aceee.org/sites/default/files/pdfs/demand_flexibility_of_water_heaters_-_encrypt.pdf). Read pp. 1–6
+  [Link](https://pub.switch.box/aceee_DemandFlexibilityWater_2023). Read pp. 1–6
   of 7.
 - CalMTA, "Residential Heat Pump Water Heating Market Transformation Initiative, Appendix B" (June 23, 2026).
-  [Link](https://calmta.org/wp-content/uploads/2025/09/Residential-HPWH-Appendix-B-062326.pdf). Read in part (pp. 15–20,
-  27).
+  [Link](https://pub.switch.box/horkitz_ResidentialHeatPump_2026). Read in part (pp. 9,
+  15–20, 26–27). Its text and tables disagree in places (p. 9 gives about 474,000 incremental units, Table 1 on p. 10
+  gives 501,011); the memo uses only its tables and Figure 1.
 - AHRI, December 2025 shipment release (Feb. 13, 2026).
-  [Link](https://www.ahrinet.org/sites/default/files/2026-02/December2025StatisticalRelease.pdf). Read in part.
+  [Link](https://pub.switch.box/ahri_AHRIReleasesDecember_2026). Read in part.
 - EPA, ENERGY STAR Version 5.0 Water Heaters final specification cover memo (July 18, 2022).
-  [Link](https://www.energystar.gov/sites/default/files/asset/document/ENERGY%20STAR%20Version%205.0%20Water%20Heaters%20Final%20Specification%20Cover%20Memo%20Final_0.pdf).
+  [Link](https://pub.switch.box/epa_LetterAnnouncingFinal_2022).
   Read in full; the specification itself was not opened.
 - Rheem, "Demand Response Regulations," RH-DR-Reg-FL-12.25 (Dec. 2025).
-  [Link](https://files.rheem.com/blobazrheem/wp-content/uploads/sites/2/RH-DR-Reg-FL-12.25_Rheem-DR-Regulations.pdf).
+  [Link](https://pub.switch.box/rheem_DemandResponseRegulations_2025).
   Read in full.
 - IRS, "Energy Efficient Home Improvement Credit" (reviewed Apr. 28, 2026).
-  [Link](https://www.irs.gov/credits-deductions/energy-efficient-home-improvement-credit). Read through a summarizing
-  fetch tool.
+  [Link](https://pub.switch.box/irs_EnergyEfficientHome_2026). Read in full (library capture).
 
 **Commentary and news**
 
 - DOE, "Consumer Water Heaters" rulemaking page (updated May 21, 2025).
   [Link](https://www.energy.gov/cmei/buildings/consumer-water-heaters). List of Federal Register actions. Read through a
   summarizing fetch tool; not cited in the body.
-- DOE press release, Apr. 30, 2024.
-  [Link](https://www.energy.gov/articles/doe-finalizes-efficiency-standards-water-heaters-save-americans-over-7-billion-household).
-  Read through a summarizing fetch tool.
+- DOE press release, Apr. 30, 2024. [Link](https://pub.switch.box/doe_DOEFinalizesEfficiency_2024). Read in full
+  (library capture).
 - Public Citizen, "Congressional Review Act Tracker Methodology" (Dec. 12, 2024; updated Jan. 9, 2025).
-  [Link](https://www.citizen.org/news/congressional-review-act-tracker-methodology/). CRA lookback date. Read through a
-  summarizing fetch tool.
+  [Link](https://pub.switch.box/publiccitizen_CongressionalReviewAct_2025). CRA lookback date. Read in full.
 - Utility Dive, May 2, 2024.
-  [Link](https://www.utilitydive.com/news/doe-finalizes-energy-efficiency-rules-residential-water-heaters/714965/).
-  Reactions. Read through a summarizing fetch tool.
+  [Link](https://pub.switch.box/walton_NewWaterHeater_2024).
+  Reactions. Read in full.
 - Inside Climate News, Sept. 16, 2026.
-  [Link](https://insideclimatenews.org/news/16092026/senate-considers-energy-efficiency-reform-act/). S. 5338 hearing.
-  Read through a summarizing fetch tool.
-- Daily Caller, Sept. 8, 2026.
-  [Link](https://dailycaller.com/2026/09/08/trump-amin-department-energy-appliance-rules-chris-wright-mike-lee/). S.
-  5338 status and commercial water heater enforcement policy. Read through a summarizing fetch tool.
-- NAHB, June 11, 2026. [Link](https://www.nahb.org/blog/2026/06/scotus-doe-appliance-decision). Supreme Court order.
-  Read through a summarizing fetch tool.
+  [Link](https://pub.switch.box/dalban_NewBillCould_2026). NEMA's position on
+  S. 5338, by Lauren Dalban. Read in full in the user's browser; the site blocks our server. It paraphrases NEMA's
+  statement rather than quoting it, and quotes ASAP's Andrew deLaski without saying he testified.
+- Daily Caller, Sept. 8, 2026. [Link](https://pub.switch.box/august_ApplianceRulesTrump_2026). S. 5338's status, ASAP's
+  view, and a pointer to DOE's enforcement policy. Read in full (library capture).
+- NAHB, June 11, 2026. [Link](https://pub.switch.box/nahb_SupremeCourtSides_2026). Supreme Court order. Read in full
+  (library capture).
 - Facilities Dive, Apr. 7, 2026.
-  [Link](https://www.facilitiesdive.com/news/energy-stars-move-to-doe-helps-it-escape-proposed-epa-cuts/816791/). ENERGY
-  STAR transfer. Read through a summarizing fetch tool.
+  [Link](https://pub.switch.box/freedman_EnergyStarsMove_2026). ENERGY
+  STAR transfer. Read in full.
 - E&E News, "Water heater titans clash over Biden efficiency rule repeal," Mar. 14, 2025.
   [Link](https://www.eenews.net/articles/water-heater-titans-clash-over-biden-efficiency-rule-repeal-2/). Industry split
   on the tankless repeal (A.O. Smith against, Rinnai for); not cited in the body. Read through a summarizing fetch tool.
@@ -377,21 +386,25 @@ These are our judgments, drawn from the findings above.
 - Drafted by Claude (an AI agent) on December 9, 2026, without human review.
 - The request described the rule as "a forthcoming rule from the Biden administration"; it had been final since May 6,
   2024. The questions in the header are stated as answered.
-- **Citations are footnotes, but no source is in the library yet.** Each source's first footnote is marked
-  `[not yet in library]` and links to the original URL. Pinpoints for the documents we downloaded (the Federal Register
-  documents, both CRS reports, the Senate draft, NEEA, ACEEE, AHRI, EPA and Rheem) were checked by searching each PDF's
-  text for the cited words or numbers; that check corrected several page cites from the first draft. The CalMTA
-  pinpoints and everything from web pages were not rechecked. Before the memo is marked Final, its sources should be
-  ingested and the footnotes changed to short links, citation keys and `just sources-cite` pinpoints.
+- **Citations.** All 31 cited sources are in the library, under Zotero's `Memos >
+  2026-12-09_doe_water_heater_standard` collection; their footnotes link to short links and end with citation keys.
+  The only citation without one is the Federal Register API search, which is a query, not a document. Pinpoints were
+  checked against the library extracts with `just sources-cite`, which corrected several (the external power supplies
+  proposal's page, CRS R49321's pages on H.R. 4626, CalMTA's table and figure, and seven pinpoints in the final rule).
+  Four web pages (Inside Climate News, Public Citizen, Utility Dive, Facilities Dive) block our server or showed it a
+  bot check; their extracts hold the text read from the live page in the user's Chrome, with no capture of the page
+  in Zotero.
 - Sources searched: the Federal Register (API, all DOE documents since January 20, 2025), the Unified Agenda, CRS,
   state rule texts, DOE, EPA, NEEA, ACEEE, CalMTA, AHRI, manufacturer documents, and news. The full final rule (169
   pages) was downloaded and read in the sections cited; DOE's technical support document was not opened.
-- Several web pages were read through a fetch tool that returns a model-written summary, not the page text; those
-  are marked "read through a summarizing tool" in the footnotes and Sources. Quotes from them (Inside Climate News,
-  NAHB, Utility Dive) should be checked against the page before reuse.
+- Several web pages were first read through a fetch tool that returns a model-written summary, not the page text.
+  All of those the memo cites were later read in full, in the library or through the user's Chrome, and the memo was
+  corrected where they differed (NEMA is paraphrased by Inside Climate News, not quoted; ASAP did not testify). Two
+  uncited pages (DOE's rulemaking page, E&E News) remain read only as summaries.
 - Positions from the 2023 comments are cited to DOE's summary of them in the final rule, not to the comments
   themselves.
-- Could not reach: ASAP's site (blocked the server, HTTP 403), the Spring 2026 Unified Agenda, CalMTA's market
+- Could not reach: ASAP's site (blocked the server, HTTP 403), a Spring 2026 Unified Agenda entry (reginfo.gov lists
+  RIN 1904-AG13 only in publication 202510), CalMTA's market
   characterization report (link returned 404), NEEA's flexible-load white paper and the AHRI 1430 standard (both
   returned web pages instead of PDFs), federal court dockets.
 - Patterns used: key numbers (Table 1), key provisions (Table 2), evidence-and-agreement grid (Table 3), glossary
@@ -400,12 +413,11 @@ These are our judgments, drawn from the findings above.
 - No sections were added beyond the questions asked. "When it kicks in" was split out of the second question so each
   part of it has its own answer-first section. The search for DOE actions was limited to the Federal Register and
   the Fall 2025 Unified Agenda; DOE press releases after May 2025 were not reviewed one by one.
-- The candidate sources and a purpose note are saved in the scratch inbox
-  (`~/.cache/switchbox_sources/inbox/2026-12-09_doe_water_heater/`); nothing was ingested.
 - Where a reviewer should look: the CRA lookback date (Public Citizen, not the Senate Parliamentarian directly); the
   claim that DOE has not targeted the rule, which rests on searches of the Federal Register and one regulatory agenda;
-  the New York and Colorado port dates, which come only from Rheem; S. 5338's number and introduction date, which come
-  only from news coverage; and the commercial water heater enforcement policy, known only through news coverage.
+  the New York and Colorado port dates, which come only from Rheem; NEMA's position, known only through Inside Climate
+  News's paraphrase of its statement; and the share of lowboy buyers facing net costs, which the rule gives as both 77%
+  and 56%.
 
 ## Appendix A: Glossary
 
@@ -456,228 +468,264 @@ These are our judgments, drawn from the findings above.
 | National Propane Gas Association, American Public Gas Association, American Gas Association and Rinnai; Tennessee Attorney General | Objected in 2023 comments                                                           | The gas groups: DOE ignored grid strain from added electric load and favored electric over gas. Tennessee: the rule intrudes on the states[^c-gas]             |
 | Trump DOE                                                                                                                          | Change the process for future standards; has not targeted this rule                 | Consumer choice; standards that are not economically justified[^c-doe]                                                                                         |
 | House Energy and Commerce majority; Sen. Mike Lee (chair, Senate Energy and Natural Resources)                                     | Amend EPCA to let DOE revoke or loosen standards and set minimum savings thresholds | DOE "has acted beyond the scope of its statutory authority," especially under Biden (H.Rept. 119-470, as quoted by CRS)[^c-congress]                           |
-| National Electrical Manufacturers Association                                                                                      | Keep anti-backsliding                                                               | Easier repeal "could… strand manufacturer investments"[^c-nema]                                                                                                |
+| National Electrical Manufacturers Association                                                                                      | Keep anti-backsliding                                                               | Easier repeal could limit consumers' bill savings and strand manufacturer investments (as Inside Climate News reports it)[^c-nema]                             |
 
 Our read of where the momentum lies is at the end of the "policy circles" section.
 
 [^t1-date]: U.S. Department of Energy, [_Energy Conservation Program: Energy Conservation Standards for Consumer Water
-    Heaters_](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf), final rule, 89 Fed. Reg. 37778
-    (May 6, 2024) [not yet in library].
+    Heaters_](https://pub.switch.box/doe_EnergyConservationProgram_2024), final rule, 89 Fed. Reg. 37778 (May 6, 2024)
+    [@doe_EnergyConservationProgram_2024].
 
-[^t1-uef]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37780 (standards),
-    37834 (resistance maximum).
+[^t1-uef]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37780 (standards), 37834
+    (resistance maximum) [@doe_EnergyConservationProgram_2024]
 
-[^t1-share]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37898.
+[^t1-share]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37898
+    [@doe_EnergyConservationProgram_2024]
 
-[^t1-cost]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37892 tbl. V.8.
+[^t1-cost]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37892 tbl. V.8
+    [@doe_EnergyConservationProgram_2024]
 
 [^t1-opcost]: _Id._
 
-[^t1-netcost]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37892 tbl.
-    V.9 (34.7%); _see also id._ at 37917.
+[^t1-netcost]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37892 tbl. V.9 (34.7%)
+    [@doe_EnergyConservationProgram_2024]; _see also id._ at 37917.
 
-[^t1-ship]: Air-Conditioning, Heating, and Refrigeration Institute, [December 2025 shipment release](https://www.ahrinet.org/sites/default/files/2026-02/December2025StatisticalRelease.pdf), at 1 (Feb. 13,
-    2026) (5,028,226 units) [not yet in library].
+[^t1-ship]: Air-Conditioning, Heating, and Refrigeration Institute, [_AHRI Releases December 2025 U.S. Heating and
+    Cooling Equipment Shipment Data_](https://pub.switch.box/ahri_AHRIReleasesDecember_2026), at 1 (Feb. 13, 2026)
+    (residential electric storage water heaters, 5,028,226 units) [@ahri_AHRIReleasesDecember_2026].
 
-[^press]: U.S. Department of Energy, [press release announcing the final water heater
-    standards](https://www.energy.gov/articles/doe-finalizes-efficiency-standards-water-heaters-save-americans-over-7-billion-household)
-    (Apr. 30, 2024) (read through a summarizing tool) [not yet in library].
+[^press]: U.S. Department of Energy, [_DOE Finalizes Efficiency Standards for Water Heaters to Save Americans Over $7
+    Billion on Household Utility Bills Annually_](https://pub.switch.box/doe_DOEFinalizesEfficiency_2024), press
+    release (Apr. 30, 2024) [@doe_DOEFinalizesEfficiency_2024].
 
-[^fr-dates]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37778.
+[^fr-dates]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37778
+    [@doe_EnergyConservationProgram_2024]
 
-[^fr-exceptions]: _Id._ at 37780, 37820–37822.
+[^fr-exceptions]: _Id._ at 37780–37781, 37820–37822.
 
 [^fr-eeia]: _Id._ at 37806 (Energy Efficiency Improvement Act of 2015, Pub. L. 114-11).
 
 [^fr-grid-ship]: _Id._ at 37820 n.35 ("about 15 thousand shipments of grid-enabled water heaters in 2021").
 
-[^neea-gas]: Northwest Energy Efficiency Alliance, Hot Water Solutions, [fact sheet on the DOE residential water heater
-    final
-    rule](https://hotwatersolutionsnw.org/wp-content/uploads/2024/11/HWS-DOE-HPWH-InfoSheet-Distributor-1124-DIGITAL-1.pdf),
-    Distributors Version 2.0, at 3 (Nov. 2024) [not yet in library].
+[^neea-gas]: Northwest Energy Efficiency Alliance, [_Department of Energy Residential Water Heater Final
+    Rule_](https://pub.switch.box/neea_DepartmentEnergyResidential_2024), Hot Water Solutions fact sheet for
+    distributors, at 3 (Nov. 2024) [@neea_DepartmentEnergyResidential_2024].
 
-[^fr-max-uef]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37834.
+[^fr-max-uef]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37834
+    [@doe_EnergyConservationProgram_2024]
 
-[^neea-third]: [NEEA fact sheet](https://hotwatersolutionsnw.org/wp-content/uploads/2024/11/HWS-DOE-HPWH-InfoSheet-Distributor-1124-DIGITAL-1.pdf)
-    at 6.
+[^neea-third]: [NEEA fact sheet](https://pub.switch.box/neea_DepartmentEnergyResidential_2024) at 6
+    [@neea_DepartmentEnergyResidential_2024]
 
-[^neea-table]: _Id._ at 2 (summarizing the standards in the [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37780).
+[^neea-table]: _Id._ at 2 (summarizing [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at
+    37780 [@doe_EnergyConservationProgram_2024]).
 
-[^neea-2010]: [NEEA fact sheet](https://hotwatersolutionsnw.org/wp-content/uploads/2024/11/HWS-DOE-HPWH-InfoSheet-Distributor-1124-DIGITAL-1.pdf)
-    at 4.
+[^neea-2010]: [NEEA fact sheet](https://pub.switch.box/neea_DepartmentEnergyResidential_2024) at 4
+    [@neea_DepartmentEnergyResidential_2024]
 
 [^neea-tp]: _Id._ at 4–5.
 
-[^fr-tsl3]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37915, 37917.
+[^fr-tsl3]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37916–37917
+    [@doe_EnergyConservationProgram_2024]
 
-[^fr-joint]: _Id._ at 37790 & n.14 (the October 21, 2022 recommendation, and Bradford White's withdrawal), 37791–37792
-    tbl. II.3 (the signatories), 37917–37918 (the adopted level).
+[^fr-joint]: _Id._ at 37790 & n.14 (the October 21, 2022 recommendation, and Bradford White's withdrawal), 37792 tbl.
+    II.3 (the signatories), 37917–37918 (the adopted level, with "minor differences" for small tanks).
 
-[^neea-stock]: [NEEA fact sheet](https://hotwatersolutionsnw.org/wp-content/uploads/2024/11/HWS-DOE-HPWH-InfoSheet-Distributor-1124-DIGITAL-1.pdf)
-    at 4.
+[^neea-stock]: [NEEA fact sheet](https://pub.switch.box/neea_DepartmentEnergyResidential_2024) at 4
+    [@neea_DepartmentEnergyResidential_2024]
 
-[^pc-cra]: Public Citizen, [Congressional Review Act Tracker
-    Methodology](https://www.citizen.org/news/congressional-review-act-tracker-methodology/) (Dec. 12, 2024; updated
-    Jan. 9, 2025) (read through a summarizing tool) [not yet in library].
+[^pc-cra]: Public Citizen, [_Congressional Review Act Tracker
+    Methodology_](https://pub.switch.box/publiccitizen_CongressionalReviewAct_2025) (Dec. 12, 2024; updated Jan. 9,
+    2025)
+    [@publiccitizen_CongressionalReviewAct_2025].
 
-[^crs-cra]: Congressional Research Service, [_Reforming the Energy Policy and Conservation Act: Balancing Costs and
-    Benefits and Curating the Law's Energy
-    Standards_](https://www.congress.gov/crs_external_products/R/PDF/R49321/R49321.1.pdf), R49321, at 4 n.23, 5 tbl. 1
-    (Aug. 24, 2026) [not yet in library]; U.S. Department of Energy, [_Energy Conservation Program: Energy Conservation
-    Standards for Consumer Gas-Fired Instantaneous Water
-    Heaters_](https://www.govinfo.gov/content/pkg/FR-2025-05-20/pdf/2025-09030.pdf), final rule; withdrawal, 90 Fed.
-    Reg. 21390, at 21390–21391 (May 20, 2025) [not yet in library].
+[^crs-cra]: Martin C. Offutt, Congressional Research Service, [_Reforming the Energy Policy and Conservation Act:
+    Balancing Costs and Benefits and Curating the Law's Energy
+    Standards_](https://pub.switch.box/offutt_ReformingEnergyPolicy_2026), R49321, at 4 & n.23, 5 tbl. 1 (Aug. 24,
+    2026) [@offutt_ReformingEnergyPolicy_2026]; U.S. Department of Energy, [_Energy Conservation Program: Energy
+    Conservation Standards for Consumer Gas-Fired Instantaneous Water
+    Heaters_](https://pub.switch.box/doe_EnergyConservationProgram_2025a), final rule; withdrawal, 90 Fed. Reg. 21390,
+    at 21390–21391 (May 20, 2025) [@doe_EnergyConservationProgram_2025a].
 
-[^epca-ab]: 42 U.S.C. § 6295(o)(1), _quoted in_ [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37787.
+[^epca-ab]: 42 U.S.C. § 6295(o)(1), _quoted in_ [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37787 [@doe_EnergyConservationProgram_2024].
 
-[^lsb-abraham]: Congressional Research Service, [_Federal Energy Efficiency Standards Program: Background and Recent
-    Developments_](https://www.congress.gov/crs_external_products/LSB/PDF/LSB11372/LSB11372.1.pdf), Legal Sidebar
-    LSB11372, at 3 (Sept. 25, 2025) (discussing _NRDC v. Abraham_, 355 F.3d 179 (2d Cir. 2004)) [not yet in library].
+[^lsb-abraham]: Adam Vann, Congressional Research Service, [_Federal Energy Efficiency Standards Program: Background
+    and Recent Developments_](https://pub.switch.box/vann_FederalEnergyEfficiency_2025), Legal Sidebar LSB11372, at 3
+    (Sept. 25, 2025) (discussing _NRDC v. Abraham_, 355 F.3d 179 (2d Cir. 2004)) [@vann_FederalEnergyEfficiency_2025].
 
 [^eps-theory]: U.S. Department of Energy, [_Energy Conservation Program: Energy Conservation Standards for External
-    Power Supplies_](https://www.govinfo.gov/content/pkg/FR-2025-05-16/pdf/2025-08587.pdf), proposed rule, 90 Fed. Reg.
-    20899, at 20900–20901 (May 16, 2025) [not yet in library].
+    Power Supplies_](https://pub.switch.box/doe_EnergyConservationProgram_2025), proposed rule, 90 Fed. Reg. 20899, at
+    20901 (May 16, 2025) [@doe_EnergyConservationProgram_2025].
 
-[^fr-statutory]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37790 (the
-    statutory energy factor, 0.95 − 0.00132 × rated volume; our arithmetic for 40 and 50 gallons).
+[^fr-statutory]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37790
+    [@doe_EnergyConservationProgram_2024] (the statutory energy factor, 0.95 − 0.00132 × rated volume; our arithmetic
+    for 40 and 50 gallons).
 
-[^fr-api]: Federal Register, [API search of DOE documents](https://www.federalregister.gov/api/v1/documents.json), Jan.
-    20, 2025 – Dec. 9, 2026, terms "water heater(s)" and "energy conservation standards" (accessed Dec. 9, 2026) [not
-    yet in library]. The external power supplies proposal is one of the May 16, 2025 rollbacks; _see_ [CRS R49321](https://www.congress.gov/crs_external_products/R/PDF/R49321/R49321.1.pdf) at 6.
+[^fr-api]: Federal Register, [API search of DOE documents](https://www.federalregister.gov/api/v1/documents.json),
+    Jan. 20, 2025 – Dec. 9, 2026, terms "water heater(s)" and "energy conservation standards" (accessed Dec. 9, 2026)
+    (a search, not a document; not in the library). The external power supplies proposal is one of the May 16, 2025 rollbacks; _see_ [CRS R49321](https://pub.switch.box/offutt_ReformingEnergyPolicy_2026) at 6 n.30 [@offutt_ReformingEnergyPolicy_2026].
 
-[^ua]: Office of Information and Regulatory Affairs, [Unified Agenda, Fall 2025](https://www.reginfo.gov/public/do/XMLViewFileAction?f=REGINFO_RIN_DATA_202510.xml), DOE entries, RIN 1904-AG13
-    (accessed Dec. 9, 2026) [not yet in library].
+[^ua]: Office of Information and Regulatory Affairs, [_Regulations Review for Consumer Product Energy Conservation
+    Standards and Test Procedures (RIN 1904-AG13)_](https://pub.switch.box/oira_RegulationsReviewConsumer_2025),
+    Unified Agenda, Fall 2025 (timetable: proposed rule "07/00/2026"; accessed Dec. 9, 2026)
+    [@oira_RegulationsReviewConsumer_2025].
 
-[^zbr]: U.S. Department of Energy, [_Zero-Based Regulating_](https://www.govinfo.gov/content/pkg/FR-2026-05-29/pdf/2026-10727.pdf), direct final rule, 91 Fed.
-    Reg. 31869, at 31870 (May 29, 2026) (listing the parts of title 10 it sets to expire; part 430, which holds the
-    appliance standards, is not among them) [not yet in library], _withdrawn_, 91 Fed. Reg. 42337 (July 9, 2026).
+[^zbr]: U.S. Department of Energy, [_Zero-Based Regulating_](https://pub.switch.box/doe_ZeroBasedRegulating_2026),
+    direct final rule, 91 Fed. Reg. 31869, at 31870 (May 29, 2026) (listing the parts of title 10 it sets to expire;
+    part 430, which holds the appliance standards, is not among them) [@doe_ZeroBasedRegulating_2026].
 
-[^lsb-60]: [CRS LSB11372](https://www.congress.gov/crs_external_products/LSB/PDF/LSB11372/LSB11372.1.pdf) at 3.
+[^zbr-w]: U.S. Department of Energy, [_Zero-Based Regulating: Withdrawal of Direct Final
+    Rule_](https://pub.switch.box/doe_ZeroBasedRegulatingWithdrawal_2026), 91 Fed. Reg. 42337, at 42337–42338 (July 9,
+    2026) (citing the parallel proposed rule, 91 Fed. Reg. 31985 (May 29, 2026))
+    [@doe_ZeroBasedRegulatingWithdrawal_2026].
+
+[^lsb-60]: [CRS LSB11372](https://pub.switch.box/vann_FederalEnergyEfficiency_2025) at 3
+    [@vann_FederalEnergyEfficiency_2025].
 
 [^gas-targets]: U.S. Department of Energy, [_Energy Conservation Program: Notification of Petition for
-    Rulemaking_](https://www.govinfo.gov/content/pkg/FR-2026-04-27/pdf/2026-08145.pdf), 91 Fed. Reg. 22477 (Apr. 27,
-    2026) [not yet in library]; U.S. Senate Committee on Energy and Natural Resources, [Energy Efficiency Reform Act of 2026](https://energy.senate.gov/services/files/78BA69CF-8892-414D-9718-8EEA2DA199EE), committee-posted draft
-    (ELT26805), § 2(f), at 4:17–5:3 [not yet in library].
+    Rulemaking_](https://pub.switch.box/doe_EnergyConservationProgram_2026), 91 Fed. Reg. 22477 (Apr. 27, 2026)
+    [@doe_EnergyConservationProgram_2026]; [_Energy Efficiency Reform Act of 2026_](https://pub.switch.box/ussenate_EnergyEfficiencyReform_2026), S. 5338, 119th Cong. § 2(f), at 4:17–5:3 (as
+    introduced, Aug. 6, 2026) [@ussenate_EnergyEfficiencyReform_2026].
 
-[^fr-lcc]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37892 tbls.
-    V.8–V.9.
+[^fr-lcc]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37892 tbls. V.8–V.9
+    [@doe_EnergyConservationProgram_2024]
 
 [^fr-npv]: _Id._ at 37782.
 
 [^fr-conversion]: _Id._ at 37897–37898.
 
-[^ahri]: [AHRI December 2025 release](https://www.ahrinet.org/sites/default/files/2026-02/December2025StatisticalRelease.pdf) at 1.
+[^ahri]: [AHRI December 2025 release](https://pub.switch.box/ahri_AHRIReleasesDecember_2026) at 1
+    [@ahri_AHRIReleasesDecember_2026].
 
-[^fig1]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37781 tbl. I.2.
+[^fig1]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37781 tbl. I.2
+    [@doe_EnergyConservationProgram_2024]
 
 [^t3-doe-energy]: _Id._ at 37892 tbl. V.8 (first-year operating cost $340 → $171).
 
-[^t3-aceee-half]: American Council for an Energy-Efficient Economy, [_Demand Flexibility of Water Heaters_](https://www.aceee.org/sites/default/files/pdfs/demand_flexibility_of_water_heaters_-_encrypt.pdf), at 3
-    (Aug. 2023) [not yet in library].
+[^t3-aceee-half]: American Council for an Energy-Efficient Economy, [_Demand Flexibility of Water Heaters_](https://pub.switch.box/aceee_DemandFlexibilityWater_2023), at 3 (Aug. 2023)
+    [@aceee_DemandFlexibilityWater_2023].
 
-[^t3-neea-third]: [NEEA fact sheet](https://hotwatersolutionsnw.org/wp-content/uploads/2024/11/HWS-DOE-HPWH-InfoSheet-Distributor-1124-DIGITAL-1.pdf)
-    at 6.
+[^t3-neea-third]: [NEEA fact sheet](https://pub.switch.box/neea_DepartmentEnergyResidential_2024) at 6
+    [@neea_DepartmentEnergyResidential_2024]
 
-[^t3-doe-share]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37898.
+[^t3-doe-share]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37898
+    [@doe_EnergyConservationProgram_2024]
 
-[^t3-neea-share]: [NEEA fact sheet](https://hotwatersolutionsnw.org/wp-content/uploads/2024/11/HWS-DOE-HPWH-InfoSheet-Distributor-1124-DIGITAL-1.pdf)
-    at 2.
+[^t3-neea-share]: [NEEA fact sheet](https://pub.switch.box/neea_DepartmentEnergyResidential_2024) at 2
+    [@neea_DepartmentEnergyResidential_2024]
 
-[^t3-calmta-share]: California Market Transformation Administrator, [_Residential Heat Pump Water Heating Market
-    Transformation Initiative, Appendix
-    B_](https://calmta.org/wp-content/uploads/2025/09/Residential-HPWH-Appendix-B-062326.pdf), at 16 (June 23, 2026)
-    [not yet in library].
+[^t3-calmta-share]: Karen Horkitz, Isaac Schultz & Tom Bougher, California Market Transformation Administrator,
+    [_Residential Heat Pump Water Heating Market Transformation Initiative, Appendix B: Market Forecasting &
+    Cost-Effectiveness Modeling Approach_](https://pub.switch.box/horkitz_ResidentialHeatPump_2026), at 9 fig. 1 (June
+    23, 2026) (heat pump share of all California water heater replacements, gas and electric, about 6% in 2028 and
+    about 30% in 2030, read from the chart) [@horkitz_ResidentialHeatPump_2026].
 
-[^t3-neea-price]: [NEEA fact sheet](https://hotwatersolutionsnw.org/wp-content/uploads/2024/11/HWS-DOE-HPWH-InfoSheet-Distributor-1124-DIGITAL-1.pdf)
-    at 5.
+[^t3-neea-price]: [NEEA fact sheet](https://pub.switch.box/neea_DepartmentEnergyResidential_2024) at 5
+    [@neea_DepartmentEnergyResidential_2024]
 
-[^t3-calmta-price]: [CalMTA Appendix B](https://calmta.org/wp-content/uploads/2025/09/Residential-HPWH-Appendix-B-062326.pdf) at 27.
+[^t3-calmta-price]: [CalMTA Appendix B](https://pub.switch.box/horkitz_ResidentialHeatPump_2026) at 27
+    [@horkitz_ResidentialHeatPump_2026]
 
-[^t3-dr]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37799
-    (summarizing the comments of NEEA, NRECA, Armada and the Electric Cooperatives of South Carolina).
+[^t3-dr]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37799
+    [@doe_EnergyConservationProgram_2024] (summarizing the comments of NEEA, NRECA, Armada and the Electric
+    Cooperatives of South Carolina).
 
-[^neea-18]: [NEEA fact sheet](https://hotwatersolutionsnw.org/wp-content/uploads/2024/11/HWS-DOE-HPWH-InfoSheet-Distributor-1124-DIGITAL-1.pdf)
-    at 1.
+[^neea-18]: [NEEA fact sheet](https://pub.switch.box/neea_DepartmentEnergyResidential_2024) at 1
+    [@neea_DepartmentEnergyResidential_2024]
 
-[^calmta-share]: [CalMTA Appendix B](https://calmta.org/wp-content/uploads/2025/09/Residential-HPWH-Appendix-B-062326.pdf) at 15.
+[^calmta-share]: [CalMTA Appendix B](https://pub.switch.box/horkitz_ResidentialHeatPump_2026) at 15 tbl. 4
+    [@horkitz_ResidentialHeatPump_2026]
 
-[^irs]: Internal Revenue Service, [Energy Efficient Home Improvement
-    Credit](https://www.irs.gov/credits-deductions/energy-efficient-home-improvement-credit) (reviewed Apr. 28, 2026)
-    (read through a summarizing tool) [not yet in library].
+[^irs]: Internal Revenue Service, [_Energy Efficient Home Improvement
+    Credit_](https://pub.switch.box/irs_EnergyEfficientHome_2026) (last reviewed Apr. 28, 2026)
+    [@irs_EnergyEfficientHome_2026].
 
-[^fr-port]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37819.
+[^fr-port]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37819
+    [@doe_EnergyConservationProgram_2024]
 
 [^fr-hightemp]: _Id._ at 37799, 37932–37933.
 
-[^aceee-cta]: [ACEEE, _Demand Flexibility of Water
-    Heaters_](https://www.aceee.org/sites/default/files/pdfs/demand_flexibility_of_water_heaters_-_encrypt.pdf) at 3–4.
+[^aceee-cta]: [ACEEE, _Demand Flexibility of Water Heaters_](https://pub.switch.box/aceee_DemandFlexibilityWater_2023)
+    at 3–4 [@aceee_DemandFlexibilityWater_2023]
 
 [^aceee-1430]: _Id._ at 4.
 
-[^fr-estar]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37799, 37819.
+[^fr-estar]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37799, 37819
+    [@doe_EnergyConservationProgram_2024]
 
-[^epa-memo]: U.S. Environmental Protection Agency, [ENERGY STAR Version 5.0 Water Heaters final specification cover
-    memo](https://www.energystar.gov/sites/default/files/asset/document/ENERGY%20STAR%20Version%205.0%20Water%20Heaters%20Final%20Specification%20Cover%20Memo%20Final_0.pdf),
-    at 2 (July 18, 2022) [not yet in library].
+[^epa-memo]: U.S. Environmental Protection Agency, [_Letter Announcing the Final Version 5.0 ENERGY STAR Water Heater
+    Specification_](https://pub.switch.box/epa_LetterAnnouncingFinal_2022), at 2 (July 18, 2022)
+    [@epa_LetterAnnouncingFinal_2022].
 
-[^fd]: Facilities Dive, [article on ENERGY STAR's move to DOE](https://www.facilitiesdive.com/news/energy-stars-move-to-doe-helps-it-escape-proposed-epa-cuts/816791/) (Apr.
-    7, 2026) (read through a summarizing tool) [not yet in library].
+[^fd]: Robert Freedman, [_Energy Star's Move to DOE Helps It Escape Proposed EPA
+    Cuts_](https://pub.switch.box/freedman_EnergyStarsMove_2026), Facilities Dive (Apr. 7, 2026) [@freedman_EnergyStarsMove_2026].
 
-[^wsr]: Wash. Dep't of Commerce, [WSR 26-05-066](https://lawfilesext.leg.wa.gov/law/wsr/2026/05/26-05-066.htm),
-    amending WAC 194-24-180 (Feb. 17, 2026) [not yet in library].
+[^wsr]: Wash. State Dep't of Commerce, [_WSR 26-05-066: Permanent Rules, Electric Storage Water Heaters (WAC
+    194-24-180)_](https://pub.switch.box/wacommerce_WSR2605066Permanent_2026) (filed Feb. 17, 2026, effective Mar. 20,
+    2026) [@wacommerce_WSR2605066Permanent_2026].
 
-[^oar]: Or. Admin. R.
-    [330-092-0015(16)](https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=1103) (read
-    through a summarizing tool) [not yet in library].
+[^oar]: Or. Admin. R. 330-092-0015(16), 330-092-0020(16), in Oregon Department of Energy, [_Chapter 330, Division 92:
+    Minimum Energy Efficiency Standards for State-Regulated Appliances and
+    Equipment_](https://pub.switch.box/odoe_Chapter330Division_2023) (accessed Dec. 9, 2026)
+    [@odoe_Chapter330Division_2023].
 
-[^rheem]: Rheem, [_Demand Response Regulations_](https://files.rheem.com/blobazrheem/wp-content/uploads/sites/2/RH-DR-Reg-FL-12.25_Rheem-DR-Regulations.pdf),
-    RH-DR-Reg-FL-12.25, at 1 (Dec. 2025) [not yet in library].
+[^rheem]: Rheem Manufacturing Company, [_Demand Response Regulations_](https://pub.switch.box/rheem_DemandResponseRegulations_2025), RH-DR-Reg-FL-12.25, at 1 (Dec. 2025)
+    [@rheem_DemandResponseRegulations_2025].
 
 [^aceee-bill]: [ACEEE, _Demand Flexibility of Water
-    Heaters_](https://www.aceee.org/sites/default/files/pdfs/demand_flexibility_of_water_heaters_-_encrypt.pdf) at 5.
+    Heaters_](https://pub.switch.box/aceee_DemandFlexibilityWater_2023) at 5 [@aceee_DemandFlexibilityWater_2023]
 
 [^aceee-gw]: _Id._ at 6.
 
 [^aceee-hw]: _Id._ at 4.
 
-[^fr-pilot]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37799.
+[^fr-pilot]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37799
+    [@doe_EnergyConservationProgram_2024]
 
 [^fr-120v]: _Id._ at 37798.
 
-[^fr-comments]: _Id._ at 37796 (Tennessee), 37797–37800 (the others).
+[^fr-comments]: _Id._ at 37795 (the efficiency advocates and Rheem), 37796 (Tennessee), 37797–37800 (the others).
 
-[^crs-hr4626]: [CRS R49321](https://www.congress.gov/crs_external_products/R/PDF/R49321/R49321.1.pdf) at summary, 12,
-    17.
+[^crs-hr4626]: [CRS R49321](https://pub.switch.box/offutt_ReformingEnergyPolicy_2026) at 12, 17
+    [@offutt_ReformingEnergyPolicy_2026]
 
-[^s5338-intro]: Daily Caller, [article on the Senate bill and DOE appliance
-    rules](https://dailycaller.com/2026/09/08/trump-amin-department-energy-appliance-rules-chris-wright-mike-lee/)
-    (Sept. 8, 2026) (read through a summarizing tool) [not yet in library]. The committee-posted draft leaves the bill
-    number blank.
+[^s5338-intro]: [S. 5338](https://pub.switch.box/ussenate_EnergyEfficiencyReform_2026) at 1
+    [@ussenate_EnergyEfficiencyReform_2026]
 
-[^bill-s6]: [Energy Efficiency Reform Act of 2026, committee
-    draft](https://energy.senate.gov/services/files/78BA69CF-8892-414D-9718-8EEA2DA199EE) § 6, at 8:5–23.
+[^bill-s6]: [S. 5338](https://pub.switch.box/ussenate_EnergyEfficiencyReform_2026) § 6, at 8:5–23
+    [@ussenate_EnergyEfficiencyReform_2026]
 
 [^bill-s2f]: _Id._ § 2(f), at 4:17–5:3.
 
-[^icn]: Inside Climate News, [article on the Senate hearing on the Energy Efficiency Reform
-    Act](https://insideclimatenews.org/news/16092026/senate-considers-energy-efficiency-reform-act/) (Sept. 16, 2026)
-    (read through a summarizing tool) [not yet in library].
+[^doe-testimony]: Alex Fitzsimmons, Associate Deputy Secretary of Energy, [_Testimony Before the Committee on Energy
+    and Natural Resources, United States Senate_](https://pub.switch.box/fitzsimmons_TestimonyAlexFitzsimmons_2026),
+    at 2 (Sept. 16, 2026) [@fitzsimmons_TestimonyAlexFitzsimmons_2026].
+
+[^icn]: Simon August, [_The Appliance Rules the Trump Administration Is Trying to Kill, and What It Means for Your
+    Kitchen_](https://pub.switch.box/august_ApplianceRulesTrump_2026), Daily Caller (Sept. 8, 2026) ("no reported
+    action since the Senate referred it to his committee") [@august_ApplianceRulesTrump_2026]; U.S. Senate Committee
+    on Energy and Natural Resources, [_Business Meeting to Consider Pending
+    Legislation_](https://pub.switch.box/senateenr_BusinessMeetingConsider_2026) (Sept. 30, 2026)
+    [@senateenr_BusinessMeetingConsider_2026]; U.S. Senate Committee on Energy and Natural Resources, [_Business Meeting
+    to Consider Nominations and Pending Legislation_](https://pub.switch.box/senateenr_BusinessMeetingConsider_2026a)
+    (Dec. 1, 2026) [@senateenr_BusinessMeetingConsider_2026a].
 
 [^process]: U.S. Department of Energy, [_Energy Conservation Program: Procedures, Interpretations, and Policies for
-    Consideration of New or Revised Energy Conservation Standards and Test Procedures for Consumer Products and Certain
-    Commercial/Industrial Equipment_](https://www.govinfo.gov/content/pkg/FR-2026-07-07/pdf/2026-13674.pdf), proposed
-    rule, 91 Fed. Reg. 42034 (July 7, 2026) [not yet in library].
+    Consideration of New or Revised Energy Conservation Standards and Test Procedures for Consumer Products and
+    Certain Commercial/Industrial Equipment_](https://pub.switch.box/doe_EnergyConservationProgram_2026a), proposed
+    rule, 91 Fed. Reg. 42034 (July 7, 2026) [@doe_EnergyConservationProgram_2026a].
 
-[^nahb]: National Association of Home Builders, [blog post on the Supreme Court's appliance
-    decision](https://www.nahb.org/blog/2026/06/scotus-doe-appliance-decision) (June 11, 2026) (read through a
-    summarizing tool) [not yet in library].
+[^nahb]: National Association of Home Builders, [_Supreme Court Sides Against DOE Appliance
+    Overreach_](https://pub.switch.box/nahb_SupremeCourtSides_2026) (June 11, 2026) [@nahb_SupremeCourtSides_2026].
 
-[^dc]: [Daily Caller](https://dailycaller.com/2026/09/08/trump-amin-department-energy-appliance-rules-chris-wright-mike-lee/)
-    (Sept. 8, 2026).
+[^dc]: U.S. Department of Energy, [_Enforcement Policy Statement: Commercial Water
+    Heaters_](https://pub.switch.box/doe_EnforcementPolicyStatement_2026), at 1 (May 5, 2026)
+    [@doe_EnforcementPolicyStatement_2026]; _see also_ [Daily Caller](https://pub.switch.box/august_ApplianceRulesTrump_2026) [@august_ApplianceRulesTrump_2026].
 
-[^b-1990]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37806.
+[^b-1990]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37806
+    [@doe_EnergyConservationProgram_2024]
 
-[^b-2015]: _Id._
+[^b-2015]: _Id._ (the compliance date); _id._ at 37822 (heat pump levels above 55 gallons).
 
 [^b-eeia]: _Id._
 
@@ -688,51 +736,61 @@ Our read of where the momentum lies is at the end of the "policy circles" sectio
 [^b-joint]: _Id._
 
 [^b-tp]: Energy Conservation Program: Test Procedure for Consumer Water Heaters, 88 Fed. Reg. 40406 (June 21, 2023),
-    _cited in_ [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37803.
+    _cited in_ [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37803
+    [@doe_EnergyConservationProgram_2024].
 
-[^b-nopr]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37790.
+[^b-nopr]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37790
+    [@doe_EnergyConservationProgram_2024]
 
 [^b-final]: _Id._ at 37778.
 
-[^b-tankless]: [CRS R49321](https://www.congress.gov/crs_external_products/R/PDF/R49321/R49321.1.pdf) at 5 tbl. 1.
+[^b-tankless]: [CRS R49321](https://pub.switch.box/offutt_ReformingEnergyPolicy_2026) at 5 tbl. 1
+    [@offutt_ReformingEnergyPolicy_2026]
 
-[^b-cra]: _Id._; [DOE withdrawal](https://www.govinfo.gov/content/pkg/FR-2025-05-20/pdf/2025-09030.pdf), 90 Fed. Reg.
-    at 21390–21391.
+[^b-cra]: _Id._; [DOE withdrawal](https://pub.switch.box/doe_EnergyConservationProgram_2025a), 90 Fed. Reg. at 21391
+    [@doe_EnergyConservationProgram_2025a].
 
-[^b-rollbacks]: [Federal Register API search](https://www.federalregister.gov/api/v1/documents.json); [DOE external power supplies proposal](https://www.govinfo.gov/content/pkg/FR-2025-05-16/pdf/2025-08587.pdf), 90 Fed. Reg. at
-    20899.
+[^b-rollbacks]: [Federal Register API search](https://www.federalregister.gov/api/v1/documents.json); [DOE external power supplies proposal](https://pub.switch.box/doe_EnergyConservationProgram_2025), 90 Fed. Reg. at 20899
+    [@doe_EnergyConservationProgram_2025].
 
-[^b-hr4626]: [CRS R49321](https://www.congress.gov/crs_external_products/R/PDF/R49321/R49321.1.pdf) at 4, 12.
+[^b-hr4626]: [CRS R49321](https://pub.switch.box/offutt_ReformingEnergyPolicy_2026) at 4, 12
+    [@offutt_ReformingEnergyPolicy_2026]
 
-[^b-process]: [DOE Process Rule proposal](https://www.govinfo.gov/content/pkg/FR-2026-07-07/pdf/2026-13674.pdf), 91
-    Fed. Reg. at 42034.
+[^b-process]: [DOE Process Rule proposal](https://pub.switch.box/doe_EnergyConservationProgram_2026a), 91 Fed. Reg. at
+    42034 [@doe_EnergyConservationProgram_2026a].
 
-[^b-s5338]: [Daily Caller](https://dailycaller.com/2026/09/08/trump-amin-department-energy-appliance-rules-chris-wright-mike-lee/);
-    [Inside Climate News](https://insideclimatenews.org/news/16092026/senate-considers-energy-efficiency-reform-act/).
+[^b-s5338]: [S. 5338](https://pub.switch.box/ussenate_EnergyEfficiencyReform_2026) at 1
+    [@ussenate_EnergyEfficiencyReform_2026]
 
-[^b-compliance]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37778.
+[^b-compliance]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37778
+    [@doe_EnergyConservationProgram_2024]
 
-[^b-review]: 42 U.S.C. § 6295(m); [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf)
-    at 37779.
+[^b-review]: 42 U.S.C. § 6295(m); [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37779
+    [@doe_EnergyConservationProgram_2024].
 
-[^c-advocates]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37790;
-    Utility Dive, [article on the final water heater rule](https://www.utilitydive.com/news/doe-finalizes-energy-efficiency-rules-residential-water-heaters/714965/) (May
-    2, 2024) (read through a summarizing tool) [not yet in library]; [Inside Climate News](https://insideclimatenews.org/news/16092026/senate-considers-energy-efficiency-reform-act/) (ASAP's testimony
-    on S. 5338).
+[^c-advocates]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37795
+    [@doe_EnergyConservationProgram_2024]; Robert Walton, [_New Water Heater Efficiency Standards Will Create
+    Largest-Ever Energy Savings from One Rule: DOE_](https://pub.switch.box/walton_NewWaterHeater_2024), Utility Dive
+    (May 2, 2024) [@walton_NewWaterHeater_2024]; [Daily Caller](https://pub.switch.box/august_ApplianceRulesTrump_2026) (ASAP's
+    deputy director on the Process Rule and S. 5338) [@august_ApplianceRulesTrump_2026].
 
-[^c-rheem]: [DOE final rule](https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf) at 37917 & n.186.
+[^c-rheem]: [DOE final rule](https://pub.switch.box/doe_EnergyConservationProgram_2024) at 37917 & n.186
+    [@doe_EnergyConservationProgram_2024]
 
 [^c-bwc]: _Id._ at 37790 n.14, 37917 n.186.
 
-[^c-coops]: _Id._ at 37799.
+[^c-coops]: _Id._ at 37798–37799.
 
 [^c-gas]: _Id._ at 37796 (Tennessee), 37797–37800 (the gas groups).
 
-[^c-doe]: [DOE Process Rule proposal](https://www.govinfo.gov/content/pkg/FR-2026-07-07/pdf/2026-13674.pdf), 91 Fed.
-    Reg. at 42034.
+[^c-doe]: [DOE Process Rule proposal](https://pub.switch.box/doe_EnergyConservationProgram_2026a), 91 Fed. Reg. at
+    42034 [@doe_EnergyConservationProgram_2026a].
 
-[^c-congress]: [CRS R49321](https://www.congress.gov/crs_external_products/R/PDF/R49321/R49321.1.pdf) at 12; [Energy
-    Efficiency Reform Act of 2026, committee
-    draft](https://energy.senate.gov/services/files/78BA69CF-8892-414D-9718-8EEA2DA199EE) § 6, at 8:5–23.
+[^c-congress]: [CRS R49321](https://pub.switch.box/offutt_ReformingEnergyPolicy_2026) at 12
+    [@offutt_ReformingEnergyPolicy_2026]; [S. 5338](https://pub.switch.box/ussenate_EnergyEfficiencyReform_2026) § 6,
+    at 8:5–23 [@ussenate_EnergyEfficiencyReform_2026].
 
-[^c-nema]: [Inside Climate News](https://insideclimatenews.org/news/16092026/senate-considers-energy-efficiency-reform-act/).
+[^c-nema]: Lauren Dalban, [_A New Bill Could Help Obstruct Future Energy Efficiency Standards for Home Appliances—and
+    Repeal Old
+    Ones_](https://pub.switch.box/dalban_NewBillCould_2026), Inside Climate News (Sept. 16, 2026) (paraphrasing a NEMA
+    statement) [@dalban_NewBillCould_2026].

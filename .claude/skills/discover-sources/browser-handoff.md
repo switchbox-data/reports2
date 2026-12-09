@@ -6,15 +6,33 @@ browser, in this order:
 
 1. **Drive it yourself.** Claude Code connects to the Claude in Chrome extension, also from a remote session (the
    extension reaches Claude Code through Anthropic's bridge, so an agent on the dev server can drive Chrome on the
-   user's laptop). If browser tools (`claude-in-chrome`) are in your tool list, open each blocked page in the user's
-   Chrome, read its text there, and for a document fetch it from inside the page so the request carries the
-   browser's cookies and network, then save it to the scratch inbox and ingest it as usual. If the tools are not
-   loaded, ask the user to connect them: `@browser` in the VS Code or Positron prompt box, or `/chrome` in the CLI.
-   Suggest they also turn on **Enabled by default** under `/chrome` (one setting for the CLI and VS Code): from
-   Claude Code 2.1.287, every session then connects to their browser as it starts, with no `@browser` needed. See the
-   [Claude Code Chrome docs](https://code.claude.com/docs/en/chrome).
-2. **Hand the user a prompt** for Claude in Chrome's side panel, when they cannot connect it to this session, or when
-   you need the document file itself (see below). The rest of this file is that path.
+   user's laptop). Check whether you can: load the `claude-in-chrome` tools with ToolSearch if they are deferred, then
+   call `tabs_context_mcp`. If it answers, open each blocked page in the user's Chrome, read its text there, save it
+   to the scratch inbox and ingest it as below. If the tools are missing or the call says the extension is not
+   connected, tell the user, in the same message that lists the blocked sources, with the message below.
+2. **Hand the user a prompt** for Claude in Chrome's side panel, when they cannot or would rather not connect it, or
+   when you need the document file itself (see below). The rest of this file is that path.
+
+## Asking the user to connect the browser
+
+Most of the team will not know how, so give them the steps, not just the command. Fill in the list and send it as
+part of your reply (it is for the user, not a file):
+
+> I couldn't get these from our server, but I can read them through your Chrome: <the blocked sources>. To let me:
+>
+> 1. **First time only:** install the Claude in Chrome extension
+>    ([how](https://code.claude.com/docs/en/chrome)) in Chrome and sign in
+>    with your Switchbox Claude account (the same organization as Claude Code).
+> 2. **Connect this session:** type `@browser` in the Claude Code prompt box (VS Code or Positron) and pick a tab,
+>    or run `/chrome` if you use Claude Code in a terminal.
+> 3. **So you never have to do step 2 again:** type `/chrome` and turn on **Enabled by default**. Every new session
+>    then connects to your browser by itself.
+>
+> Then tell me to go ahead. If you'd rather not, I can give you a prompt to paste into Claude in Chrome's side panel
+> instead.
+
+If the user connected and it still fails, `/chrome` shows the connection status and has **Reconnect extension**. See
+the [Claude Code Chrome docs](https://code.claude.com/docs/en/chrome).
 
 ## Driving it yourself: what comes back
 

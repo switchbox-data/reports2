@@ -20,9 +20,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from lib.sources import catalog, checks, citekeys, docket_titles, extra, title_case
 
 SHORT_LINK_BASE = "https://pub.switch.box"
-# Where PDFs' public copies go. Google Drive stands in while DocumentCloud blocks our servers; set back to
-# "documentcloud" once it doesn't. SOURCES_PDF_HOST overrides it for one run.
-PDF_HOST: Literal["documentcloud", "gdrive"] = "gdrive"
+# Where PDFs' public copies go. DocumentCloud lets our servers through on our allowlisted User-Agent (see
+# lib/sources/documentcloud.py); "gdrive" is the fallback if that breaks. SOURCES_PDF_HOST overrides it for one run.
+PDF_HOST: Literal["documentcloud", "gdrive"] = "documentcloud"
 
 
 def pdf_host() -> str:

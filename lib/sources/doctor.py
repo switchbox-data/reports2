@@ -57,7 +57,10 @@ def check_env() -> list[Check]:
         for name in names:
             optional = service in ("wayback", "contact") or (service == "documentcloud" and not _documentcloud_hosts())
             level = OK if env.get(name) else (WARN if optional else FAIL)
-            out.append(Check(f"{name} set", level, "" if level == OK else "not set", hints[service]))
+            hint = hints[service]
+            if name == "DOCUMENTCLOUD_CONTACT_EMAIL":
+                hint = "copy it from the shared DocumentCloud login in the password manager; MuckRock allowlists our User-Agent by it, so it must match exactly"
+            out.append(Check(f"{name} set", level, "" if level == OK else "not set", hint))
     return out
 
 
@@ -117,7 +120,14 @@ def check_documentcloud() -> list[Check]:
             )
         return Check("DocumentCloud login", OK, f"{who.get('user')} ({who.get('organization')})")
 
-    return [_guard("DocumentCloud login", run, "check DOCUMENTCLOUD_USERNAME / DOCUMENTCLOUD_PASSWORD")]
+    return [
+        _guard(
+            "DocumentCloud login",
+            run,
+            "check DOCUMENTCLOUD_USERNAME / DOCUMENTCLOUD_PASSWORD; a Cloudflare block page means "
+            "DOCUMENTCLOUD_CONTACT_EMAIL does not match the User-Agent MuckRock allowlisted",
+        )
+    ]
 
 
 def check_gdrive() -> list[Check]:
@@ -221,7 +231,7 @@ def run_all() -> list[Check]:
     if env.get("DOCUMENTCLOUD_USERNAME") and env.get("DOCUMENTCLOUD_PASSWORD"):
         dc = check_documentcloud()
         if not _documentcloud_hosts():
-            note = "PDFs are hosted on Google Drive for now"
+            note = "PDFs are hosted on Google Drive (SOURCES_PDF_HOST=gdrive)"
             dc = [Check(c.name, WARN, f"{c.detail}; {note}".lstrip("; "), c.hint) if c.level == FAIL else c for c in dc]
         checks += dc
     if env.get("G_CLIENT_ID"):

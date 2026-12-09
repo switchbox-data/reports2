@@ -289,10 +289,18 @@ class World:
             project: str | None,
             citekey: str,
             access: str = "public",
+            source_url: str | None = None,
+            wayback_url: str | None = None,
         ) -> int:
             w._call("dc_start_upload")
             w.next_dc += 1
-            w.dc[w.next_dc] = {"citekey": citekey, "status": "success"}
+            w.dc[w.next_dc] = {
+                "citekey": citekey,
+                "status": "success",
+                "source": source,
+                "source_url": source_url,
+                "wayback_url": wayback_url,
+            }
             return w.next_dc
 
         def dc_wait(doc_id: int, **_: Any) -> str:

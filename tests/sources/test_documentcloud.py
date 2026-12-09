@@ -112,3 +112,59 @@ def test_whoami_resolves_an_organization_id(client):
     )
     assert documentcloud.whoami() == {"user": "Pipeline", "organization": "Switchbox", "verified": True}
     assert c.user_id == 3
+
+
+def test_upload_records_where_the_document_came_from(client, tmp_path):
+    c = client(FakeClient())
+    pdf = tmp_path / "a.pdf"
+    pdf.write_bytes(b"%PDF")
+    documentcloud.start_upload(
+        pdf,
+        "Title",
+        "MA DPU",
+        "",
+        None,
+        "madpu_X_2025",
+        source_url="https://example.org/order.pdf",
+        wayback_url="https://web.archive.org/web/2026/https://example.org/order.pdf",
+    )
+    kwargs = c.uploads[0][1]
+    assert kwargs["source"] == "MA DPU"
+    assert kwargs["description"] == (
+        "Original: https://example.org/order.pdf\nArchived: https://web.archive.org/web/2026/https://example.org/order.pdf"
+    )
+    assert kwargs["data"]["source_url"] == ["https://example.org/order.pdf"]
+    assert kwargs["data"]["wayback_url"] == ["https://web.archive.org/web/2026/https://example.org/order.pdf"]
+
+
+def test_upload_without_a_source_url_still_names_the_source(client, tmp_path):
+    c = client(FakeClient())
+    pdf = tmp_path / "a.pdf"
+    pdf.write_bytes(b"%PDF")
+    documentcloud.start_upload(pdf, "Title", "MA DPU", "", None, "madpu_X_2025")
+    kwargs = c.uploads[0][1]
+    assert kwargs["source"] == "MA DPU" and kwargs["description"] == ""
+    assert kwargs["data"] == {"citekey": ["madpu_X_2025"]}
+
+
+def test_every_session_carries_the_allowlisted_user_agent(monkeypatch):
+    from documentcloud import documents as dc_documents
+
+    monkeypatch.setenv("DOCUMENTCLOUD_CONTACT_EMAIL", "team@example.org")
+    expected = "switch.box reporting tool email: team@example.org"
+    assert documentcloud.user_agent() == expected
+    # Login, token refresh and API calls all go through the client's requests_retry_session.
+    bare = documentcloud._Client.__new__(documentcloud._Client)
+    assert bare.requests_retry_session().headers["User-Agent"] == expected
+    # The file upload to storage uses the library's module-level helper.
+    monkeypatch.setattr(dc_documents, "requests_retry_session", dc_documents.requests_retry_session)
+    documentcloud._upload_session_with_user_agent()
+    documentcloud._upload_session_with_user_agent()  # idempotent: wraps once
+    assert dc_documents.requests_retry_session().headers["User-Agent"] == expected
+    assert dc_documents.requests_retry_session.__name__ == "with_user_agent"
+
+
+def test_user_agent_needs_the_contact_email(monkeypatch):
+    monkeypatch.delenv("DOCUMENTCLOUD_CONTACT_EMAIL", raising=False)
+    with pytest.raises(Exception, match="DOCUMENTCLOUD_CONTACT_EMAIL"):
+        documentcloud.user_agent()

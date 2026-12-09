@@ -41,6 +41,18 @@ Doc indistinguishable from one made natively. One Markdown source then serves bo
 
 ## Markdown conventions (so the tools can find each element)
 
+- **Callouts** (an info box for definitions, a key caveat or a side note) are a one-column grid table: the header cell
+  is the title, the body cell holds paragraphs and lists (footnotes work inside it). Keep them rare: one or two a
+  document.
+
+  ```
+  +--------------------------------------------------------------+
+  | Three legal terms worth keeping straight                     |
+  +==============================================================+
+  | * **Confidential treatment** means ...                       |
+  | * **Blanket protection** means ...                           |
+  +--------------------------------------------------------------+
+  ```
 - **Table and figure titles** are Heading 5 and start with a number: `##### Table 1: Peak load by feeder` directly
   above the table, `##### Figure 2: Winter headroom` above the image. The "Table 1:" lead turns CARROT. A caption without
   a number (photos, or a doc with no cross-references) is a plain `##### Caption`.
@@ -70,22 +82,25 @@ Doc indistinguishable from one made natively. One Markdown source then serves bo
 `lib/data/house_style.py`, `apply_house_style(ref, dry_run=False)`. One revision-checked batch, formatting only (no
 text changes, so comments and suggestions survive). It is idempotent: a second run reports "ALREADY IN HOUSE STYLE".
 
-| Element               | House style                                                                                                                                                                                                                         |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Named styles          | Copied from the template (`updateNamedStyle`): body Lora 11 on 120% line spacing, 12 pt after; headings IBM Plex Sans.                                                                                                              |
-| One-off fonts in text | Cleared, so the named style shows (table cells, Source lines and caption leads excepted).                                                                                                                                           |
-| Tables                | IBM Plex Sans 10; header row Plex Medium with a 2.25 pt black rule above and 0.5 pt black rule below; 0.5 pt grey (#999999) rules between rows; no vertical rules; 2.88 pt cell padding; single-spaced cells; bold row labels kept. |
-| Column widths         | Only where a word would break: longest word per column plus padding, the rest shared by how much text each column holds.                                                                                                            |
-| Table/figure titles   | Heading 5 (grey, bold Plex); the "Table N:" / "Figure N:" lead CARROT (#FC9706).                                                                                                                                                    |
-| Source lines          | IBM Plex Sans 9, #999999.                                                                                                                                                                                                           |
-| Links                 | MIDNIGHT lighter (#0B6082), underlined.                                                                                                                                                                                             |
-| Footnote numbers      | CARROT, IBM Plex Sans SemiBold.                                                                                                                                                                                                     |
-| Lists                 | 6 pt between items, 12 pt after the last.                                                                                                                                                                                           |
+| Element               | House style                                                                                                                                                                                                                                                                                                                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Named styles          | Copied from the template (`updateNamedStyle`): body Lora 11 on 120% line spacing, 12 pt after; headings IBM Plex Sans.                                                                                                                                                                                                                                                                |
+| One-off fonts in text | Cleared, so the named style shows (table cells, Source lines and caption leads excepted).                                                                                                                                                                                                                                                                                             |
+| Tables                | IBM Plex Sans 9; header row Plex Medium with a 2.25 pt black rule above and 0.5 pt black rule below; 0.5 pt grey (#999999) rules between rows; no vertical rules; 2.88 pt cell padding; single-spaced cells; bold row labels kept.                                                                                                                                                    |
+| Column widths         | Only where a word would break: longest word per column plus padding, the rest shared by how much text each column holds.                                                                                                                                                                                                                                                              |
+| Table/figure titles   | Heading 5 (grey, bold Plex, **10 pt**: the house overrides the template's 11); the "Table N:" / "Figure N:" lead CARROT (#FC9706).                                                                                                                                                                                                                                                    |
+| Source lines          | IBM Plex Sans 8, #999999.                                                                                                                                                                                                                                                                                                                                                             |
+| Links                 | MIDNIGHT lighter (#0B6082), underlined.                                                                                                                                                                                                                                                                                                                                               |
+| Footnote numbers      | CARROT, IBM Plex Sans SemiBold. Footnote text IBM Plex Sans 8 pt, grey #999999 as in Source lines, links SKY and not underlined (the web reports' margin-note style), single-spaced, 4 pt between notes. The number at the head of each footnote matches the body's (CARROT, Plex SemiBold): Google draws it in the style of the note's first character, so that character is styled. |
+| Lists                 | 6 pt between items, 12 pt after the last. Bullets and numbers SKY (#68BED8), set in the .docx before import (below).                                                                                                                                                                                                                                                                  |
+| Callouts              | A one-column table is a callout (the template's Note box): title row #C0D9EA, bold Plex; body #F2F7FA, body text as usual; 1 pt SKY frame; 5 pt padding; full width; rows never split across pages; 12 pt above the text after it. No icon.                                                                                                                                           |
 
 The Word side (`lib/just/templates/switchbox_doc.docx`, built by `build_switchbox_doc.py`, plus
 `filters/switchbox_doc.lua` for caption leads and Source lines) carries the same styles. Word users need Lora and IBM
 Plex Sans installed (free from Google Fonts); Word shows weights of 600+ as bold. Google gets a copy of the .docx with a
-plain table style (`plain_tables_for_google`), because Google hides an imported Word table style from the API.
+plain table style (`plain_tables_for_google`), because Google hides an imported Word table style from the API, and
+with SKY list markers (`color_list_markers`), because the Docs API cannot change list formatting but Google keeps a
+marker color it imports.
 
 ## Bringing an existing Doc into house style
 
@@ -107,7 +122,9 @@ document that is filed or under review in Word. For a .docx we render ourselves,
 
 ## Not automated (say so, do it by hand in the Doc)
 
-- **Bullet and number color** (SKY in the template): the Docs API cannot change list formatting.
-- **Callout boxes, quote blocks, image placeholders**: copy them from the template Doc.
+- **Bullet and number color on an existing Doc** (SKY): the Docs API cannot change list formatting, and styling the
+  paragraph's newline does not reach the glyph (tried 2026-12-09). Docs made with `create_doc` get SKY markers from
+  the .docx; for any other Doc, select the list and color it by hand, or regenerate it.
+- **Quote blocks, image placeholders and the callout icon**: copy them from the template Doc.
 - **Page vs pageless** is left as the Doc has it.
 - Cross-references to tables and figures are plain text; keep the numbers right when tables move.

@@ -465,6 +465,7 @@ def create_doc(
             raise DriveError(f"pandoc could not convert {source}: {exc.stderr.strip()}") from exc
         if house_style:
             hs.plain_tables_for_google(docx)
+            hs.color_list_markers(docx)
         doc = upload_file(docx, folder, name=name or source.stem, on_exists=on_exists, share=share, convert_to="doc")
     if house_style:
         hs.apply_house_style(doc.id)

@@ -41,6 +41,9 @@ TEMPLATE: dict[str, dict[str, Any]] = {
     },
 }
 
+# What a Doc in house style carries: the template plus the house overrides (Heading 5 at 10 pt).
+HOUSE = hs.with_house_overrides(TEMPLATE)
+
 
 def run(text, start, **style):
     return {"startIndex": start, "endIndex": start + len(text), "textRun": {"content": text, "textStyle": style}}
@@ -110,7 +113,7 @@ def test_named_styles_are_copied_from_the_template_without_read_only_fields():
 
 
 def test_named_styles_already_matching_send_nothing_even_when_google_omits_false():
-    current = [dict(s) for s in TEMPLATE.values()]
+    current = [dict(s) for s in HOUSE.values()]
     # Google stores "bold: False" by leaving it out.
     current[0] = {**current[0], "textStyle": {k: v for k, v in current[0]["textStyle"].items() if k != "bold"}}
     plan = hs.house_style_requests(doc_with([], named=current), {**TEMPLATE})
@@ -126,7 +129,7 @@ def test_links_caption_leads_and_source_lines_get_house_formatting():
         para([run("See ", 26), run("the map", 30, link={"url": "https://x"}), run(".\n", 37)]),
         para([run("Source: Eversource filing.\n", 39)]),
     ]
-    plan = hs.house_style_requests(doc_with(content, named=list(TEMPLATE.values())), TEMPLATE)
+    plan = hs.house_style_requests(doc_with(content, named=list(HOUSE.values())), TEMPLATE)
     assert kinds(plan) == {"caption lead": 1, "link": 1, "source line": 1}
     lead, link, source = find(plan, "updateTextStyle")
     assert lead["range"] == {"startIndex": 1, "endIndex": 9}  # "Table 1:"
@@ -136,21 +139,34 @@ def test_links_caption_leads_and_source_lines_get_house_formatting():
     assert source["textStyle"]["weightedFontFamily"]["fontFamily"] == "IBM Plex Sans"
 
 
+def test_a_styled_source_line_with_a_link_sends_nothing():
+    src = {"weightedFontFamily": PLEX, "fontSize": {"magnitude": hs.SOURCE_FONT_SIZE, "unit": "PT"}}
+    grey = {**src, "foregroundColor": hs.rgb(hs.GREY_RULE)}
+    link = {**src, "foregroundColor": hs.rgb(hs.MIDNIGHT_LIGHT), "underline": True, "link": {"url": "https://x"}}
+    content = [para([run("Source: ", 1, **grey), run("filing", 9, **link), run(".\n", 15, **grey)])]
+    assert hs.house_style_requests(doc_with(content, named=list(HOUSE.values())), TEMPLATE).requests == []
+
+
 def test_a_heading_5_that_is_not_a_numbered_title_keeps_its_color():
     content = [para([run("Caption without a number\n", 1)], "HEADING_5")]
-    plan = hs.house_style_requests(doc_with(content, named=list(TEMPLATE.values())), TEMPLATE)
+    plan = hs.house_style_requests(doc_with(content, named=list(HOUSE.values())), TEMPLATE)
     assert plan.requests == []
 
 
 def test_one_off_fonts_in_body_text_are_cleared_so_the_named_style_shows():
     content = [para([run("Plain ", 1), run("Arial bit\n", 7, weightedFontFamily={"fontFamily": "Arial"})])]
-    plan = hs.house_style_requests(doc_with(content, named=list(TEMPLATE.values())), TEMPLATE)
+    plan = hs.house_style_requests(doc_with(content, named=list(HOUSE.values())), TEMPLATE)
     (clear,) = find(plan, "updateTextStyle")
     assert clear == {
         "range": {"startIndex": 7, "endIndex": 17},
         "textStyle": {},
         "fields": "weightedFontFamily,fontSize",
     }
+
+
+def test_a_bare_paragraph_mark_keeps_its_font():
+    content = [para([run("Text", 1), run("\n", 5, weightedFontFamily=PLEX)])]
+    assert hs.house_style_requests(doc_with(content, named=list(HOUSE.values())), TEMPLATE).requests == []
 
 
 def test_list_items_get_6pt_and_the_last_item_12pt():
@@ -160,16 +176,40 @@ def test_list_items_get_6pt_and_the_last_item_12pt():
         para([run("Two\n", 5)], **bullet),
         para([run("After\n", 9)]),
     ]
-    plan = hs.house_style_requests(doc_with(content, named=list(TEMPLATE.values())), TEMPLATE)
+    plan = hs.house_style_requests(doc_with(content, named=list(HOUSE.values())), TEMPLATE)
     spacing = [r["paragraphStyle"]["spaceBelow"]["magnitude"] for r in find(plan, "updateParagraphStyle")]
     assert spacing == [hs.LIST_ITEM_SPACE_BELOW, hs.LIST_END_SPACE_BELOW]
+
+
+def test_captions_are_10pt_through_heading_5():
+    assert HOUSE["HEADING_5"]["textStyle"]["fontSize"]["magnitude"] == hs.CAPTION_FONT_SIZE == 10
+    plan = hs.house_style_requests(doc_with([], named=list(TEMPLATE.values())), TEMPLATE)
+    (named,) = find(plan, "updateNamedStyle")
+    assert named["namedStyle"]["namedStyleType"] == "HEADING_5"
+    assert named["namedStyle"]["textStyle"]["fontSize"]["magnitude"] == 10
+
+
+def test_footnote_text_is_8pt_grey_and_compact():
+    note = {"content": [para([run("A note ", 1), run("link", 8, link={"url": "https://x"}), run(".\n", 12)])]}
+    plan = hs.house_style_requests(doc_with([], named=list(HOUSE.values()), footnotes={"f1": note}), TEMPLATE)
+    text = [r for r in find(plan, "updateTextStyle") if "fontSize" in r["textStyle"]]
+    assert len(text) == 3 and all(r["range"]["segmentId"] == "f1" for r in text)
+    assert all(r["textStyle"]["fontSize"]["magnitude"] == hs.FOOTNOTE_FONT_SIZE == 8 for r in text)
+    colors = [r["textStyle"]["foregroundColor"] for r in text]
+    assert colors == [hs.rgb(hs.FOOTNOTE_COLOR), hs.rgb(hs.SKY), hs.rgb(hs.FOOTNOTE_COLOR)]  # links are SKY
+    assert all(r["textStyle"]["weightedFontFamily"]["fontFamily"] == "IBM Plex Sans" for r in text)
+    assert text[1]["textStyle"]["underline"] is False
+    (spacing,) = find(plan, "updateParagraphStyle")
+    assert spacing["range"]["segmentId"] == "f1"
+    assert spacing["paragraphStyle"]["spaceBelow"]["magnitude"] == hs.FOOTNOTE_SPACE_BELOW
+    assert spacing["paragraphStyle"]["lineSpacing"] == 100
 
 
 def test_footnote_numbers_are_carrot_semibold():
     ref = {"startIndex": 6, "endIndex": 7, "footnoteReference": {"footnoteId": "f1", "textStyle": {}}}
     p = para([run("Text.", 1)])
     p["paragraph"]["elements"].append(ref)
-    plan = hs.house_style_requests(doc_with([p], named=list(TEMPLATE.values())), TEMPLATE)
+    plan = hs.house_style_requests(doc_with([p], named=list(HOUSE.values())), TEMPLATE)
     (fn,) = find(plan, "updateTextStyle")
     assert fn["range"] == {"startIndex": 6, "endIndex": 7}
     assert fn["textStyle"]["weightedFontFamily"]["weight"] == hs.FOOTNOTE_REF_WEIGHT
@@ -190,7 +230,7 @@ def a_table():
 
 
 def test_tables_get_rules_plex_text_and_tight_spacing_and_row_labels_stay_bold():
-    plan = hs.house_style_requests(doc_with([a_table()], named=list(TEMPLATE.values())), TEMPLATE)
+    plan = hs.house_style_requests(doc_with([a_table()], named=list(HOUSE.values())), TEMPLATE)
     rules = find(plan, "updateTableCellStyle")
     assert [r["tableRange"]["tableCellLocation"]["rowIndex"] for r in rules] == [0, 1]
     header = rules[0]["tableCellStyle"]
@@ -206,8 +246,8 @@ def test_tables_get_rules_plex_text_and_tight_spacing_and_row_labels_stay_bold()
 
 
 def test_a_doc_already_in_house_style_gives_an_empty_plan():
-    plan = hs.house_style_requests(doc_with([a_table()], named=list(TEMPLATE.values())), TEMPLATE)
-    styled = doc_with([a_table()], named=list(TEMPLATE.values()))
+    plan = hs.house_style_requests(doc_with([a_table()], named=list(HOUSE.values())), TEMPLATE)
+    styled = doc_with([a_table()], named=list(HOUSE.values()))
     t = styled["body"]["content"][0]["table"]
     for ri, row in enumerate(t["tableRows"]):
         for c in row["tableCells"]:
@@ -235,7 +275,7 @@ def test_column_widths_change_only_when_a_word_would_break():
 
 def test_column_widths_are_sent_as_fixed_widths():
     narrow = table(10, [[cell("Substation", 12), cell("Residential", 24)]], widths=[30, 30])
-    plan = hs.house_style_requests(doc_with([narrow], named=list(TEMPLATE.values())), TEMPLATE)
+    plan = hs.house_style_requests(doc_with([narrow], named=list(HOUSE.values())), TEMPLATE)
     cols = find(plan, "updateTableColumnProperties")
     assert [c["columnIndices"] for c in cols] == [[0], [1]]
     assert cols[0]["tableColumnProperties"]["widthType"] == "FIXED_WIDTH"
@@ -245,7 +285,7 @@ def test_column_widths_are_sent_as_fixed_widths():
 
 
 def test_apply_sends_one_revision_checked_batch_and_dry_run_sends_none(monkeypatch):
-    doc = doc_with([para([run("Source: x\n", 1)])], named=list(TEMPLATE.values()))
+    doc = doc_with([para([run("Source: x\n", 1)])], named=list(HOUSE.values()))
     svc = MagicMock()
     svc.documents.return_value.get.return_value.execute.return_value = doc
     monkeypatch.setattr(gdoc, "docs_service", lambda: svc)
@@ -273,7 +313,13 @@ def test_word_styles_come_from_the_template_and_the_house_constants():
     assert 'w:val="999999"' in styles["Heading5"]
     assert 'w:val="0B6082"' in styles["Hyperlink"] and "<w:u " in styles["Hyperlink"]
     assert 'w:val="FC9706"' in styles["CaptionLead"] and 'w:val="FC9706"' in styles["FootnoteReference"]
-    assert 'w:sz w:val="18"' in styles["Source"]
+    assert 'w:sz w:val="16"' in styles["Source"]  # 8 pt
+    assert 'w:sz w:val="20"' in styles["Heading5"]  # captions 10 pt, the house override
+    assert (
+        'w:ascii="IBM Plex Sans"' in styles["FootnoteText"]
+        and 'w:sz w:val="16"' in styles["FootnoteText"]
+        and 'w:val="999999"' in styles["FootnoteText"]
+    )
     assert 'w:sz="18"' in styles["Table"] and "insideH" in styles["Table"]
 
 
@@ -332,3 +378,97 @@ def test_create_doc_uses_the_house_reference_doc_and_formats_the_new_doc(monkeyp
     assert ("--reference-doc" in cmd and str(hs.REFERENCE_DOCX) in cmd) is house
     assert ("--lua-filter" in cmd) is house
     assert styled == (["DOC9"] if house else [])
+
+
+def test_list_markers_are_sky_in_the_docx_google_imports(tmp_path):
+    numbering = (
+        '<w:numbering><w:abstractNum><w:lvl w:ilvl="0"><w:numFmt w:val="bullet"/><w:pPr><w:ind/></w:pPr></w:lvl>'
+        '<w:lvl w:ilvl="1"><w:pPr/><w:rPr><w:rFonts w:ascii="Symbol"/></w:rPr></w:lvl></w:abstractNum></w:numbering>'
+    )
+    path = tmp_path / "x.docx"
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("word/numbering.xml", numbering)
+        z.writestr("word/document.xml", "<w:document/>")
+    hs.color_list_markers(path)
+    hs.color_list_markers(path)  # idempotent
+    with zipfile.ZipFile(path) as z:
+        xml = z.read("word/numbering.xml").decode()
+        assert z.read("word/document.xml") == b"<w:document/>"
+    sky = hs.BULLET_COLOR.lstrip("#")
+    assert xml.count(f'<w:color w:val="{sky}"/>') == 2
+    assert f'</w:pPr><w:rPr><w:color w:val="{sky}"/></w:rPr></w:lvl>' in xml
+    assert f'<w:rFonts w:ascii="Symbol"/><w:color w:val="{sky}"/></w:rPr>' in xml
+
+
+def test_a_one_column_table_is_a_callout():
+    title = cell("Three terms", 3, bold=True)
+    body = {
+        "startIndex": 16,
+        "endIndex": 30,
+        "content": [para([run("A term\n", 17)], bullet={"listId": "L1"}), para([run("Closing.\n", 24)])],
+        "tableCellStyle": {},
+    }
+    t = table(1, [[title], [body]])
+    plan = hs.house_style_requests(doc_with([t], named=list(HOUSE.values())), TEMPLATE)
+    cells = find(plan, "updateTableCellStyle")
+    assert [c["tableCellStyle"]["backgroundColor"] for c in cells] == [
+        hs.rgb(hs.CALLOUT_TITLE_FILL),
+        hs.rgb(hs.CALLOUT_BODY_FILL),
+    ]
+    assert cells[0]["tableCellStyle"]["borderLeft"]["color"] == hs.rgb(hs.SKY)
+    assert "table text" not in kinds(plan) and "table rules" not in kinds(plan)  # not styled as a data table
+    (width,) = find(plan, "updateTableColumnProperties")
+    assert width["tableColumnProperties"]["width"]["magnitude"] == 468
+    titles = [r for r in find(plan, "updateTextStyle") if r["textStyle"].get("bold")]
+    assert titles and titles[0]["range"]["startIndex"] == 3
+
+
+def test_a_callout_ending_in_a_list_settles_in_one_pass():
+    title = cell("Two kinds", 3)
+    body = {
+        "startIndex": 14,
+        "endIndex": 30,
+        "content": [para([run("Intro\n", 15)]), para([run("Last item\n", 21)], bullet={"listId": "L1"})],
+        "tableCellStyle": {},
+    }
+    plan = hs.house_style_requests(doc_with([table(1, [[title], [body]])], named=list(HOUSE.values())), TEMPLATE)
+    last = [r for r in find(plan, "updateParagraphStyle") if r["range"]["startIndex"] == 21]
+    assert [r["paragraphStyle"]["spaceBelow"]["magnitude"] for r in last] == [0]  # one request, not 12 then 0
+
+
+def test_text_after_a_callout_gets_room_above():
+    t = table(1, [[cell("Title", 3)], [cell("Body", 10)]])
+    after = para([run("After.\n", 20)])
+    plan = hs.house_style_requests(doc_with([t, after], named=list(HOUSE.values())), TEMPLATE)
+    assert any(
+        r["range"]["startIndex"] == 20 and r["paragraphStyle"] == {"spaceAbove": {"magnitude": 12, "unit": "PT"}}
+        for r in find(plan, "updateParagraphStyle")
+    )
+
+
+def test_the_number_at_the_head_of_a_footnote_matches_the_body_numbers():
+    first = {"endIndex": 9, "textRun": {"content": " A note.\n", "textStyle": {}}}  # Google omits startIndex 0
+    note = {"content": [{"startIndex": 0, "endIndex": 9, "paragraph": {"paragraphStyle": {}, "elements": [first]}}]}
+    plan = hs.house_style_requests(doc_with([], named=list(HOUSE.values()), footnotes={"f1": note}), TEMPLATE)
+    styles = {(r["range"]["startIndex"], r["range"]["endIndex"]): r["textStyle"] for r in find(plan, "updateTextStyle")}
+    assert styles[(0, 1)]["foregroundColor"] == hs.rgb(hs.CARROT)
+    assert styles[(0, 1)]["weightedFontFamily"]["weight"] == hs.FOOTNOTE_REF_WEIGHT
+    assert styles[(1, 9)]["foregroundColor"] == hs.rgb(hs.FOOTNOTE_COLOR)
+    # once split, a second pass sends nothing
+    size = {"fontSize": {"magnitude": 8, "unit": "PT"}}
+    number = {"startIndex": 0, "endIndex": 1, "textRun": {"content": " ", "textStyle": {**size, **styles[(0, 1)]}}}
+    rest = {
+        "startIndex": 1,
+        "endIndex": 9,
+        "textRun": {"content": "A note.\n", "textStyle": {**size, **styles[(1, 9)]}},
+    }
+    note["content"][0]["paragraph"]["elements"] = [number, rest]
+    note["content"][0]["paragraph"]["paragraphStyle"] = {
+        "spaceAbove": {"unit": "PT"},
+        "spaceBelow": {"magnitude": hs.FOOTNOTE_SPACE_BELOW, "unit": "PT"},
+        "lineSpacing": 100,
+    }
+    assert (
+        hs.house_style_requests(doc_with([], named=list(HOUSE.values()), footnotes={"f1": note}), TEMPLATE).requests
+        == []
+    )

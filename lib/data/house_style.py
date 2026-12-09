@@ -7,7 +7,8 @@ New > Google Doc > From a template. It has two layers:
    figure and table titles. They are read live from the template (:func:`template_named_styles`), so when the
    designer changes the template, the next Doc picks it up.
 2. **Everything a named style cannot hold**, written down here from the template's style guide (read 2026-12-08):
-   table rules, caption leads, Source lines, links, footnote numbers, list spacing and bullet color.
+   table rules, caption leads, Source lines, links, footnote numbers and text size, list spacing and bullet color.
+   A few house sizes override the template (:data:`NAMED_STYLE_OVERRIDES`: Heading 5 captions at 10 pt).
 
 Two ways in:
 
@@ -18,6 +19,8 @@ Two ways in:
   reference doc for Word output; :func:`lib.data.gdrive.create_doc` uses it, then calls :func:`apply_house_style`.
 
 Markdown conventions the formatting relies on (the ``doc-style`` skill teaches them):
+
+- A callout is a one-column grid table: the header cell is its title, the body cell holds its text and lists.
 
 - A table or figure title is a Heading 5 that starts ``Table N:`` or ``Figure N:`` (``##### Table 1: Title``).
 - The line after a table or figure starts ``Source:``.
@@ -60,13 +63,27 @@ BLACK = "#000000"
 
 # --- Element specs (measured from the template's sample table, captions and links) ------------------------------
 SANS = "IBM Plex Sans"
-TABLE_FONT_SIZE = 10
+TABLE_FONT_SIZE = 9
 TABLE_BODY_WEIGHT = 400
 TABLE_HEADER_WEIGHT = 500  # IBM Plex Sans Medium
 TABLE_HEADER_TOP_RULE = 2.25  # pt, black
 TABLE_RULE = 0.5  # pt: below the header (black), between body rows (grey)
 TABLE_CELL_PADDING = 2.88  # pt, all four sides
-SOURCE_FONT_SIZE = 9
+SOURCE_FONT_SIZE = 8
+FOOTNOTE_FONT_SIZE = 8  # footnote text (the numbers in the body keep the body size)
+FOOTNOTE_COLOR = GREY_RULE  # footnote text: the same grey as Source lines
+FOOTNOTE_WEIGHT = 400  # footnote text is IBM Plex Sans, like captions and Source lines (the web reports' margin notes)
+FOOTNOTE_LINK_COLOR = SKY  # links in footnotes: SKY, not underlined, as in the web reports' margin notes
+FOOTNOTE_SPACE_BELOW = 4  # pt between footnotes: compact, with a little air
+FOOTNOTE_LINE_SPACING = 100  # percent, single-spaced
+CAPTION_FONT_SIZE = 10  # Heading 5, the "Table N:" / "Figure N:" titles (the template's own Heading 5 is 11)
+BULLET_COLOR = SKY  # list bullets, as in the template's lists
+# Callouts (the template's "Note" box): a one-column table, title row on light sky, body on paler sky, 1 pt SKY frame.
+CALLOUT_TITLE_FILL = "#C0D9EA"
+CALLOUT_BODY_FILL = "#F2F7FA"
+CALLOUT_BORDER = 1.0  # pt, SKY
+CALLOUT_PADDING = 5.0  # pt, all four sides
+CALLOUT_SPACE_AFTER = 12  # pt above the paragraph that follows a callout
 FOOTNOTE_REF_WEIGHT = 600  # IBM Plex Sans SemiBold
 LIST_ITEM_SPACE_BELOW = 6  # pt; the last item of a list keeps the body's 12
 LIST_END_SPACE_BELOW = 12
@@ -86,6 +103,10 @@ NAMED_STYLE_TYPES = (
     "HEADING_5",
     "HEADING_6",
 )
+# Where the house departs from the template's named styles.
+NAMED_STYLE_OVERRIDES: dict[str, dict[str, Any]] = {
+    "HEADING_5": {"fontSize": {"magnitude": CAPTION_FONT_SIZE, "unit": "PT"}}
+}
 _BODY_STYLES = {"NORMAL_TEXT", "TITLE", "SUBTITLE"} | {f"HEADING_{i}" for i in range(1, 7)}
 
 
@@ -116,6 +137,15 @@ def template_named_styles() -> dict[str, dict[str, Any]]:
 
     doc = gdoc.docs_service().documents().get(documentId=TEMPLATE_DOC_ID).execute()
     return {s["namedStyleType"]: s for s in doc["namedStyles"]["styles"]}
+
+
+def with_house_overrides(named: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """The template's named styles with :data:`NAMED_STYLE_OVERRIDES` merged into their text styles."""
+    out = dict(named)
+    for kind, override in NAMED_STYLE_OVERRIDES.items():
+        if kind in out:
+            out[kind] = {**out[kind], "textStyle": {**out[kind].get("textStyle", {}), **override}}
+    return out
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -200,6 +230,7 @@ def _para_text(paragraph: dict[str, Any]) -> str:
 
 def _named_style_requests(plan: Plan, doc: dict[str, Any], template: dict[str, dict[str, Any]]) -> None:
     current = {s["namedStyleType"]: s for s in doc.get("namedStyles", {}).get("styles", [])}
+    template = with_house_overrides(template)
     for kind in NAMED_STYLE_TYPES:
         want = template.get(kind)
         if not want:
@@ -225,7 +256,13 @@ def _named_style_requests(plan: Plan, doc: dict[str, Any], template: dict[str, d
         )
 
 
-def _paragraph_requests(plan: Plan, paragraph: dict[str, Any], next_item: dict[str, Any] | None) -> None:
+def _paragraph_requests(
+    plan: Plan,
+    paragraph: dict[str, Any],
+    next_item: dict[str, Any] | None,
+    *,
+    list_end: float = LIST_END_SPACE_BELOW,
+) -> None:
     """Body paragraphs outside tables: font overrides, links, caption leads, Source lines, list spacing."""
     style = paragraph.get("paragraphStyle", {})
     named = style.get("namedStyleType", "NORMAL_TEXT")
@@ -237,7 +274,13 @@ def _paragraph_requests(plan: Plan, paragraph: dict[str, Any], next_item: dict[s
 
     if named == "NORMAL_TEXT" and SOURCE_LINE.match(text):
         want = {"weightedFontFamily": _font(400), "fontSize": _pt(SOURCE_FONT_SIZE), "foregroundColor": rgb(GREY_RULE)}
-        if not all(_same(r["textRun"].get("textStyle", {}), want) for r in runs):
+
+        # Links keep their own color (set just below), so only the font and size are checked on them.
+        def ok(r: dict[str, Any]) -> bool:
+            ts = r["textRun"].get("textStyle", {})
+            return _same(ts, {k: v for k, v in want.items() if k != "foregroundColor"} if "link" in ts else want)
+
+        if not all(ok(r) for r in runs):
             _text_style(plan, "source line", _range(start, end), want, "weightedFontFamily,fontSize,foregroundColor")
         _link_requests(plan, runs, None)
         return
@@ -246,6 +289,8 @@ def _paragraph_requests(plan: Plan, paragraph: dict[str, Any], next_item: dict[s
     if named in _BODY_STYLES:
         for r in runs:
             ts = r["textRun"].get("textStyle", {})
+            if r["textRun"].get("content") == "\n":
+                continue  # a bare paragraph mark shows no font (a footnote number's style leaks onto it)
             if "weightedFontFamily" in ts or "fontSize" in ts:
                 _text_style(
                     plan,
@@ -268,7 +313,7 @@ def _paragraph_requests(plan: Plan, paragraph: dict[str, Any], next_item: dict[s
     if "bullet" in paragraph:
         list_id = paragraph["bullet"].get("listId")
         same_list_next = bool(next_item and next_item.get("paragraph", {}).get("bullet", {}).get("listId") == list_id)
-        space = LIST_ITEM_SPACE_BELOW if same_list_next else LIST_END_SPACE_BELOW
+        space = LIST_ITEM_SPACE_BELOW if same_list_next else list_end
         if not _same(style.get("spaceBelow", {}), _pt(space)):
             plan.add(
                 "list spacing",
@@ -288,8 +333,59 @@ def _link_requests(plan: Plan, runs: list[dict[str, Any]], segment: str | None) 
         ts = r["textRun"].get("textStyle", {})
         if "link" in ts and not _same(ts, want):
             _text_style(
-                plan, "link", _range(r["startIndex"], r["endIndex"], segment), want, "foregroundColor,underline"
+                plan, "link", _range(r.get("startIndex", 0), r["endIndex"], segment), want, "foregroundColor,underline"
             )
+
+
+def _footnote_text_requests(plan: Plan, paragraph: dict[str, Any], note_id: str) -> None:
+    """Footnote text: IBM Plex Sans 8 pt grey with SKY links, single-spaced, a little space between notes.
+
+    The number at the head of a footnote is drawn by Google, not stored as text; it takes the style of the note's
+    first character (the space Google puts after it). Styling that character like the numbers in the body (CARROT,
+    Plex SemiBold) makes the two numbers match.
+    """
+    runs = list(_runs(paragraph))
+    if not runs:
+        return
+    number_style = {"foregroundColor": rgb(CARROT), "weightedFontFamily": _font(FOOTNOTE_REF_WEIGHT)}
+    for r in runs:
+        ts = r["textRun"].get("textStyle", {})
+        start, end = r.get("startIndex", 0), r["endIndex"]
+        size = {"fontSize": _pt(FOOTNOTE_FONT_SIZE)}
+        trimmed = False
+        if start == 0:  # the note's first character carries the number's style
+            if not _same(ts, {**size, **number_style}):
+                _text_style(
+                    plan,
+                    "footnote number",
+                    _range(0, 1, note_id),
+                    {**size, **number_style},
+                    "fontSize,foregroundColor,weightedFontFamily",
+                )
+            if end - start == 1:
+                continue
+            if not _same(ts, number_style):
+                start, trimmed = 1, True  # the rest of this run is ordinary note text
+        want: dict[str, Any] = {**size, "weightedFontFamily": _font(FOOTNOTE_WEIGHT)}
+        if "link" in ts:
+            want |= {"foregroundColor": rgb(FOOTNOTE_LINK_COLOR), "underline": False}
+        else:
+            want["foregroundColor"] = rgb(FOOTNOTE_COLOR)
+        if not _same(ts, want) or trimmed:
+            fields = ",".join(want)
+            _text_style(plan, "footnote text", _range(start, end, note_id), want, fields)
+    want_para = {"spaceAbove": _pt(0), "spaceBelow": _pt(FOOTNOTE_SPACE_BELOW), "lineSpacing": FOOTNOTE_LINE_SPACING}
+    if not _same(paragraph.get("paragraphStyle", {}), want_para):
+        plan.add(
+            "footnote spacing",
+            {
+                "updateParagraphStyle": {
+                    "range": _range(runs[0].get("startIndex", 0), runs[-1]["endIndex"], note_id),
+                    "paragraphStyle": want_para,
+                    "fields": "spaceAbove,spaceBelow,lineSpacing",
+                }
+            },
+        )
 
 
 def _footnote_ref_requests(plan: Plan, paragraph: dict[str, Any]) -> None:
@@ -424,6 +520,124 @@ def _width_requests(plan: Plan, element: dict[str, Any], available: float) -> No
         )
 
 
+def _callout_requests(plan: Plan, element: dict[str, Any], available: float = 468.0) -> None:
+    """A one-column table is a callout: a bold Plex title row and a body that reads like the text around it.
+
+    Its rows do not break across pages, so the box moves to the next page whole rather than splitting.
+    """
+    table = element["table"]
+    loc = {"index": element["startIndex"]}
+    props = table.get("tableStyle", {}).get("tableColumnProperties", [])
+    if not props or not _same(props[0], {"widthType": "FIXED_WIDTH", "width": _pt(available)}):
+        plan.add(
+            "callout",
+            {
+                "updateTableColumnProperties": {
+                    "tableStartLocation": loc,
+                    "columnIndices": [0],
+                    "tableColumnProperties": {"widthType": "FIXED_WIDTH", "width": _pt(available)},
+                    "fields": "widthType,width",
+                }
+            },
+        )
+    rows = table.get("tableRows", [])
+    for ri, row in enumerate(rows):
+        frame = _border(CALLOUT_BORDER, SKY)
+        want_cell = {
+            "backgroundColor": rgb(CALLOUT_TITLE_FILL if ri == 0 else CALLOUT_BODY_FILL),
+            "borderTop": frame,
+            "borderBottom": frame,
+            "borderLeft": frame,
+            "borderRight": frame,
+            **{f"padding{side}": _pt(CALLOUT_PADDING) for side in ("Top", "Bottom", "Left", "Right")},
+        }
+        if not row.get("tableRowStyle", {}).get("preventOverflow"):
+            plan.add(
+                "callout",
+                {
+                    "updateTableRowStyle": {
+                        "tableStartLocation": loc,
+                        "rowIndices": [ri],
+                        "tableRowStyle": {"preventOverflow": True},
+                        "fields": "preventOverflow",
+                    }
+                },
+            )
+        cell = row["tableCells"][0]
+        if not _same(cell.get("tableCellStyle", {}), want_cell):
+            plan.add(
+                "callout",
+                {
+                    "updateTableCellStyle": {
+                        "tableRange": {
+                            "tableCellLocation": {"tableStartLocation": loc, "rowIndex": ri, "columnIndex": 0},
+                            "rowSpan": 1,
+                            "columnSpan": 1,
+                        },
+                        "tableCellStyle": want_cell,
+                        "fields": "backgroundColor," + _CELL_FIELDS,
+                    }
+                },
+            )
+        content = cell.get("content", [])
+        for i, item in enumerate(content):
+            p = item.get("paragraph")
+            if not p:
+                continue
+            runs = list(_runs(p))
+            if not runs:
+                continue
+            start, end = runs[0]["startIndex"], runs[-1]["endIndex"]
+            if ri == 0:
+                want_text = {"weightedFontFamily": _font(400), "bold": True}
+                for r in runs:
+                    if not _same(r["textRun"].get("textStyle", {}), want_text):
+                        _text_style(
+                            plan,
+                            "callout",
+                            _range(r["startIndex"], r["endIndex"]),
+                            want_text,
+                            "weightedFontFamily,bold",
+                        )
+                _link_requests(plan, runs, None)
+                want_para = {"spaceAbove": _pt(0), "spaceBelow": _pt(0), "lineSpacing": 100, "keepWithNext": True}
+            else:
+                nxt = content[i + 1] if i + 1 < len(content) else None
+                _paragraph_requests(plan, p, nxt, list_end=LIST_END_SPACE_BELOW if nxt is not None else 0)
+                _footnote_ref_requests(plan, p)
+                if nxt is not None or "bullet" in p:
+                    continue  # a list item's spacing is set above (0 for the last one)
+                want_para = {"spaceBelow": _pt(0)}  # the cell padding is the bottom margin
+            if not _same(p.get("paragraphStyle", {}), want_para):
+                plan.add(
+                    "callout",
+                    {
+                        "updateParagraphStyle": {
+                            "range": _range(start, end),
+                            "paragraphStyle": want_para,
+                            "fields": ",".join(want_para),
+                        }
+                    },
+                )
+
+
+def _space_after_callout(plan: Plan, item: dict[str, Any]) -> None:
+    p = item["paragraph"]
+    runs = list(_runs(p))
+    want = {"spaceAbove": _pt(CALLOUT_SPACE_AFTER)}
+    if runs and not _same(p.get("paragraphStyle", {}), want):
+        plan.add(
+            "callout",
+            {
+                "updateParagraphStyle": {
+                    "range": _range(runs[0]["startIndex"], runs[-1]["endIndex"]),
+                    "paragraphStyle": want,
+                    "fields": "spaceAbove",
+                }
+            },
+        )
+
+
 def _table_requests(plan: Plan, element: dict[str, Any], available: float = 468.0) -> None:
     table = element["table"]
     rows = table.get("tableRows", [])
@@ -498,13 +712,18 @@ def house_style_requests(doc: dict[str, Any], template: dict[str, dict[str, Any]
         if "paragraph" in item:
             nxt = content[i + 1] if i + 1 < len(content) else None
             _paragraph_requests(plan, item["paragraph"], nxt)
+            prev = content[i - 1] if i else {}
+            if prev.get("table", {}).get("columns") == 1:  # room between a callout and the text after it
+                _space_after_callout(plan, item)
             _footnote_ref_requests(plan, item["paragraph"])
+        elif "table" in item and item["table"].get("columns") == 1:
+            _callout_requests(plan, item, _available_width(doc))
         elif "table" in item:
             _table_requests(plan, item, _available_width(doc))
     for note_id, note in doc.get("footnotes", {}).items():
         for item in note.get("content", []):
             if "paragraph" in item:
-                _link_requests(plan, list(_runs(item["paragraph"])), note_id)
+                _footnote_text_requests(plan, item["paragraph"], note_id)
     return plan
 
 
@@ -564,6 +783,37 @@ def plain_tables_for_google(path_docx: str | Path) -> Path:
                     plain = re.sub(r"<w:tblStylePr\b.*?</w:tblStylePr>", "", plain, flags=re.S)
                     xml = xml.replace(m.group(0), plain)
                 data = xml.encode("utf-8")
+            dst.writestr(item, data)
+    return path
+
+
+_LIST_LEVEL = re.compile(r"<w:lvl\b.*?</w:lvl>", re.S)
+
+
+def _color_level(level: str, color: str) -> str:
+    """One ``<w:lvl>`` with its marker colored: into its ``<w:rPr>`` if it has one, else a new one at the end."""
+    level = re.sub(r"<w:color\b[^>]*/>", "", level)
+    tag = f'<w:color w:val="{color}"/>'
+    if "</w:rPr>" in level:
+        return level.replace("</w:rPr>", tag + "</w:rPr>", 1)
+    return level.replace("</w:lvl>", f"<w:rPr>{tag}</w:rPr></w:lvl>")
+
+
+def color_list_markers(path_docx: str | Path) -> Path:
+    """Give every bullet and list number in a ``.docx`` the house :data:`BULLET_COLOR` (in place).
+
+    The Docs API cannot change list formatting, but Google's importer keeps the marker color a Word list level
+    carries, so :func:`lib.data.gdrive.create_doc` sets it here, before the upload. Pandoc writes its own
+    ``numbering.xml`` (the reference doc's lists are not used), which is why this patches the output, not the model.
+    """
+    path = Path(path_docx)
+    color = BULLET_COLOR.lstrip("#")
+    with zipfile.ZipFile(path) as src:
+        items = [(item, src.read(item.filename)) for item in src.infolist()]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as dst:
+        for item, data in items:
+            if item.filename == "word/numbering.xml":
+                data = _LIST_LEVEL.sub(lambda m: _color_level(m.group(0), color), data.decode("utf-8")).encode("utf-8")
             dst.writestr(item, data)
     return path
 

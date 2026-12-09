@@ -53,15 +53,22 @@ BATCH = "ny_20260307_r1-8_gascalcfix"
 STATE = "NY"
 S3_BASE = "s3://data.sb/switchbox/cairo/outputs/hp_rates"
 
-PATH_MASTER_BILLS_12 = f"{S3_BASE}/ny/all_utilities/{BATCH}/run_1+2/comb_bills_year_target/"
-PATH_MASTER_BILLS_34 = f"{S3_BASE}/ny/all_utilities/{BATCH}/run_3+4/comb_bills_year_target/"
+PATH_MASTER_BILLS_12 = (
+    f"{S3_BASE}/ny/all_utilities/{BATCH}/run_1+2/comb_bills_year_target/"
+)
+PATH_MASTER_BILLS_34 = (
+    f"{S3_BASE}/ny/all_utilities/{BATCH}/run_3+4/comb_bills_year_target/"
+)
 
 RDP_REF = "d0353e1"
 UTILITIES = ["cenhud", "coned", "nimo", "nyseg", "or", "psegli", "rge"]
 TARIFF_MAP_DIR = "rate_design/hp_rates/ny/config/tariff_maps/gas"
 
 PATH_RDP_ROOT = Path("~/repos/rate-design-platform").expanduser()
-PATH_LOAD_CURVES = PATH_RDP_ROOT / "data/nrel/resstock/res_2024_amy2018_2_sb/load_curve_monthly/state=NY"
+PATH_LOAD_CURVES = (
+    PATH_RDP_ROOT
+    / "data/nrel/resstock/res_2024_amy2018_2_sb/load_curve_monthly/state=NY"
+)
 PATH_METADATA_SB = "s3://data.sb/nrel/resstock/res_2024_amy2018_2_sb/metadata_utility/state=NY/utility_assignment.parquet"
 GAS_COL = "out.natural_gas.total.energy_consumption"
 
@@ -89,11 +96,17 @@ Cost-of-service = `economic_burden` + `residual_share` from the BAT table. BAT =
 means the customer overpays relative to their cost of service; a negative BAT means they underpay.
 
 ```{python}
-PATH_BAT_12 = f"{S3_BASE}/ny/all_utilities/{BATCH}/run_1+2/cross_subsidization_BAT_values/"
+PATH_BAT_12 = (
+    f"{S3_BASE}/ny/all_utilities/{BATCH}/run_1+2/cross_subsidization_BAT_values/"
+)
 
 bat = pl.read_parquet(PATH_BAT_12, hive_partitioning=True).with_columns(
-    (pl.col("economic_burden_delivery") + pl.col("residual_share_delivery")).alias("cos_delivery"),
-    (pl.col("economic_burden_total") + pl.col("residual_share_total")).alias("cos_total"),
+    (pl.col("economic_burden_delivery") + pl.col("residual_share_delivery")).alias(
+        "cos_delivery"
+    ),
+    (pl.col("economic_burden_total") + pl.col("residual_share_total")).alias(
+        "cos_total"
+    ),
 )
 print(f"BAT table: {bat.height} rows")
 ```
@@ -109,30 +122,41 @@ GROUPS = {
     "HP customers": bat.filter(pl.col("postprocess_group.has_hp")),
     "Non-HP customers": bat.filter(~pl.col("postprocess_group.has_hp")),
     "Fossil fuel customers": bat.filter(
-        pl.col("heats_with_natgas") | pl.col("heats_with_oil") | pl.col("heats_with_propane")
+        pl.col("heats_with_natgas")
+        | pl.col("heats_with_oil")
+        | pl.col("heats_with_propane")
     ),
     "Natural gas customers": bat.filter(pl.col("heats_with_natgas")),
-    "Oil/propane customers": bat.filter(pl.col("heats_with_oil") | pl.col("heats_with_propane")),
-    "Electric resistance customers": bat.filter(pl.col("postprocess_group.heating_type") == "electrical_resistance"),
+    "Oil/propane customers": bat.filter(
+        pl.col("heats_with_oil") | pl.col("heats_with_propane")
+    ),
+    "Electric resistance customers": bat.filter(
+        pl.col("postprocess_group.heating_type") == "electrical_resistance"
+    ),
 }
 
 summary_rows = []
 for name, g in GROUPS.items():
+
     def _wmean(col: str) -> float:
         return (g[col] * g["weight"]).sum() / g["weight"].sum()
 
-    summary_rows.append({
-        "Group": name,
-        "N (weighted)": round(g["weight"].sum()),
-        "Med. Bill (delivery)": round(_weighted_median(g, "annual_bill_delivery")),
-        "Med. CoS (delivery)": round(_weighted_median(g, "cos_delivery")),
-        "Med. BAT (delivery)": round(_weighted_median(g, "BAT_percustomer_delivery")),
-        "Mean BAT (delivery)": round(_wmean("BAT_percustomer_delivery")),
-        "Med. Bill (total)": round(_weighted_median(g, "annual_bill_total")),
-        "Med. CoS (total)": round(_weighted_median(g, "cos_total")),
-        "Med. BAT (total)": round(_weighted_median(g, "BAT_percustomer_total")),
-        "Mean BAT (total)": round(_wmean("BAT_percustomer_total")),
-    })
+    summary_rows.append(
+        {
+            "Group": name,
+            "N (weighted)": round(g["weight"].sum()),
+            "Med. Bill (delivery)": round(_weighted_median(g, "annual_bill_delivery")),
+            "Med. CoS (delivery)": round(_weighted_median(g, "cos_delivery")),
+            "Med. BAT (delivery)": round(
+                _weighted_median(g, "BAT_percustomer_delivery")
+            ),
+            "Mean BAT (delivery)": round(_wmean("BAT_percustomer_delivery")),
+            "Med. Bill (total)": round(_weighted_median(g, "annual_bill_total")),
+            "Med. CoS (total)": round(_weighted_median(g, "cos_total")),
+            "Med. BAT (total)": round(_weighted_median(g, "BAT_percustomer_total")),
+            "Mean BAT (total)": round(_wmean("BAT_percustomer_total")),
+        }
+    )
 
 summary = pl.DataFrame(summary_rows)
 summary
@@ -147,11 +171,17 @@ Same groups and columns, but now under the HP seasonal rate scenario where HP cu
 rates and non-HP customers stay on the default flat rate.
 
 ```{python}
-PATH_BAT_56 = f"{S3_BASE}/ny/all_utilities/{BATCH}/run_5+6/cross_subsidization_BAT_values/"
+PATH_BAT_56 = (
+    f"{S3_BASE}/ny/all_utilities/{BATCH}/run_5+6/cross_subsidization_BAT_values/"
+)
 
 bat_56 = pl.read_parquet(PATH_BAT_56, hive_partitioning=True).with_columns(
-    (pl.col("economic_burden_delivery") + pl.col("residual_share_delivery")).alias("cos_delivery"),
-    (pl.col("economic_burden_total") + pl.col("residual_share_total")).alias("cos_total"),
+    (pl.col("economic_burden_delivery") + pl.col("residual_share_delivery")).alias(
+        "cos_delivery"
+    ),
+    (pl.col("economic_burden_total") + pl.col("residual_share_total")).alias(
+        "cos_total"
+    ),
 )
 print(f"BAT table (run 5+6): {bat_56.height} rows")
 ```
@@ -161,10 +191,14 @@ GROUPS_56 = {
     "HP customers": bat_56.filter(pl.col("postprocess_group.has_hp")),
     "Non-HP customers": bat_56.filter(~pl.col("postprocess_group.has_hp")),
     "Fossil fuel customers": bat_56.filter(
-        pl.col("heats_with_natgas") | pl.col("heats_with_oil") | pl.col("heats_with_propane")
+        pl.col("heats_with_natgas")
+        | pl.col("heats_with_oil")
+        | pl.col("heats_with_propane")
     ),
     "Natural gas customers": bat_56.filter(pl.col("heats_with_natgas")),
-    "Oil/propane customers": bat_56.filter(pl.col("heats_with_oil") | pl.col("heats_with_propane")),
+    "Oil/propane customers": bat_56.filter(
+        pl.col("heats_with_oil") | pl.col("heats_with_propane")
+    ),
     "Electric resistance customers": bat_56.filter(
         pl.col("postprocess_group.heating_type") == "electrical_resistance"
     ),
@@ -172,21 +206,26 @@ GROUPS_56 = {
 
 summary_rows_56 = []
 for name, g in GROUPS_56.items():
+
     def _wmean(col: str) -> float:
         return (g[col] * g["weight"]).sum() / g["weight"].sum()
 
-    summary_rows_56.append({
-        "Group": name,
-        "N (weighted)": round(g["weight"].sum()),
-        "Med. Bill (delivery)": round(_weighted_median(g, "annual_bill_delivery")),
-        "Med. CoS (delivery)": round(_weighted_median(g, "cos_delivery")),
-        "Med. BAT (delivery)": round(_weighted_median(g, "BAT_percustomer_delivery")),
-        "Mean BAT (delivery)": round(_wmean("BAT_percustomer_delivery")),
-        "Med. Bill (total)": round(_weighted_median(g, "annual_bill_total")),
-        "Med. CoS (total)": round(_weighted_median(g, "cos_total")),
-        "Med. BAT (total)": round(_weighted_median(g, "BAT_percustomer_total")),
-        "Mean BAT (total)": round(_wmean("BAT_percustomer_total")),
-    })
+    summary_rows_56.append(
+        {
+            "Group": name,
+            "N (weighted)": round(g["weight"].sum()),
+            "Med. Bill (delivery)": round(_weighted_median(g, "annual_bill_delivery")),
+            "Med. CoS (delivery)": round(_weighted_median(g, "cos_delivery")),
+            "Med. BAT (delivery)": round(
+                _weighted_median(g, "BAT_percustomer_delivery")
+            ),
+            "Mean BAT (delivery)": round(_wmean("BAT_percustomer_delivery")),
+            "Med. Bill (total)": round(_weighted_median(g, "annual_bill_total")),
+            "Med. CoS (total)": round(_weighted_median(g, "cos_total")),
+            "Med. BAT (total)": round(_weighted_median(g, "BAT_percustomer_total")),
+            "Mean BAT (total)": round(_wmean("BAT_percustomer_total")),
+        }
+    )
 
 summary_56 = pl.DataFrame(summary_rows_56)
 summary_56
@@ -253,15 +292,18 @@ merged = (
     .filter(pl.col("gas_u0") > 0)
     .with_columns(
         (pl.col("gas_u2") - pl.col("gas_u0")).alias("gas_diff"),
-        ((pl.col("gas_u2") - pl.col("gas_u0")) / pl.col("gas_u0") * 100).alias("gas_pct"),
+        ((pl.col("gas_u2") - pl.col("gas_u0")) / pl.col("gas_u0") * 100).alias(
+            "gas_pct"
+        ),
     )
     .join(tariff_u0, on="bldg_id", how="left")
     .join(tariff_u2, on="bldg_id", how="left")
     .join(gas_u0, on="bldg_id", how="left")
     .join(gas_u2, on="bldg_id", how="left")
     .with_columns(
-        ((pl.col("gas_kwh_u2") - pl.col("gas_kwh_u0")) / pl.col("gas_kwh_u0") * 100)
-        .alias("cons_pct"),
+        (
+            (pl.col("gas_kwh_u2") - pl.col("gas_kwh_u0")) / pl.col("gas_kwh_u0") * 100
+        ).alias("cons_pct"),
     )
 )
 print(f"{merged.height} natgas-heated buildings with nonzero gas in u0")
@@ -274,8 +316,7 @@ We expect gas bills to decrease for most transitions since gas consumption drops
 
 ```{python}
 transitions = (
-    merged
-    .group_by("sb.electric_utility", "tariff_u0", "tariff_u2")
+    merged.group_by("sb.electric_utility", "tariff_u0", "tariff_u2")
     .agg(
         pl.len().alias("n"),
         pl.col("gas_u0").median().alias("median_gas_u0"),
@@ -315,8 +356,7 @@ for row in transitions.iter_rows(named=True):
 
 ```{python}
 by_util = (
-    merged
-    .group_by("sb.electric_utility")
+    merged.group_by("sb.electric_utility")
     .agg(
         pl.len().alias("n"),
         pl.col("gas_u0").median().alias("median_gas_u0"),
@@ -391,31 +431,43 @@ from plotnine import (
 )
 
 scatter_df = (
-    merged
-    .group_by("sb.electric_utility", "tariff_u0", "tariff_u2")
+    merged.group_by("sb.electric_utility", "tariff_u0", "tariff_u2")
     .agg(
         pl.len().alias("n"),
         pl.col("gas_pct").median().alias("median_bill_pct"),
         pl.col("cons_pct").median().alias("median_cons_pct"),
     )
     .with_columns(
-        (pl.col("sb.electric_utility") + ": " + pl.col("tariff_u0") + " -> " + pl.col("tariff_u2"))
-        .alias("label"),
+        (
+            pl.col("sb.electric_utility")
+            + ": "
+            + pl.col("tariff_u0")
+            + " -> "
+            + pl.col("tariff_u2")
+        ).alias("label"),
     )
     .to_pandas()
 )
 
 label_df = scatter_df[scatter_df["median_bill_pct"] > 0].copy()
-label_df = label_df.sort_values("median_bill_pct", ascending=False).reset_index(drop=True)
+label_df = label_df.sort_values("median_bill_pct", ascending=False).reset_index(
+    drop=True
+)
 label_df["label_y"] = -0.5 - label_df.index * 2.0
 
 (
     ggplot(scatter_df, aes(x="median_cons_pct", y="median_bill_pct", size="n"))
     + geom_abline(intercept=0, slope=1, color="#023047", alpha=0.35, size=0.8)
     + annotate(
-        "text", x=-15, y=-17,
+        "text",
+        x=-15,
+        y=-17,
         label="Purely volumetric,\nsame rate",
-        size=7, color="#023047", alpha=0.6, ha="right", va="bottom",
+        size=7,
+        color="#023047",
+        alpha=0.6,
+        ha="right",
+        va="bottom",
     )
     + geom_hline(yintercept=0, color="grey", alpha=0.4, linetype="dotted")
     + geom_point(aes(color="sb.electric_utility"), alpha=0.7)
@@ -458,8 +510,7 @@ from plotnine import (
 )
 
 bldg_scatter = (
-    merged
-    .filter(pl.col("gas_kwh_u0") > 0)
+    merged.filter(pl.col("gas_kwh_u0") > 0)
     .select("cons_pct", "gas_pct", "sb.electric_utility", "tariff_u0", "tariff_u2")
     .with_columns(
         (pl.col("tariff_u0") + " -> " + pl.col("tariff_u2")).alias("gas_transition"),
@@ -475,12 +526,14 @@ legend_rows = []
 for util, grp in bldg_scatter.groupby("sb.electric_utility"):
     transitions = sorted(grp["gas_transition"].unique())
     for i, t in enumerate(transitions):
-        legend_rows.append({
-            "sb.electric_utility": util,
-            "gas_transition": t,
-            "cons_pct": -1,
-            "bill_pct": legend_start - i * 5,
-        })
+        legend_rows.append(
+            {
+                "sb.electric_utility": util,
+                "gas_transition": t,
+                "cons_pct": -1,
+                "bill_pct": legend_start - i * 5,
+            }
+        )
 legend_df = pd.DataFrame(legend_rows)
 
 n_utils = bldg_scatter["sb.electric_utility"].nunique()
@@ -493,7 +546,9 @@ n_utils = bldg_scatter["sb.electric_utility"].nunique()
     + geom_text(
         legend_df,
         aes(x="cons_pct", y="bill_pct", label="gas_transition", color="gas_transition"),
-        size=9, ha="left", nudge_x=-1,
+        size=9,
+        ha="left",
+        nudge_x=-1,
         inherit_aes=False,
     )
     + labs(
@@ -529,10 +584,12 @@ for key in gas_tariff_keys:
     content = fetch_rdp_file(f"{GAS_TARIFF_DIR}/{key}.json", ref=RDP_REF)
     tariff = json.loads(content)
     item = tariff["items"][0] if "items" in tariff else tariff
-    fixed_rows.append({
-        "tariff_u0": key,
-        "monthly_fixed": item.get("fixedchargefirstmeter", 0.0),
-    })
+    fixed_rows.append(
+        {
+            "tariff_u0": key,
+            "monthly_fixed": item.get("fixedchargefirstmeter", 0.0),
+        }
+    )
 
 gas_fixed = pl.DataFrame(fixed_rows).with_columns(
     (pl.col("monthly_fixed") * 12).alias("annual_fixed"),
@@ -542,8 +599,7 @@ print(gas_fixed.sort("tariff_u0"))
 
 ```{python}
 gas_with_fixed = (
-    merged
-    .join(gas_fixed, on="tariff_u0", how="left")
+    merged.join(gas_fixed, on="tariff_u0", how="left")
     .with_columns(
         (pl.col("annual_fixed") / pl.col("gas_u0") * 100).alias("fixed_pct"),
     )
@@ -574,13 +630,12 @@ from plotnine import (
 )
 
 gas_fixed_pd = gas_with_fixed.select(
-    "fixed_pct", "sb.electric_utility",
+    "fixed_pct",
+    "sb.electric_utility",
 ).to_pandas()
 
-medians_by_util = (
-    gas_with_fixed
-    .group_by("sb.electric_utility")
-    .agg(pl.col("fixed_pct").median().alias("med_fixed"))
+medians_by_util = gas_with_fixed.group_by("sb.electric_utility").agg(
+    pl.col("fixed_pct").median().alias("med_fixed")
 )
 
 annot_pd = medians_by_util.with_columns(
@@ -597,12 +652,18 @@ annot_pd = medians_by_util.with_columns(
     + geom_vline(
         data=medians_by_util.to_pandas(),
         mapping=aes(xintercept="med_fixed"),
-        linetype="dashed", color="#023047", size=0.7,
+        linetype="dashed",
+        color="#023047",
+        size=0.7,
     )
     + geom_text(
         annot_pd,
         aes(x="med_fixed", y=float("inf"), label="label"),
-        va="top", ha="left", nudge_x=1, size=8, color="#023047",
+        va="top",
+        ha="left",
+        nudge_x=1,
+        size=8,
+        color="#023047",
         inherit_aes=False,
     )
     + facet_wrap("sb.electric_utility", ncol=2, scales="free_y")
@@ -632,13 +693,14 @@ gas_bills_pd = merged.select(
     "sb.electric_utility",
 ).to_pandas()
 
-med_bills = (
-    merged.group_by("sb.electric_utility")
-    .agg(pl.col("gas_u0").median().alias("med_bill"))
+med_bills = merged.group_by("sb.electric_utility").agg(
+    pl.col("gas_u0").median().alias("med_bill")
 )
 
 med_labels = med_bills.with_columns(
-    (pl.lit("median: $") + pl.col("med_bill").round(0).cast(pl.Int32).cast(pl.Utf8)).alias("label"),
+    (
+        pl.lit("median: $") + pl.col("med_bill").round(0).cast(pl.Int32).cast(pl.Utf8)
+    ).alias("label"),
 ).to_pandas()
 
 (
@@ -647,12 +709,18 @@ med_labels = med_bills.with_columns(
     + geom_vline(
         data=med_bills.to_pandas(),
         mapping=aes(xintercept="med_bill"),
-        linetype="dashed", color="#023047", size=0.7,
+        linetype="dashed",
+        color="#023047",
+        size=0.7,
     )
     + geom_text(
         med_labels,
         aes(x="med_bill", y=float("inf"), label="label"),
-        va="top", ha="left", nudge_x=20, size=8, color="#023047",
+        va="top",
+        ha="left",
+        nudge_x=20,
+        size=8,
+        color="#023047",
         inherit_aes=False,
     )
     + facet_wrap("sb.electric_utility", ncol=2, scales="free_y")
@@ -680,10 +748,17 @@ electricity consumption and offsets some of the gas savings.
 
 delta_state = (
     bills_u0.filter(pl.col("month") == ANNUAL_MONTH)
-    .select(BLDG_ID, "weight", pl.col("energy_total_bill").alias("bill_before"), "heats_with_natgas", COOLING_COL)
+    .select(
+        BLDG_ID,
+        "weight",
+        pl.col("energy_total_bill").alias("bill_before"),
+        "heats_with_natgas",
+        COOLING_COL,
+    )
     .join(
-        bills_u2.filter(pl.col("month") == ANNUAL_MONTH)
-        .select(BLDG_ID, pl.col("energy_total_bill").alias("bill_after")),
+        bills_u2.filter(pl.col("month") == ANNUAL_MONTH).select(
+            BLDG_ID, pl.col("energy_total_bill").alias("bill_after")
+        ),
         on=BLDG_ID,
     )
     .with_columns((pl.col("bill_after") - pl.col("bill_before")).alias("delta"))
@@ -714,10 +789,22 @@ def quadrant_pcts(df: pl.DataFrame) -> dict[str, float]:
     """Weighted percentage of homes in each bill-change quadrant."""
     total = df["weight"].sum()
     return {
-        "savings > $1k": df.filter(pl.col("delta") < -1000)["weight"].sum() / total * 100,
-        "savings $0-1k": df.filter((pl.col("delta") >= -1000) & (pl.col("delta") < 0))["weight"].sum() / total * 100,
-        "losses $0-1k": df.filter((pl.col("delta") >= 0) & (pl.col("delta") < 1000))["weight"].sum() / total * 100,
-        "losses > $1k": df.filter(pl.col("delta") >= 1000)["weight"].sum() / total * 100,
+        "savings > $1k": df.filter(pl.col("delta") < -1000)["weight"].sum()
+        / total
+        * 100,
+        "savings $0-1k": df.filter((pl.col("delta") >= -1000) & (pl.col("delta") < 0))[
+            "weight"
+        ].sum()
+        / total
+        * 100,
+        "losses $0-1k": df.filter((pl.col("delta") >= 0) & (pl.col("delta") < 1000))[
+            "weight"
+        ].sum()
+        / total
+        * 100,
+        "losses > $1k": df.filter(pl.col("delta") >= 1000)["weight"].sum()
+        / total
+        * 100,
     }
 
 
@@ -737,7 +824,9 @@ def plot_bill_change_histogram_faceted(
 
     binned = (
         df.with_columns(
-            ((pl.col("delta") / bin_width).floor() * bin_width + bin_width / 2).alias("bin_center"),
+            ((pl.col("delta") / bin_width).floor() * bin_width + bin_width / 2).alias(
+                "bin_center"
+            ),
         )
         .with_columns(
             pl.when(pl.col("bin_center") <= -1000)
@@ -767,18 +856,24 @@ def plot_bill_change_histogram_faceted(
             continue
         pct = quadrant_pcts(facet_df)
         facet_binned = binned.filter(pl.col(facet_col) == fv)
-        max_w = float(facet_binned["weight_sum"].max()) if not facet_binned.is_empty() else 0.0
+        max_w = (
+            float(facet_binned["weight_sum"].max())
+            if not facet_binned.is_empty()
+            else 0.0
+        )
         y_val = max_w * 1.08
         for label, x_pos in zip(QUADRANT_ORDER, label_xs):
             if pct[label] < 0.5:
                 continue
-            annot_rows.append({
-                facet_col: fv,
-                "x": x_pos,
-                "y": y_val,
-                "label_text": f"{label}\n{pct[label]:.0f}%",
-                "color_hex": QUADRANT_COLORS[label],
-            })
+            annot_rows.append(
+                {
+                    facet_col: fv,
+                    "x": x_pos,
+                    "y": y_val,
+                    "label_text": f"{label}\n{pct[label]:.0f}%",
+                    "color_hex": QUADRANT_COLORS[label],
+                }
+            )
 
     annot_df = pl.DataFrame(annot_rows).with_columns(
         pl.col(facet_col).cast(facet_dtype),
@@ -807,7 +902,8 @@ def plot_bill_change_histogram_faceted(
                 annot_df,
                 aes(x="x", y="y", label="label_text", color="color_hex"),
                 inherit_aes=False,
-                ha="center", size=9,
+                ha="center",
+                size=9,
             )
             + scale_color_identity()
         )
@@ -820,11 +916,12 @@ def plot_bill_change_histogram_faceted(
 #| fig-cap: "Annual bill change distribution for natural gas-heated households by baseline cooling coverage (Statewide)"
 
 natgas_by_cooling = (
-    delta_state
-    .filter(pl.col("heats_with_natgas"))
+    delta_state.filter(pl.col("heats_with_natgas"))
     .with_columns(
-        pl.when(pl.col(COOLING_COL) == "100% Conditioned").then(pl.lit("Full cooling"))
-        .when(pl.col(COOLING_COL) == "None").then(pl.lit("No cooling"))
+        pl.when(pl.col(COOLING_COL) == "100% Conditioned")
+        .then(pl.lit("Full cooling"))
+        .when(pl.col(COOLING_COL) == "None")
+        .then(pl.lit("No cooling"))
         .otherwise(pl.lit("Partial cooling"))
         .alias("cooling_group")
     )
@@ -871,18 +968,24 @@ else:
     Path("../cache").mkdir(exist_ok=True)
     _annual_elec.write_parquet(_cache_path)
 
-_bill_meta = bills_u0.select(BLDG_ID, "heats_with_natgas", "sb.electric_utility", COOLING_COL, "weight")
+_bill_meta = bills_u0.select(
+    BLDG_ID, "heats_with_natgas", "sb.electric_utility", COOLING_COL, "weight"
+)
 
 elec_pct_change = (
-    _annual_elec
-    .join(_bill_meta, on=BLDG_ID, how="inner")
+    _annual_elec.join(_bill_meta, on=BLDG_ID, how="inner")
     .filter(pl.col("heats_with_natgas"))
     .filter(pl.col("elec_kwh_before").abs() > 10)
     .with_columns(
-        ((pl.col("elec_kwh_after") - pl.col("elec_kwh_before")) / pl.col("elec_kwh_before") * 100)
-        .alias("pct_change"),
-        pl.when(pl.col(COOLING_COL) == "100% Conditioned").then(pl.lit("Full cooling"))
-        .when(pl.col(COOLING_COL) == "None").then(pl.lit("No cooling"))
+        (
+            (pl.col("elec_kwh_after") - pl.col("elec_kwh_before"))
+            / pl.col("elec_kwh_before")
+            * 100
+        ).alias("pct_change"),
+        pl.when(pl.col(COOLING_COL) == "100% Conditioned")
+        .then(pl.lit("Full cooling"))
+        .when(pl.col(COOLING_COL) == "None")
+        .then(pl.lit("No cooling"))
         .otherwise(pl.lit("Partial cooling"))
         .alias("cooling_group"),
         pl.col("sb.electric_utility").replace_strict(UTIL_NAMES).alias("utility_label"),
@@ -901,15 +1004,21 @@ for cg in COOLING_GROUPS:
 
 _ELEC_BIN = 10
 
+
 def _plot_elec_pct_change(df: pl.DataFrame, title: str) -> ggplot:
     snap = max(_ELEC_BIN, 10)
-    _lo = math.floor(_weighted_percentile(df, "pct_change", "weight", 0.01) / snap) * snap
-    _hi = math.ceil(_weighted_percentile(df, "pct_change", "weight", 0.99) / snap) * snap
+    _lo = (
+        math.floor(_weighted_percentile(df, "pct_change", "weight", 0.01) / snap) * snap
+    )
+    _hi = (
+        math.ceil(_weighted_percentile(df, "pct_change", "weight", 0.99) / snap) * snap
+    )
 
     binned = (
         df.with_columns(
-            ((pl.col("pct_change") / _ELEC_BIN).floor() * _ELEC_BIN + _ELEC_BIN / 2)
-            .alias("bin_center"),
+            (
+                (pl.col("pct_change") / _ELEC_BIN).floor() * _ELEC_BIN + _ELEC_BIN / 2
+            ).alias("bin_center"),
         )
         .group_by("utility_label", "bin_center")
         .agg(pl.col("weight").sum().alias("weight_sum"))
@@ -926,14 +1035,21 @@ def _plot_elec_pct_change(df: pl.DataFrame, title: str) -> ggplot:
         + geom_col(width=_ELEC_BIN * 0.9)
         + geom_vline(xintercept=0, linetype="dotted", color="gray")
         + facet_wrap("utility_label", scales="free_y", ncol=4)
-        + scale_fill_manual(values={"increase": SB_COLORS["carrot"], "decrease": SB_COLORS["sky"]})
+        + scale_fill_manual(
+            values={"increase": SB_COLORS["carrot"], "decrease": SB_COLORS["sky"]}
+        )
         + scale_x_continuous(labels=lambda xs: [f"{x:,.0f}%" for x in xs])
         + scale_y_continuous(expand=(0, 0, 0.1, 0))
         + coord_cartesian(xlim=(_lo, _hi))
-        + labs(x="Percent change in annual electricity consumption", y="Weighted households", title=title)
+        + labs(
+            x="Percent change in annual electricity consumption",
+            y="Weighted households",
+            title=title,
+        )
         + theme_switchbox()
         + theme(figure_size=(10, 5), legend_position="none")
     )
+
 
 _plot_elec_pct_change(
     elec_pct_change.filter(pl.col("cooling_group") == "Full cooling"),
@@ -971,26 +1087,37 @@ delivery bill increases because they gain air conditioning on top of heating ele
 #| label: compute-delivery-pct-change
 
 delivery_pct_change = (
-    bills_u0
-    .select(
+    bills_u0.select(
         BLDG_ID,
-        (pl.col("elec_delivery_bill") + pl.col("elec_fixed_charge")).alias("delivery_before"),
-        "heats_with_natgas", "sb.electric_utility", "weight", COOLING_COL,
+        (pl.col("elec_delivery_bill") + pl.col("elec_fixed_charge")).alias(
+            "delivery_before"
+        ),
+        "heats_with_natgas",
+        "sb.electric_utility",
+        "weight",
+        COOLING_COL,
     )
     .join(
         bills_u2.select(
             BLDG_ID,
-            (pl.col("elec_delivery_bill") + pl.col("elec_fixed_charge")).alias("delivery_after"),
+            (pl.col("elec_delivery_bill") + pl.col("elec_fixed_charge")).alias(
+                "delivery_after"
+            ),
         ),
         on=BLDG_ID,
     )
     .filter(pl.col("heats_with_natgas"))
     .filter(pl.col("delivery_before").abs() > 1)
     .with_columns(
-        ((pl.col("delivery_after") - pl.col("delivery_before")) / pl.col("delivery_before") * 100)
-        .alias("pct_change"),
-        pl.when(pl.col(COOLING_COL) == "100% Conditioned").then(pl.lit("Full cooling"))
-        .when(pl.col(COOLING_COL) == "None").then(pl.lit("No cooling"))
+        (
+            (pl.col("delivery_after") - pl.col("delivery_before"))
+            / pl.col("delivery_before")
+            * 100
+        ).alias("pct_change"),
+        pl.when(pl.col(COOLING_COL) == "100% Conditioned")
+        .then(pl.lit("Full cooling"))
+        .when(pl.col(COOLING_COL) == "None")
+        .then(pl.lit("No cooling"))
         .otherwise(pl.lit("Partial cooling"))
         .alias("cooling_group"),
         pl.col("sb.electric_utility").replace_strict(UTIL_NAMES).alias("utility_label"),
@@ -1000,7 +1127,9 @@ delivery_pct_change = (
 for cg in COOLING_GROUPS:
     _sub = delivery_pct_change.filter(pl.col("cooling_group") == cg)
     _med = _weighted_percentile(_sub, "pct_change", "weight", 0.50)
-    print(f"{cg}: n={len(_sub)}, weighted median delivery bill pct change = {_med:.0f}%")
+    print(
+        f"{cg}: n={len(_sub)}, weighted median delivery bill pct change = {_med:.0f}%"
+    )
 ```
 
 ```{python}
@@ -1071,12 +1200,17 @@ def plot_bill_change_histogram(
 
     binned = (
         df.with_columns(
-            ((pl.col("delta") / bin_width).floor() * bin_width + bin_width / 2).alias("bin_center"),
+            ((pl.col("delta") / bin_width).floor() * bin_width + bin_width / 2).alias(
+                "bin_center"
+            ),
         )
         .with_columns(
-            pl.when(pl.col("bin_center") <= -1000).then(pl.lit("savings > $1k"))
-            .when((pl.col("bin_center") > -1000) & (pl.col("bin_center") < 0)).then(pl.lit("savings $0-1k"))
-            .when((pl.col("bin_center") >= 0) & (pl.col("bin_center") < 1000)).then(pl.lit("losses $0-1k"))
+            pl.when(pl.col("bin_center") <= -1000)
+            .then(pl.lit("savings > $1k"))
+            .when((pl.col("bin_center") > -1000) & (pl.col("bin_center") < 0))
+            .then(pl.lit("savings $0-1k"))
+            .when((pl.col("bin_center") >= 0) & (pl.col("bin_center") < 1000))
+            .then(pl.lit("losses $0-1k"))
             .otherwise(pl.lit("losses > $1k"))
             .alias("quadrant"),
         )
@@ -1087,7 +1221,9 @@ def plot_bill_change_histogram(
     pct = quadrant_pcts(df)
     quadrant_dtype = pl.Enum(QUADRANT_ORDER)
     plot_df = binned.with_columns(pl.col("quadrant").cast(quadrant_dtype))
-    max_weight = cast(float, plot_df["weight_sum"].max()) if not plot_df.is_empty() else 0.0
+    max_weight = (
+        cast(float, plot_df["weight_sum"].max()) if not plot_df.is_empty() else 0.0
+    )
     y_annot = max_weight * 1.05
 
     quadrant_bounds = [(x_lo, -1000), (-1000, 0), (0, 1000), (1000, x_hi)]
@@ -1099,9 +1235,13 @@ def plot_bill_change_histogram(
             continue
         annotations.append(
             annotate(
-                "text", x=x_pos, y=y_annot,
+                "text",
+                x=x_pos,
+                y=y_annot,
                 label=f"{label}\n{pct[label]:.1f}%",
-                ha="center", size=11, color=QUADRANT_COLORS[label],
+                ha="center",
+                size=11,
+                color=QUADRANT_COLORS[label],
             )
         )
 
@@ -1132,10 +1272,14 @@ def plot_bat_histogram(
 
     binned = (
         df.with_columns(
-            ((pl.col(col) / BAT_BIN_WIDTH).floor() * BAT_BIN_WIDTH + BAT_BIN_WIDTH / 2).alias("bin_center"),
+            (
+                (pl.col(col) / BAT_BIN_WIDTH).floor() * BAT_BIN_WIDTH
+                + BAT_BIN_WIDTH / 2
+            ).alias("bin_center"),
         )
         .with_columns(
-            pl.when(pl.col("bin_center") < 0).then(pl.lit("underpaying"))
+            pl.when(pl.col("bin_center") < 0)
+            .then(pl.lit("underpaying"))
             .otherwise(pl.lit("overpaying"))
             .alias("sign"),
         )
@@ -1151,7 +1295,9 @@ def plot_bat_histogram(
     pct_under = 100 - pct_over
     w_mean = _weighted_mean(df, col, "weight")
 
-    max_weight = cast(float, plot_df["weight_sum"].max()) if not plot_df.is_empty() else 0.0
+    max_weight = (
+        cast(float, plot_df["weight_sum"].max()) if not plot_df.is_empty() else 0.0
+    )
     y_annot = max_weight * 1.08
 
     p = (
@@ -1160,10 +1306,13 @@ def plot_bat_histogram(
         + geom_vline(xintercept=0, linetype="solid", color="gray", size=0.8)
         + geom_vline(xintercept=w_mean, linetype="dashed", color="#333333", size=0.7)
         + annotate(
-            "text", x=w_mean, y=y_annot,
+            "text",
+            x=w_mean,
+            y=y_annot,
             label=f"mean: ${w_mean:,.0f}",
             ha="left" if w_mean >= 0 else "right",
-            size=9, color="#333333",
+            size=9,
+            color="#333333",
         )
         + scale_fill_manual(values=BAT_COLORS)
         + coord_cartesian(xlim=(x_lo, x_hi))
@@ -1175,15 +1324,23 @@ def plot_bat_histogram(
 
     if pct_under >= 1:
         p = p + annotate(
-            "text", x=(x_lo + min(0, x_hi)) / 2, y=y_annot,
+            "text",
+            x=(x_lo + min(0, x_hi)) / 2,
+            y=y_annot,
             label=f"Underpaying\n{pct_under:.0f}%",
-            ha="center", size=10, color="#1b5e20",
+            ha="center",
+            size=10,
+            color="#1b5e20",
         )
     if pct_over >= 1:
         p = p + annotate(
-            "text", x=(max(0, x_lo) + x_hi) / 2, y=y_annot,
+            "text",
+            x=(max(0, x_lo) + x_hi) / 2,
+            y=y_annot,
             label=f"Overpaying\n{pct_over:.0f}%",
-            ha="center", size=10, color="#b71c1c",
+            ha="center",
+            size=10,
+            color="#b71c1c",
         )
 
     return p
@@ -1209,10 +1366,14 @@ def plot_bat_histogram_faceted(
 
     binned = (
         labeled.with_columns(
-            ((pl.col(col) / BAT_BIN_WIDTH).floor() * BAT_BIN_WIDTH + BAT_BIN_WIDTH / 2).alias("bin_center"),
+            (
+                (pl.col(col) / BAT_BIN_WIDTH).floor() * BAT_BIN_WIDTH
+                + BAT_BIN_WIDTH / 2
+            ).alias("bin_center"),
         )
         .with_columns(
-            pl.when(pl.col("bin_center") < 0).then(pl.lit("underpaying"))
+            pl.when(pl.col("bin_center") < 0)
+            .then(pl.lit("underpaying"))
             .otherwise(pl.lit("overpaying"))
             .alias("sign"),
         )
@@ -1225,23 +1386,35 @@ def plot_bat_histogram_faceted(
 
     stat_rows = []
     mean_rows = []
-    for ht in [f for f in BAT_FACET_ORDER if f in labeled["heating_label"].unique().to_list()]:
+    for ht in [
+        f for f in BAT_FACET_ORDER if f in labeled["heating_label"].unique().to_list()
+    ]:
         sub = labeled.filter(pl.col("heating_label") == ht)
         tw = sub["weight"].sum()
         pct_over = sub.filter(pl.col(col) >= 0)["weight"].sum() / tw * 100
         w_mean = _weighted_mean(sub, col, "weight")
         facet_bins = plot_df.filter(pl.col("heating_label") == ht)
-        y_max = cast(float, facet_bins["weight_sum"].max()) if not facet_bins.is_empty() else 0.0
-        stat_rows.append({
-            "heating_label": ht,
-            "x": x_hi,
-            "y": y_max * 0.92,
-            "label": f"mean: ${w_mean:,.0f}  ·  {pct_over:.0f}% overpaying",
-        })
+        y_max = (
+            cast(float, facet_bins["weight_sum"].max())
+            if not facet_bins.is_empty()
+            else 0.0
+        )
+        stat_rows.append(
+            {
+                "heating_label": ht,
+                "x": x_hi,
+                "y": y_max * 0.92,
+                "label": f"mean: ${w_mean:,.0f}  ·  {pct_over:.0f}% overpaying",
+            }
+        )
         mean_rows.append({"heating_label": ht, "mean_x": w_mean})
 
-    stats_df = pl.DataFrame(stat_rows).with_columns(pl.col("heating_label").cast(facet_dtype))
-    means_df = pl.DataFrame(mean_rows).with_columns(pl.col("heating_label").cast(facet_dtype))
+    stats_df = pl.DataFrame(stat_rows).with_columns(
+        pl.col("heating_label").cast(facet_dtype)
+    )
+    means_df = pl.DataFrame(mean_rows).with_columns(
+        pl.col("heating_label").cast(facet_dtype)
+    )
     n_facets = labeled["heating_label"].n_unique()
 
     return (
@@ -1249,12 +1422,18 @@ def plot_bat_histogram_faceted(
         + geom_col(width=BAT_BIN_WIDTH * 0.9)
         + geom_vline(xintercept=0, linetype="solid", color="gray", size=0.8)
         + geom_vline(
-            data=means_df, mapping=aes(xintercept="mean_x"),
-            linetype="dashed", color="#333333", size=0.7,
+            data=means_df,
+            mapping=aes(xintercept="mean_x"),
+            linetype="dashed",
+            color="#333333",
+            size=0.7,
         )
         + geom_text(
-            stats_df, aes(x="x", y="y", label="label"),
-            ha="right", size=8, color="#333333",
+            stats_df,
+            aes(x="x", y="y", label="label"),
+            ha="right",
+            size=8,
+            color="#333333",
             inherit_aes=False,
         )
         + scale_fill_manual(values=BAT_COLORS)
@@ -1275,12 +1454,16 @@ change histograms by heating fuel.
 #| label: dq-compute-bill-deltas-enriched
 
 delta_enriched = (
-    bills_u0
-    .select(
-        BLDG_ID, "weight", "sb.electric_utility",
+    bills_u0.select(
+        BLDG_ID,
+        "weight",
+        "sb.electric_utility",
         pl.col("energy_total_bill").alias("bill_before"),
-        "heats_with_natgas", "heats_with_oil", "heats_with_propane",
-        "postprocess_group.has_hp", HEATING_TYPE_COL,
+        "heats_with_natgas",
+        "heats_with_oil",
+        "heats_with_propane",
+        "postprocess_group.has_hp",
+        HEATING_TYPE_COL,
     )
     .join(
         bills_u2.select(BLDG_ID, pl.col("energy_total_bill").alias("bill_after")),
@@ -1296,7 +1479,9 @@ delta_enriched = (
 #| label: fig-dq-bill-change-non-hp-state
 #| fig-cap: "Annual bill change distribution — non-heat-pump households (Statewide)"
 
-non_hp_state = delta_enriched.filter(~pl.col("postprocess_group.has_hp")).select("delta", "weight")
+non_hp_state = delta_enriched.filter(~pl.col("postprocess_group.has_hp")).select(
+    "delta", "weight"
+)
 plot_bill_change_histogram(non_hp_state)
 ```
 
@@ -1304,7 +1489,9 @@ plot_bill_change_histogram(non_hp_state)
 #| label: fig-dq-bill-change-natgas-state
 #| fig-cap: "Annual bill change distribution — natural gas-heated households (Statewide)"
 
-natgas_state = delta_enriched.filter(pl.col("heats_with_natgas")).select("delta", "weight")
+natgas_state = delta_enriched.filter(pl.col("heats_with_natgas")).select(
+    "delta", "weight"
+)
 plot_bill_change_histogram(natgas_state)
 ```
 
@@ -1312,11 +1499,9 @@ plot_bill_change_histogram(natgas_state)
 #| label: fig-dq-bill-change-oil-propane-state
 #| fig-cap: "Annual bill change distribution — oil/propane-heated households (Statewide)"
 
-oil_propane_state = (
-    delta_enriched
-    .filter(pl.col("heats_with_oil") | pl.col("heats_with_propane"))
-    .select("delta", "weight")
-)
+oil_propane_state = delta_enriched.filter(
+    pl.col("heats_with_oil") | pl.col("heats_with_propane")
+).select("delta", "weight")
 plot_bill_change_histogram(oil_propane_state)
 ```
 
@@ -1324,11 +1509,9 @@ plot_bill_change_histogram(oil_propane_state)
 #| label: fig-dq-bill-change-elec-resistance-state
 #| fig-cap: "Annual bill change distribution — electric resistance-heated households (Statewide)"
 
-elec_resistance_state = (
-    delta_enriched
-    .filter(pl.col(HEATING_TYPE_COL) == "electrical_resistance")
-    .select("delta", "weight")
-)
+elec_resistance_state = delta_enriched.filter(
+    pl.col(HEATING_TYPE_COL) == "electrical_resistance"
+).select("delta", "weight")
 plot_bill_change_histogram(elec_resistance_state)
 ```
 
@@ -1347,11 +1530,9 @@ plot_bill_change_histogram(natgas_coned, title="Bill change — natural gas, Con
 #| label: fig-dq-bill-change-oil-propane-coned
 #| fig-cap: "Annual bill change distribution — oil/propane-heated households (ConEd)"
 
-oil_propane_coned = (
-    delta_coned
-    .filter(pl.col("heats_with_oil") | pl.col("heats_with_propane"))
-    .select("delta", "weight")
-)
+oil_propane_coned = delta_coned.filter(
+    pl.col("heats_with_oil") | pl.col("heats_with_propane")
+).select("delta", "weight")
 plot_bill_change_histogram(oil_propane_coned, title="Bill change — oil/propane, ConEd")
 ```
 
@@ -1359,12 +1540,12 @@ plot_bill_change_histogram(oil_propane_coned, title="Bill change — oil/propane
 #| label: fig-dq-bill-change-elec-resistance-coned
 #| fig-cap: "Annual bill change distribution — electric resistance-heated households (ConEd)"
 
-elec_resistance_coned = (
-    delta_coned
-    .filter(pl.col(HEATING_TYPE_COL) == "electrical_resistance")
-    .select("delta", "weight")
+elec_resistance_coned = delta_coned.filter(
+    pl.col(HEATING_TYPE_COL) == "electrical_resistance"
+).select("delta", "weight")
+plot_bill_change_histogram(
+    elec_resistance_coned, title="Bill change — elec resistance, ConEd"
 )
-plot_bill_change_histogram(elec_resistance_coned, title="Bill change — elec resistance, ConEd")
 ```
 
 ## BAT histograms (diagnostic)
@@ -1384,7 +1565,9 @@ plot_bat_histogram(bat, title="BAT per-customer (total) — Statewide")
 #| label: fig-dq-bat-histogram-state-faceted
 #| fig-cap: "BAT per-customer (total) by heating type — Statewide"
 
-plot_bat_histogram_faceted(bat, title="BAT per-customer (total) by heating type — Statewide")
+plot_bat_histogram_faceted(
+    bat, title="BAT per-customer (total) by heating type — Statewide"
+)
 ```
 
 ```{python}
@@ -1399,7 +1582,9 @@ plot_bat_histogram(bat_coned, title="BAT per-customer (total) — ConEd")
 #| label: fig-dq-bat-histogram-coned-faceted
 #| fig-cap: "BAT per-customer (total) by heating type — ConEd"
 
-plot_bat_histogram_faceted(bat_coned, title="BAT per-customer (total) by heating type — ConEd")
+plot_bat_histogram_faceted(
+    bat_coned, title="BAT per-customer (total) by heating type — ConEd"
+)
 ```
 
 ### BAT under HP seasonal rate
@@ -1407,7 +1592,9 @@ plot_bat_histogram_faceted(bat_coned, title="BAT per-customer (total) by heating
 ```{python}
 #| label: dq-load-bat-56
 
-PATH_BAT_56 = f"{S3_BASE}/ny/all_utilities/{BATCH}/run_5+6/cross_subsidization_BAT_values/"
+PATH_BAT_56 = (
+    f"{S3_BASE}/ny/all_utilities/{BATCH}/run_5+6/cross_subsidization_BAT_values/"
+)
 bat_56_dq = pl.read_parquet(PATH_BAT_56, hive_partitioning=True)
 print(f"BAT table (run 5+6): {bat_56_dq.height} rows")
 ```
@@ -1416,14 +1603,19 @@ print(f"BAT table (run 5+6): {bat_56_dq.height} rows")
 #| label: fig-dq-bat-histogram-state-hprate
 #| fig-cap: "BAT per-customer (total) — all households, Statewide (HP seasonal rate)"
 
-plot_bat_histogram(bat_56_dq, title="BAT per-customer (total) — Statewide (HP seasonal rate)")
+plot_bat_histogram(
+    bat_56_dq, title="BAT per-customer (total) — Statewide (HP seasonal rate)"
+)
 ```
 
 ```{python}
 #| label: fig-dq-bat-histogram-state-faceted-hprate
 #| fig-cap: "BAT per-customer (total) by heating type — Statewide (HP seasonal rate)"
 
-plot_bat_histogram_faceted(bat_56_dq, title="BAT per-customer (total) by heating type — Statewide (HP seasonal rate)")
+plot_bat_histogram_faceted(
+    bat_56_dq,
+    title="BAT per-customer (total) by heating type — Statewide (HP seasonal rate)",
+)
 ```
 
 ```{python}
@@ -1431,14 +1623,19 @@ plot_bat_histogram_faceted(bat_56_dq, title="BAT per-customer (total) by heating
 #| fig-cap: "BAT per-customer (total) — all households, ConEd (HP seasonal rate)"
 
 bat_coned_56 = bat_56_dq.filter(pl.col("sb.electric_utility") == "coned")
-plot_bat_histogram(bat_coned_56, title="BAT per-customer (total) — ConEd (HP seasonal rate)")
+plot_bat_histogram(
+    bat_coned_56, title="BAT per-customer (total) — ConEd (HP seasonal rate)"
+)
 ```
 
 ```{python}
 #| label: fig-dq-bat-histogram-coned-faceted-hprate
 #| fig-cap: "BAT per-customer (total) by heating type — ConEd (HP seasonal rate)"
 
-plot_bat_histogram_faceted(bat_coned_56, title="BAT per-customer (total) by heating type — ConEd (HP seasonal rate)")
+plot_bat_histogram_faceted(
+    bat_coned_56,
+    title="BAT per-customer (total) by heating type — ConEd (HP seasonal rate)",
+)
 ```
 
 ## Non-HP customer bill impact of cross-subsidy removal
@@ -1451,14 +1648,24 @@ negligible.
 ```{python}
 #| label: dq-compute-delta-rebal-state
 
-PATH_MASTER_BILLS_56 = f"{S3_BASE}/ny/all_utilities/{BATCH}/run_5+6/comb_bills_year_target/"
-bills_hprate_current = pl.read_parquet(PATH_MASTER_BILLS_56).filter(pl.col("month") == ANNUAL_MONTH)
+PATH_MASTER_BILLS_56 = (
+    f"{S3_BASE}/ny/all_utilities/{BATCH}/run_5+6/comb_bills_year_target/"
+)
+bills_hprate_current = pl.read_parquet(PATH_MASTER_BILLS_56).filter(
+    pl.col("month") == ANNUAL_MONTH
+)
 
 delta_rebal_state = (
-    bills_u0
-    .select(BLDG_ID, "weight", pl.col("energy_total_bill").alias("bill_before"), "postprocess_group.has_hp")
+    bills_u0.select(
+        BLDG_ID,
+        "weight",
+        pl.col("energy_total_bill").alias("bill_before"),
+        "postprocess_group.has_hp",
+    )
     .join(
-        bills_hprate_current.select(BLDG_ID, pl.col("energy_total_bill").alias("bill_after")),
+        bills_hprate_current.select(
+            BLDG_ID, pl.col("energy_total_bill").alias("bill_after")
+        ),
         on=BLDG_ID,
     )
     .with_columns((pl.col("bill_after") - pl.col("bill_before")).alias("delta"))
@@ -1470,13 +1677,12 @@ print(f"Rebalancing delta: {delta_rebal_state.height} rows")
 #| label: fig-dq-bill-change-non-hp-rebal-state
 #| fig-cap: "Annual bill change — all non-HP homes after cross-subsidy removal (Statewide)"
 
-non_hp_rebal_state = (
-    delta_rebal_state
-    .filter(pl.col("postprocess_group.has_hp") == False)
-    .select("delta", "weight")
-)
+non_hp_rebal_state = delta_rebal_state.filter(
+    pl.col("postprocess_group.has_hp") == False
+).select("delta", "weight")
 plot_bill_change_histogram(
-    non_hp_rebal_state, bin_width=5,
+    non_hp_rebal_state,
+    bin_width=5,
     title="Change in Non-HP Customer Bills after Cross-Subsidy Removal",
 )
 ```

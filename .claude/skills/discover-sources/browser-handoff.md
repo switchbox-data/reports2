@@ -12,8 +12,23 @@ browser, in this order:
    loaded, ask the user to connect them: `/chrome` in the CLI (choose "Enabled by default" to keep it), or
    `@browser` in the VS Code or Positron prompt box. See the
    [Claude Code Chrome docs](https://code.claude.com/docs/en/chrome).
-2. **Hand the user a prompt** for Claude in Chrome's side panel, when they cannot connect it to this session. The rest
-   of this file is that path.
+2. **Hand the user a prompt** for Claude in Chrome's side panel, when they cannot connect it to this session, or when
+   you need the document file itself (see below). The rest of this file is that path.
+
+## Driving it yourself: what comes back
+
+Text comes back; files do not.
+
+- `get_page_text` returns a whole article. On some sites it picks the wrong `<article>` (a petition box). Then use
+  `javascript_tool` to return `document.body.innerText`, sliced from the headline in 800-character chunks, as an
+  array. Each string in a script result is cut at about 1,000 characters, and any string that contains a URL with a
+  query string comes back as `[BLOCKED: ...]`. That is the extension's privacy filter, so raw HTML and links do not
+  come through.
+- To use the text, write it to the scratch inbox yourself. If an ingested web page's capture was a bot check, replace
+  its extract body with the text, under an `_Extractor note (not source text): ..._` saying where it came from.
+- A PDF or the HTML file cannot be moved this way. For a document file, or for a Zotero item the pipeline should
+  attach, use the prompt below, so the Connector saves it.
+- Close the tabs you opened when done.
 
 ## When to offer it
 

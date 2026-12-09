@@ -314,8 +314,9 @@ class Ingest:
         if reason and not self.force:
             raise IngestError(
                 f"the capture of {self.meta.source_url} is not the page: {reason}. Nothing was attached. Read the"
-                " page in the user's Chrome, save its text, and rerun with --path-source <text.md> (or --force to"
-                " keep this capture)"
+                " page in the user's Chrome (.claude/skills/discover-sources/browser-handoff.md, which says how to ask"
+                " them to connect it), save its text, and rerun with --path-source <text.md> (or --force to keep this"
+                " capture)"
             )
         self.capture = capture
         self._local = self.capture.pdf_path

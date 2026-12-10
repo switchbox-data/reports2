@@ -14,7 +14,8 @@ Two ways in:
 
 - :func:`apply_house_style` brings a Google Doc (new or existing) into line in one revision-checked batch: it sets the
   named styles (``updateNamedStyle``) and formats links, captions, Source lines, tables, footnote numbers and lists.
-  Text is never changed, so comments survive. It is idempotent: on a Doc already in house style it sends nothing.
+  Text is never changed, so comments survive. Off-color bullets are fixed first by a Word round trip into the same
+  Doc, only when nothing would be lost (no comments, suggestions, extra tabs or chips). It is idempotent: on a Doc already in house style it sends nothing.
 - ``lib/just/templates/switchbox_doc.docx`` (built by ``lib.just.templates.build_switchbox_doc``) is the pandoc
   reference doc for Word output; :func:`lib.data.gdrive.create_doc` uses it, then calls :func:`apply_house_style`.
 
@@ -737,25 +738,167 @@ class StyleResult:
     applied: bool
     counts: dict[str, int]
     revision: str
+    notes: tuple[str, ...] = ()
 
     @property
     def total(self) -> int:
         return sum(self.counts.values())
 
 
-def apply_house_style(ref: str, *, dry_run: bool = False) -> StyleResult:
-    """Bring a Google Doc into house style in one revision-checked batch (see the module docstring).
+def _is_bullet_color(text_style: dict[str, Any]) -> bool:
+    return _same(text_style.get("foregroundColor"), rgb(BULLET_COLOR))
 
-    Formatting only: no text is added, removed or moved, so comments and suggestions stay where they are. With
-    ``dry_run=True`` nothing changes and the result says what would.
+
+def off_color_lists(doc: dict[str, Any]) -> int:
+    """How many of the Doc's lists have a bullet or number that is not the house :data:`BULLET_COLOR`. Pure."""
+    return sum(
+        1
+        for lst in doc.get("lists", {}).values()
+        if not all(
+            _is_bullet_color(level.get("textStyle", {}))
+            for level in lst.get("listProperties", {}).get("nestingLevels", [])
+        )
+    )
+
+
+_SUGGESTION_KEYS = ("suggestedInsertionIds", "suggestedDeletionIds")
+# Elements a Word round trip turns into plain text or drops.
+_NON_DOCX_ELEMENTS = {
+    "person": "people chips",
+    "richLink": "smart chips",
+    "dateElement": "date chips",
+    "equation": "equations",
+}
+
+
+def _walk(node: Any) -> Iterator[dict[str, Any]]:
+    if isinstance(node, dict):
+        yield node
+        for value in node.values():
+            yield from _walk(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _walk(value)
+
+
+def round_trip_blockers(doc: dict[str, Any], n_comments: int, n_tabs: int = 1) -> list[str]:
+    """Why a Word round trip (export, re-import into the same Doc) would lose something. Pure; empty means safe.
+
+    The import replaces the Doc's contents, so comments (open or resolved) and suggestions are dropped, a second
+    tab would not come back, and chips and equations become text.
+    """
+    reasons = []
+    if n_comments:
+        reasons.append(f"{n_comments} comment thread(s)")
+    if n_tabs > 1:
+        reasons.append(f"{n_tabs} tabs")
+    found: Counter[str] = Counter()
+    for node in _walk(doc):
+        if any(node.get(key) for key in _SUGGESTION_KEYS):
+            found["suggested edits"] += 1
+        for key, label in _NON_DOCX_ELEMENTS.items():
+            if key in node:
+                found[label] += 1
+    reasons += [f"{n} {label}" for label, n in sorted(found.items())]
+    return reasons
+
+
+def doc_text(doc: dict[str, Any]) -> str:
+    """The Doc's body and footnote text, in order, with runs of whitespace collapsed. Pure."""
+    parts = [
+        node["textRun"].get("content", "")
+        for content in [doc.get("body", {}).get("content", [])]
+        + [n.get("content", []) for _, n in sorted(doc.get("footnotes", {}).items())]
+        for node in _walk(content)
+        if "textRun" in node
+    ]
+    return re.sub(r"\s+", " ", "".join(parts)).strip()
+
+
+DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+def _tab_count(ref: str) -> int:
+    """How many tabs (child tabs included) the Doc has; :func:`lib.data.gdoc.get_document` sees only the first."""
+    from lib.data import gdoc, gdrive
+
+    nested = "tabProperties(tabId)"
+    for _ in range(3):
+        nested = f"tabProperties(tabId),childTabs({nested})"
+    got = (
+        gdoc.docs_service()
+        .documents()
+        .get(documentId=gdrive.file_id_from(ref), includeTabsContent=True, fields=f"tabs({nested})")
+        .execute()
+    )
+    return sum(1 for node in _walk(got.get("tabs", [])) if "tabProperties" in node)
+
+
+def _recolor_list_markers(ref: str, doc: dict[str, Any]) -> None:
+    """Give an existing Doc SKY bullets by a Word round trip that keeps its file ID (and so its link).
+
+    The Docs API cannot change list formatting, but Google keeps a marker color it imports from Word. So the Doc is
+    exported to ``.docx``, :func:`color_list_markers` and :func:`plain_tables_for_google` patch it, and the patched
+    file replaces the Doc's contents. Before that, it is imported as a temporary copy (trashed afterwards) whose text
+    must match the Doc's exactly, and the Doc must still be at the revision that was exported. The caller checks
+    :func:`round_trip_blockers` first.
+    """
+    from googleapiclient.http import MediaFileUpload
+
+    from lib.data import gdoc, gdrive
+
+    doc_id = gdrive.file_id_from(ref)
+    with tempfile.TemporaryDirectory() as tmp:
+        docx = gdrive.download(doc_id, Path(tmp) / f"zz-lists-{doc_id}.docx", format="docx")
+        color_list_markers(docx)
+        plain_tables_for_google(docx)
+        copy = gdrive.upload_file(docx, "root", convert_to="doc")
+        try:
+            if doc_text(gdoc.get_document(copy.id)) != doc_text(doc):
+                raise gdoc.DocError(
+                    "List bullets NOT recolored: the text changed in a trial Word round trip, so the Doc was left "
+                    "as it was. Color the bullets by hand in the Doc."
+                )
+        finally:
+            gdrive.trash_file(copy.id)
+        if gdoc.get_document(doc_id)["revisionId"] != doc["revisionId"]:
+            raise gdoc.DocError("List bullets NOT recolored: the Doc changed while it was being checked. Run again.")
+        media = MediaFileUpload(str(docx), mimetype=DOCX_MIME, resumable=True)
+        gdrive.service().files().update(fileId=doc_id, media_body=media, supportsAllDrives=True).execute()
+
+
+def apply_house_style(ref: str, *, dry_run: bool = False, lists: bool = True) -> StyleResult:
+    """Bring a Google Doc into house style (see the module docstring).
+
+    The formatting pass is one revision-checked batch and formatting only: no text is added, removed or moved, so
+    comments and suggestions stay where they are. With ``lists`` (the default), bullets and numbers that are not
+    SKY are recolored first by a Word round trip (:func:`_recolor_list_markers`), but only when
+    :func:`round_trip_blockers` finds nothing it would lose; otherwise the result's ``notes`` say why they were
+    left. With ``dry_run=True`` nothing changes and the result says what would.
     """
     from lib.data import gdoc, gdrive
 
     doc = gdoc.get_document(ref)
+    counts: Counter[str] = Counter()
+    notes: list[str] = []
+    n_lists = off_color_lists(doc) if lists else 0
+    if n_lists:
+        blockers = round_trip_blockers(doc, len(gdoc.comments(ref)), _tab_count(ref))
+        if blockers:
+            notes.append(
+                f"{n_lists} list(s) keep their bullet color: recoloring re-imports the Doc, which would lose "
+                f"{', '.join(blockers)}. Color them by hand (select the list, then text color {BULLET_COLOR})."
+            )
+        else:
+            counts["list markers (Word round trip)"] = n_lists
+            if not dry_run:
+                _recolor_list_markers(ref, doc)
+                doc = gdoc.get_document(ref)
     plan = house_style_requests(doc, template_named_styles())
+    counts.update(plan.counts)
     if plan.requests and not dry_run:
         gdoc._apply(gdrive.file_id_from(ref), doc["revisionId"], plan.requests)
-    return StyleResult(bool(plan.requests) and not dry_run, dict(plan.counts), doc["revisionId"])
+    return StyleResult(bool(counts) and not dry_run, dict(counts), doc["revisionId"], tuple(notes))
 
 
 _TABLE_STYLE = re.compile(r'<w:style\b[^>]*\bw:styleId="Table"[^>]*>.*?</w:style>', re.S)
@@ -844,11 +987,13 @@ def restyle_docx(path_in: str | Path, path_out: str | Path) -> Path:
 def _print_style_result(result: StyleResult) -> None:
     if not result.total:
         print(f"ALREADY IN HOUSE STYLE  nothing to change  [revision {result.revision}]")
-        return
-    label = "CHANGED" if result.applied else "DRY RUN (nothing changed)"
-    print(f"{label}  {result.total} change(s)  [revision {result.revision}]")
-    for kind, n in sorted(result.counts.items()):
-        print(f"  {n:4d}  {kind}")
+    else:
+        label = "CHANGED" if result.applied else "DRY RUN (nothing changed)"
+        print(f"{label}  {result.total} change(s)  [revision {result.revision}]")
+        for kind, n in sorted(result.counts.items()):
+            print(f"  {n:4d}  {kind}")
+    for note in result.notes:
+        print(f"NOTE  {note}")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -857,6 +1002,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     app = sub.add_parser("apply", help="bring a Google Doc into house style (formatting only, keeps comments)")
     app.add_argument("doc", help="Doc URL or ID")
     app.add_argument("--dry-run", action="store_true", help="show what would change and change nothing")
+    app.add_argument(
+        "--no-lists", action="store_true", help="leave bullet colors alone (skip the Word round trip that sets them)"
+    )
     dx = sub.add_parser("docx", help="put a Word file into house style (round trip through Google Docs)")
     dx.add_argument("path_in", type=Path)
     dx.add_argument("path_out", type=Path)
@@ -866,7 +1014,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         if args.command == "apply":
-            _print_style_result(apply_house_style(args.doc, dry_run=args.dry_run))
+            _print_style_result(apply_house_style(args.doc, dry_run=args.dry_run, lists=not args.no_lists))
         else:
             print(f"OK  {restyle_docx(args.path_in, args.path_out)}")
     except gdoc.DocError as exc:

@@ -300,6 +300,70 @@ def test_apply_sends_one_revision_checked_batch_and_dry_run_sends_none(monkeypat
     assert body["writeControl"] == {"requiredRevisionId": "rev1"}
 
 
+# --- list marker color (Word round trip) -----------------------------------------------------------------------
+
+
+def a_list(*colors):
+    levels = [{"textStyle": {"foregroundColor": hs.rgb(c)} if c else {}} for c in colors]
+    return {"listProperties": {"nestingLevels": levels}}
+
+
+def test_off_color_lists_counts_lists_with_any_level_not_sky():
+    doc = doc_with([])
+    doc["lists"] = {"a": a_list(hs.SKY, hs.SKY), "b": a_list(hs.SKY, None), "c": a_list("#000000")}
+    assert hs.off_color_lists(doc) == 2
+
+
+def test_round_trip_blockers_name_what_a_reimport_would_lose():
+    clean = doc_with([para([run("Plain text\n", 1)])])
+    assert hs.round_trip_blockers(clean, 0) == []
+    chip = {"startIndex": 1, "endIndex": 2, "person": {"personProperties": {"email": "x@y.z"}}}
+    suggested = {**run("new\n", 2), "suggestedInsertionIds": ["s1"]}
+    risky = doc_with([para([chip, suggested])])
+    assert hs.round_trip_blockers(risky, 2, n_tabs=3) == [
+        "2 comment thread(s)",
+        "3 tabs",
+        "1 people chips",
+        "1 suggested edits",
+    ]
+
+
+def test_doc_text_covers_body_tables_and_footnotes_with_whitespace_collapsed():
+    doc = doc_with(
+        [para([run("Intro  text\n", 1)]), table(20, [[cell("A", 22), cell("B", 25)]])],
+        footnotes={"f1": {"content": [para([run(" A note.\n", 1)])]}},
+    )
+    assert hs.doc_text(doc) == "Intro text A B A note."
+
+
+def _list_doc(monkeypatch, n_comments):
+    doc = doc_with([], named=list(HOUSE.values()))
+    doc["lists"] = {"a": a_list(None)}
+    monkeypatch.setattr(gdoc, "get_document", lambda ref: doc)
+    monkeypatch.setattr(gdoc, "comments", lambda ref: [object()] * n_comments)
+    monkeypatch.setattr(hs, "_tab_count", lambda ref: 1)
+    monkeypatch.setattr(hs, "template_named_styles", lambda: TEMPLATE)
+    recolored: list[str] = []
+    monkeypatch.setattr(hs, "_recolor_list_markers", lambda ref, d: recolored.append(ref))
+    return recolored
+
+
+def test_apply_recolors_off_color_lists_when_nothing_would_be_lost(monkeypatch):
+    recolored = _list_doc(monkeypatch, n_comments=0)
+    dry = hs.apply_house_style("DOC1", dry_run=True)
+    assert dry.counts == {"list markers (Word round trip)": 1} and not dry.applied and recolored == []
+    done = hs.apply_house_style("DOC1")
+    assert done.applied and recolored == ["DOC1"] and done.notes == ()
+    assert hs.apply_house_style("DOC1", lists=False).counts == {}
+
+
+def test_apply_leaves_lists_and_says_why_when_the_doc_has_comments(monkeypatch):
+    recolored = _list_doc(monkeypatch, n_comments=1)
+    result = hs.apply_house_style("DOC1")
+    assert recolored == [] and result.counts == {}
+    assert len(result.notes) == 1 and "1 comment thread(s)" in result.notes[0]
+
+
 # --- Word ------------------------------------------------------------------------------------------------------
 
 

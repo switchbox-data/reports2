@@ -79,8 +79,9 @@ Doc indistinguishable from one made natively. One Markdown source then serves bo
 
 ## What the tools do
 
-`lib/data/house_style.py`, `apply_house_style(ref, dry_run=False)`. One revision-checked batch, formatting only (no
-text changes, so comments and suggestions survive). It is idempotent: a second run reports "ALREADY IN HOUSE STYLE".
+`lib/data/house_style.py`, `apply_house_style(ref, dry_run=False, lists=True)`. One revision-checked batch,
+formatting only (no text changes, so comments and suggestions survive), plus bullet color by a Word round trip when
+that is safe (below). It is idempotent: a second run reports "ALREADY IN HOUSE STYLE".
 
 | Element               | House style                                                                                                                                                                                                                                                                                                                                                                           |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -92,7 +93,7 @@ text changes, so comments and suggestions survive). It is idempotent: a second r
 | Source lines          | IBM Plex Sans 8, #999999.                                                                                                                                                                                                                                                                                                                                                             |
 | Links                 | MIDNIGHT lighter (#0B6082), underlined.                                                                                                                                                                                                                                                                                                                                               |
 | Footnote numbers      | CARROT, IBM Plex Sans SemiBold. Footnote text IBM Plex Sans 8 pt, grey #999999 as in Source lines, links SKY and not underlined (the web reports' margin-note style), single-spaced, 4 pt between notes. The number at the head of each footnote matches the body's (CARROT, Plex SemiBold): Google draws it in the style of the note's first character, so that character is styled. |
-| Lists                 | 6 pt between items, 12 pt after the last. Bullets and numbers SKY (#68BED8), set in the .docx before import (below).                                                                                                                                                                                                                                                                  |
+| Lists                 | 6 pt between items, 12 pt after the last. Bullets and numbers SKY (#68BED8): set in the .docx before import for new Docs; for an existing Doc, by the Word round trip below.                                                                                                                                                                                                          |
 | Callouts              | A one-column table is a callout (the template's Note box): title row #C0D9EA, bold Plex; body #F2F7FA, body text as usual; 1 pt SKY frame; 5 pt padding; full width; rows never split across pages; 12 pt above the text after it. No icon.                                                                                                                                           |
 
 The Word side (`lib/just/templates/switchbox_doc.docx`, built by `build_switchbox_doc.py`, plus
@@ -101,6 +102,20 @@ Plex Sans installed (free from Google Fonts); Word shows weights of 600+ as bold
 plain table style (`plain_tables_for_google`), because Google hides an imported Word table style from the API, and
 with SKY list markers (`color_list_markers`), because the Docs API cannot change list formatting but Google keeps a
 marker color it imports.
+
+## Bullet color on an existing Doc (automatic)
+
+The Docs API cannot change list formatting, but Google keeps a marker color it imports from Word. So when a Doc has
+lists that are not SKY, `just doc-style` exports it to .docx, colors the markers, and imports the file back into the
+**same** Doc (same ID and link), then runs the formatting pass. Before replacing anything it imports a throwaway copy
+and requires the text to match exactly, and the Doc must not have changed meanwhile. The dry run lists it as
+`list markers (Word round trip)`.
+
+A re-import replaces the Doc's contents, so it is skipped, with a `NOTE` line saying why, when the Doc has comments
+(open or resolved), suggested edits, more than one tab, or people, date or smart chips or equations. Then the bullets
+stay as they are: tell the user to color them by hand, or regenerate the Doc from Markdown. `--no-lists` skips the
+round trip. Don't stop and ask about bullet color: run `just doc-style` and report any `NOTE`. Revision history keeps
+the version before the round trip.
 
 ## Bringing an existing Doc into house style
 
@@ -122,9 +137,8 @@ document that is filed or under review in Word. For a .docx we render ourselves,
 
 ## Not automated (say so, do it by hand in the Doc)
 
-- **Bullet and number color on an existing Doc** (SKY): the Docs API cannot change list formatting, and styling the
-  paragraph's newline does not reach the glyph (tried 2026-12-09). Docs made with `create_doc` get SKY markers from
-  the .docx; for any other Doc, select the list and color it by hand, or regenerate it.
+- **Bullet and number color on a Doc with comments, suggestions, several tabs or chips**: the round trip above would
+  lose them, so it is skipped; color the lists by hand.
 - **Quote blocks, image placeholders and the callout icon**: copy them from the template Doc.
 - **Page vs pageless** is left as the Doc has it.
 - Cross-references to tables and figures are plain text; keep the numbers right when tables move.

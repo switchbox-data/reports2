@@ -125,11 +125,14 @@ from plotnine import (
     geom_boxplot,
     geom_col,
     geom_histogram,
+    geom_text,
     geom_vline,
     ggplot,
     labs,
     position_dodge,
     scale_fill_manual,
+    scale_x_discrete,
+    scale_y_continuous,
     theme,
 )
 
@@ -269,6 +272,7 @@ def gt_table(
     stub: str | None = None,
     integer_cols: Sequence[str] | None = None,
     percent_cols: Sequence[str] | None = None,
+    percent_decimals: Mapping[str, int] | None = None,
     ratio_cols: Sequence[str] | None = None,
     decimals: Mapping[str, int] | None = None,
     spanners: Sequence[tuple[str, Sequence[str]]] | None = None,
@@ -295,7 +299,7 @@ def gt_table(
     for col in _gt_cols(integer_cols, available):
         table = table.fmt_number(columns=col, decimals=0, use_seps=True)
     for col in _gt_cols(percent_cols, available):
-        table = table.fmt_number(columns=col, decimals=1, pattern="{x}%")
+        table = table.fmt_number(columns=col, decimals=(percent_decimals or {}).get(col, 1), pattern="{x}%")
     for col in _gt_cols(ratio_cols, available):
         table = table.fmt_number(columns=col, decimals=2)
     for col, n_dec in (decimals or {}).items():
@@ -415,8 +419,13 @@ def scaled_total_comparison(
     )
 
 
-def join_release_kwh(raw: pl.DataFrame, sb: pl.DataFrame, value_col: str) -> pl.DataFrame:
-    """Pair raw and _sb utility kWh, with percent gaps versus the same EIA column."""
+def join_release_kwh(raw: pl.DataFrame, sb: pl.DataFrame, value_col: str, *, state_eia_kwh: float) -> pl.DataFrame:
+    """Pair raw and _sb utility kWh, with gaps versus the same EIA column.
+
+    Two gaps per release: as a percent of the utility's own EIA kWh, and as a percent of
+    ``state_eia_kwh`` (the statewide EIA total), which shows how much each utility's gap
+    matters to the state as a whole.
+    """
     return (
         raw.select(
             "utility_code",
@@ -433,7 +442,11 @@ def join_release_kwh(raw: pl.DataFrame, sb: pl.DataFrame, value_col: str) -> pl.
             on="utility_code",
             how="inner",
         )
-        .with_columns((pl.col("sb_kwh_pct_diff") - pl.col("raw_kwh_pct_diff")).alias("sb_minus_raw_pp"))
+        .with_columns(
+            (pl.col("sb_kwh_pct_diff") - pl.col("raw_kwh_pct_diff")).alias("sb_minus_raw_pp"),
+            ((pl.col("raw_kwh") - pl.col("eia_residential_kwh")) / state_eia_kwh * 100).alias("raw_pct_of_state"),
+            ((pl.col("sb_kwh") - pl.col("eia_residential_kwh")) / state_eia_kwh * 100).alias("sb_pct_of_state"),
+        )
         .sort("eia_residential_kwh", descending=True)
     )
 
@@ -460,16 +473,80 @@ def show_utility_kwh(
             "raw_kwh_pct_diff": "Raw vs EIA",
             "sb_kwh_pct_diff": "_sb vs EIA",
             "sb_minus_raw_pp": "_sb − raw",
+            "raw_pct_of_state": "Raw",
+            "sb_pct_of_state": "_sb",
         },
         stub="utility_code",
         integer_cols=["raw_kwh", "sb_kwh", "eia_residential_kwh"],
-        percent_cols=["raw_kwh_pct_diff", "sb_kwh_pct_diff", "sb_minus_raw_pp"],
+        percent_cols=["raw_kwh_pct_diff", "sb_kwh_pct_diff", "sb_minus_raw_pp", "raw_pct_of_state", "sb_pct_of_state"],
+        percent_decimals={"raw_pct_of_state": 2, "sb_pct_of_state": 2},
         spanners=[
             (kwh_spanner, ["raw_kwh", "sb_kwh", "eia_residential_kwh"]),
-            ("Difference from EIA", ["raw_kwh_pct_diff", "sb_kwh_pct_diff", "sb_minus_raw_pp"]),
+            ("Difference, % of utility's EIA", ["raw_kwh_pct_diff", "sb_kwh_pct_diff", "sb_minus_raw_pp"]),
+            ("Difference, % of state EIA", ["raw_pct_of_state", "sb_pct_of_state"]),
         ],
         source_note=source_note,
     )
+
+
+def state_share_frame(df: pl.DataFrame, *, resstock_state_kwh: float, eia_state_kwh: float) -> pl.DataFrame:
+    """Each utility's share of statewide use, `_sb` ResStock and EIA, in long form.
+
+    ``df`` comes from ``join_release_kwh`` on unscaled totals. Each share is a percent of
+    that source's own statewide total, so a uniform scale factor would not change it.
+    """
+    return (
+        df.select(
+            "utility_code",
+            (pl.col("sb_kwh") / resstock_state_kwh * 100).alias("ResStock (_sb)"),
+            (pl.col("eia_residential_kwh") / eia_state_kwh * 100).alias("EIA"),
+        )
+        .unpivot(index="utility_code", variable_name="source", value_name="share_pct")
+        .with_columns((pl.col("share_pct").round(1).cast(pl.Utf8) + "%").alias("label"))
+    )
+
+
+def plot_state_share(shares: pl.DataFrame, *, fuel: str, eia_label: str, resstock_color: str) -> None:
+    """Grouped bars: each utility's share of state use, ResStock beside EIA."""
+    order = shares.filter(pl.col("source") == "EIA").sort("share_pct", descending=True)["utility_code"].to_list()
+    wide = shares.pivot(on="source", index="utility_code", values="share_pct")
+    top = (
+        wide.with_columns((pl.col("ResStock (_sb)") - pl.col("EIA")).abs().alias("gap"))
+        .sort("gap", descending=True)
+        .row(0, named=True)
+    )
+    title = (
+        f"Largest gap: {top['utility_code']} has {top['ResStock (_sb)']:.1f}% of {STATE_UPPER} "
+        f"{fuel} in ResStock, {top['EIA']:.1f}% in {eia_label}"
+    )
+    plot_df = shares.with_columns(
+        pl.col("source").replace({"EIA": eia_label}),
+    ).to_pandas()
+    plot_df["source"] = plot_df["source"].astype("category").cat.set_categories(["ResStock (_sb)", eia_label])
+    plot_df["label_y"] = plot_df["share_pct"] + plot_df["share_pct"].max() * 0.01
+    dodge = position_dodge(width=0.8)
+    fig = (
+        ggplot(plot_df, aes("utility_code", "share_pct", fill="source"))
+        + geom_col(position=dodge, width=0.75)
+        + geom_text(aes(y="label_y", label="label"), position=dodge, va="bottom", size=8)
+        + scale_fill_manual(values=[resstock_color, SB_COLORS["midnight"]])
+        + scale_x_discrete(limits=order)
+        + scale_y_continuous(labels=lambda xs: [f"{x:.0f}%" for x in xs], expand=(0, 0, 0.08, 0))
+        + labs(
+            title=title,
+            subtitle=f"Share of statewide residential {fuel}, {STATE_UPPER}, upgrade {UPGRADE}, EIA {EIA_YEAR}",
+            x="",
+            y=f"Share of state {fuel}",
+            fill="",
+        )
+        + theme_switchbox()
+        + theme(
+            figure_size=(10.5, 4.8),
+            axis_text_x=element_text(angle=40, ha="right"),
+            legend_position="top",
+        )
+    )
+    display_figure(fig.draw())
 
 
 def statewide_energy(
@@ -1110,6 +1187,13 @@ omitted from every electricity-use table below. The four tables use the same uti
 The same utility rows, four ways. Raw and `_sb` are both shown. On upgrade 00 the gap
 between them is almost entirely the multifamily non-HVAC electricity adjustment.
 
+Every table gives each gap two ways. **% of utility's EIA** is (ResStock − EIA) / that
+utility's EIA kWh: how wrong the utility's own total is. **% of state EIA** is
+(ResStock − EIA) / the statewide EIA total: how much that error moves the state. A small
+utility can be 20% off and still be a fraction of a percent of the state. Under
+statewide kWh scaling the % of state column sums to about zero across utilities, so it
+reads as where the state total is misallocated.
+
 The two statewide scalars use every ResStock dwelling and the sum of mapped
 distribution-utility EIA totals — the same totals as the statewide table. One number
 is applied to every utility. Utilities with no EIA residential customers are left out
@@ -1128,6 +1212,7 @@ elec_kwh = join_release_kwh(
     customer_normalized_comparison(elec_raw, eia861, "eia_residential_kwh", "eia_residential_customers"),
     customer_normalized_comparison(elec_sb, eia861, "eia_residential_kwh", "eia_residential_customers"),
     "resstock_kwh_normalized",
+    state_eia_kwh=eia_elec_kwh,
 )
 show_utility_kwh(
     elec_kwh,
@@ -1186,6 +1271,7 @@ elec_kwh_state_customers = join_release_kwh(
         elec_sb, eia861, "eia_residential_kwh", elec_customer_scale, positive_customers=True
     ),
     "resstock_kwh_scaled",
+    state_eia_kwh=eia_elec_kwh,
 )
 show_utility_kwh(
     elec_kwh_state_customers,
@@ -1219,6 +1305,7 @@ elec_kwh_state_kwh = join_release_kwh(
         elec_sb, eia861, "eia_residential_kwh", elec_kwh_scale_sb, positive_customers=True
     ),
     "resstock_kwh_scaled",
+    state_eia_kwh=eia_elec_kwh,
 )
 show_utility_kwh(
     elec_kwh_state_kwh,
@@ -1245,6 +1332,7 @@ elec_kwh_unscaled = join_release_kwh(
     total_kwh_comparison(elec_raw, eia861, "eia_residential_kwh", positive_customers=True),
     total_kwh_comparison(elec_sb, eia861, "eia_residential_kwh", positive_customers=True),
     "resstock_total_kwh",
+    state_eia_kwh=eia_elec_kwh,
 )
 show_utility_kwh(
     elec_kwh_unscaled,
@@ -1253,6 +1341,27 @@ show_utility_kwh(
     kwh_spanner="Unscaled kWh",
     eia_label="EIA-861",
     source_note="Difference = (ResStock − EIA) / EIA. Positive means ResStock is high. Utilities with no EIA residential customers are omitted.",
+)
+```
+
+Each utility's share of the statewide total, ResStock beside EIA. The ResStock
+denominator is every dwelling in the state; the EIA denominator is the same sum of
+mapped utilities as the statewide table. Shares are unaffected by any statewide scale
+factor, so this isolates how use is split between utilities.
+
+```{python}
+#| label: fig-elec-state-share
+#| fig-cap: "Each electric utility's share of statewide residential electricity, `_sb` ResStock (net of solar) and EIA-861."
+
+plot_state_share(
+    state_share_frame(
+        elec_kwh_unscaled,
+        resstock_state_kwh=elec_st_sb["resstock_total_kwh"],
+        eia_state_kwh=eia_elec_kwh,
+    ),
+    fuel="electricity",
+    eia_label="EIA-861",
+    resstock_color=SB_COLORS["sky"],
 )
 ```
 
@@ -1278,6 +1387,9 @@ differ because of territory assignment.
 
 Customer counts are still shown. A ratio well above 1 is expected where master-metered
 multifamily is common; it is not a reason to rescale kWh.
+
+As for electricity, each per-utility gas gap is shown as a percent of the utility's own
+EIA-176 kWh and as a percent of the statewide EIA-176 total (all operators).
 
 ### Statewide gas {#sec-gas-statewide}
 
@@ -1411,6 +1523,7 @@ else:
         scaled_total_comparison(gas_raw, eia176, "eia_residential_kwh", gas_kwh_scale_raw),
         scaled_total_comparison(gas_sb, eia176, "eia_residential_kwh", gas_kwh_scale_sb),
         "resstock_kwh_scaled",
+        state_eia_kwh=eia176_state["eia_residential_kwh"],
     )
     show_utility_kwh(
         gas_kwh_state,
@@ -1436,10 +1549,14 @@ gas_kwh: pl.DataFrame | None = None
 if eia176 is None or gas_raw is None or gas_sb is None:
     print("Skipping gas-use comparison (no EIA-176 table).")
 else:
+    gas_state_eia_kwh = float(
+        eia176_state["eia_residential_kwh"] if eia176_state is not None else eia176["eia_residential_kwh"].sum()
+    )
     gas_kwh = join_release_kwh(
         total_kwh_comparison(gas_raw, eia176, "eia_residential_kwh"),
         total_kwh_comparison(gas_sb, eia176, "eia_residential_kwh"),
         "resstock_total_kwh",
+        state_eia_kwh=gas_state_eia_kwh,
     )
     show_utility_kwh(
         gas_kwh,
@@ -1481,6 +1598,27 @@ else:
         + theme(figure_size=(10.5, 4.5), axis_text_x=element_text(angle=40, ha="right"))
     )
     display_figure(fig_gas.draw())
+```
+
+Each gas utility's share of the statewide total, ResStock beside EIA-176 (all operators).
+
+```{python}
+#| label: fig-gas-state-share
+#| fig-cap: "Each gas utility's share of statewide residential gas, `_sb` ResStock and EIA-176."
+
+if gas_kwh is None or gas_kwh.height == 0 or eia176_state is None:
+    print("No gas comparison to plot.")
+else:
+    plot_state_share(
+        state_share_frame(
+            gas_kwh,
+            resstock_state_kwh=gas_st_sb["resstock_total_kwh"],
+            eia_state_kwh=float(eia176_state["eia_residential_kwh"]),
+        ),
+        fuel="gas",
+        eia_label="EIA-176",
+        resstock_color=SB_COLORS["carrot"],
+    )
 ```
 
 ## Section 4: Heat-pump approximation

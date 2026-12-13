@@ -80,7 +80,11 @@ against EIA-176 and the ACS master-metering share, which this notebook does not 
 | `_sb` provenance | `s3://data.sb/nrel/resstock/<release>_sb/manifest.yaml` |
 
 Utility assignment never toggles: it has no raw-release counterpart. Annual electricity is
-`out.electricity.total.energy_consumption.kwh`; annual gas is
+net of rooftop solar, `out.electricity.total.energy_consumption.kwh` plus
+`out.electricity.pv.energy_consumption.kwh` (PV is negative), because EIA-861 retail
+sales are metered deliveries after net metering. We compute it rather than read
+`out.electricity.net.energy_consumption.kwh`, which the `_sb` multifamily adjustment
+leaves at its raw value. Annual gas is
 `out.natural_gas.total.energy_consumption.kwh`. Sample `weight` comes from metadata.
 
 ---
@@ -169,7 +173,13 @@ BLDG_ID = "bldg_id"
 ELEC_UTILITY_COL = "sb.electric_utility"
 GAS_UTILITY_COL = "sb.gas_utility"
 WEIGHT_COL = "weight"
-ANNUAL_ELEC_COL = "out.electricity.total.energy_consumption.kwh"
+ANNUAL_ELEC_TOTAL_COL = "out.electricity.total.energy_consumption.kwh"
+# ResStock reports PV generation as negative consumption.
+ANNUAL_ELEC_PV_COL = "out.electricity.pv.energy_consumption.kwh"
+# Derived in load-resstock as total + pv: consumption net of rooftop solar, the
+# basis of EIA-861 retail sales. ResStock's own `out.electricity.net` column is
+# not used because the `_sb` multifamily adjustment does not update it.
+ANNUAL_ELEC_COL = "electricity_net_of_pv_kwh"
 ANNUAL_GAS_COL = "out.natural_gas.total.energy_consumption.kwh"
 KWH_PER_MMBTU = 1_000_000 / 3412.141633
 
@@ -656,11 +666,26 @@ require_cols("metadata _sb", metadata_sb, [BLDG_ID, WEIGHT_COL])
 utility_assignment = load_parquet(PATH_UTILITY_ASSIGNMENT)
 require_cols("utility_assignment", utility_assignment, [BLDG_ID, ELEC_UTILITY_COL, GAS_UTILITY_COL])
 
-annual_raw = load_parquet(PATH_ANNUAL_RAW).select(BLDG_ID, ANNUAL_ELEC_COL, ANNUAL_GAS_COL)
-require_cols("annual raw", annual_raw, [BLDG_ID, ANNUAL_ELEC_COL, ANNUAL_GAS_COL])
+ANNUAL_SOURCE_COLS = [BLDG_ID, ANNUAL_ELEC_TOTAL_COL, ANNUAL_ELEC_PV_COL, ANNUAL_GAS_COL]
 
-annual_sb = load_parquet(PATH_ANNUAL_SB).select(BLDG_ID, ANNUAL_ELEC_COL, ANNUAL_GAS_COL)
-require_cols("annual _sb", annual_sb, [BLDG_ID, ANNUAL_ELEC_COL, ANNUAL_GAS_COL])
+
+def with_net_electricity(annual: pl.DataFrame) -> pl.DataFrame:
+    """Add electricity net of rooftop solar (total + pv; pv is negative)."""
+    return annual.select(
+        BLDG_ID,
+        (pl.col(ANNUAL_ELEC_TOTAL_COL) + pl.col(ANNUAL_ELEC_PV_COL).fill_null(0.0)).alias(ANNUAL_ELEC_COL),
+        ANNUAL_GAS_COL,
+    )
+
+
+annual_raw_source = load_parquet(PATH_ANNUAL_RAW)
+require_cols("annual raw", annual_raw_source, ANNUAL_SOURCE_COLS)
+annual_raw = with_net_electricity(annual_raw_source)
+
+annual_sb_source = load_parquet(PATH_ANNUAL_SB)
+require_cols("annual _sb", annual_sb_source, ANNUAL_SOURCE_COLS)
+annual_sb = with_net_electricity(annual_sb_source)
+del annual_raw_source, annual_sb_source
 ```
 
 ```{python}
@@ -970,8 +995,9 @@ else:
 
 ResStock `weight` is the sample expansion factor — each simulated dwelling stands in for
 roughly 250 real ones. Summing weights is the ResStock customer count. EIA-861 residential
-customers are the corresponding census of residential accounts. Statewide first, then
-by electric utility.
+customers are the corresponding census of residential accounts. ResStock electricity
+is net of rooftop solar (total plus PV), to match EIA-861 retail sales, which are
+metered deliveries after net metering. Statewide first, then by electric utility.
 
 ### Statewide electricity {#sec-electricity-statewide}
 

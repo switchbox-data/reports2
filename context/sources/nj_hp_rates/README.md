@@ -7,7 +7,7 @@ New Jersey: Jersey Central Power & Light's Rate RGT (Residential Geothermal & He
 - Every document in the tables below is an item in Zotero (Reports > nj_hp_rates), with the original PDF or workbook stored on it. Each file's front matter has its `citekey`, `zotero_item`, `short_url` (`pub.switch.box/<citekey>`, which forwards to the public copy on Google Drive or DocumentCloud) and `source_url` (where we downloaded it from the commission's filing system).
 - Fetch any original next to its extract with `just fetch-source <citekey>`.
 - Raw workbooks small enough for git are in this directory, each with a stub `.md` holding its front matter.
-- PDFs were converted to markdown with the **extract-pdf-to-markdown** command (verbatim text, footnote counts checked, `<!-- PDF page N -->` markers so quotes can be cited by page). Where a file says _Partial_, only the pages relevant to the heat pump rate were extracted; the end of the file has an **Omitted pages index** saying what the other pages hold.
+- PDFs were converted to markdown with the extract-pdf-to-markdown command (now the **extract-pdf** skill) (verbatim text, footnote counts checked, `<!-- PDF page N -->` markers so quotes can be cited by page). Where a file says _Partial_, only the pages relevant to the heat pump rate were extracted; the end of the file has an **Omitted pages index** saying what the other pages hold.
 
 ## Quick finder: which file answers which question
 

@@ -10,7 +10,7 @@ Perform a thorough copy edit of a Switchbox report `.qmd` file, the way a profes
 ## Before you start
 
 1. Read the target `.qmd` file in full.
-2. Read the project's `CLAUDE.md` (already in context) for Switchbox voice, tone, and writing conventions — the copy edit must not fight those.
+2. Read the `writing` skill (`.claude/skills/writing/SKILL.md`) for the Switchbox voice, and for a report the `report` skill's structure rules — the copy edit must not fight those.
 3. Identify all **protected zones** (see below) so you never modify them.
 
 ## Protected zones — do not edit
@@ -38,7 +38,7 @@ Where Switchbox conventions differ from CMOS defaults, **house style wins**:
 | Em dash spacing    | Unspaced (word—word)               | **Spaced** (word — word)                                                       |
 | Percent            | Spell out in nontechnical text     | **Always digits + %** (e.g., 40%, not "forty percent")                         |
 | Dollar amounts     | Varies                             | **Always $digits with commas** (`$1,107`, not "about a thousand dollars")      |
-| Bold               | Sparingly                          | **Bold key statistics and defined terms** per CLAUDE.md conventions            |
+| Bold               | Sparingly                          | **Bold key statistics and defined terms** per the `writing` skill              |
 | Modeled outcomes   | Indicative ("will") or conditional | **Always conditional "would"** for simulation results                          |
 | Voice for findings | Varies                             | **Active first person plural** ("We find that …," never "It was found that …") |
 | Serial comma       | Required (CMOS 6.19)               | **Required** (aligned)                                                         |

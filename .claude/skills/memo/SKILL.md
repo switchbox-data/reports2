@@ -185,7 +185,7 @@ of the Congressional Research Service and GAO. The history file explains each.
 8. **Completed staff work.** Before delivering, ask: could a staff member act on this memo, or explain the topic to a
    partner, without opening a single source? Would you put your name on every sentence?
 9. **Written for a smart reader new to the topic.** Follow [`voice.md`](voice.md); for memos it takes precedence over
-   the general conventions in `AGENTS.md`. Define every term of art and acronym, explain mechanisms ("why the rule has
+   the base voice in the `writing` skill. Define every term of art and acronym, explain mechanisms ("why the rule has
    that effect"), and use concrete numbers.
 10. **Key terms have strict definitions.** Identify the few terms (usually one to five) that the memo's answers depend
     on: "heat pump rate", "opt-out", "low-income", "cost shift", "a good TOU design". In utility regulation many such

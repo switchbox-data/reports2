@@ -17,7 +17,7 @@ Before writing or editing any testimony, read these files **in order**. Each ste
 
 ### Step 1: Learn the Switchbox voice
 
-Read the **Writing Conventions** section of this project's `CLAUDE.md` (already auto-loaded via workspace rules). This is the base voice: clear, direct, evidence-driven, policy-oriented, accessible to non-technical readers. Internalize the voice, tone, sentence-level style, number formatting, and rhetorical structures described there.
+Read the **`writing` skill** (`.claude/skills/writing/SKILL.md`). This is the base voice: clear, direct, evidence-driven, policy-oriented, accessible to non-technical readers. Internalize the voice, sentence-level style, number formatting and citation rules described there; the adaptations below override it where they differ.
 
 The testimony voice IS the Switchbox report voice, but adapted for regulatory proceedings:
 
@@ -132,7 +132,7 @@ Later: `Karas Direct at 8:18–22, 9:1–3.`
 
 **Every citation to a document gets a pinpoint** (page, and page and lines for testimony and transcripts) whenever the source has them: other witnesses, orders, data responses with numbered pages, studies. Take them from the extract, never from memory or by counting: `just sources-cite <extract.md> "<quoted words>"` prints the printed page and lines, e.g. `39:17-19 (PDF p. 42)`, which you write as `at 39:17–19`. Cite the printed page. When a page prints no number, cite the sheet, attachment or section it belongs to; testimony never cites "PDF p.".
 
-Run `sources-cite` for every pinpoint; a section or exhibit-sheet reference is not a substitute for a page. If the extract has no page markers (`sources-cite` says so), repair it from its Zotero PDF before citing, however long it is, and look up a missing `citekey` in `reports/references.yaml` before concluding there is no PDF, following "Adding markers to an older extract" in `.cursor/commands/extract-pdf-to-markdown.md`, then continue drafting. Only when there is no PDF to repair from, cite without a pinpoint and list the citation for the user to fill in.
+Run `sources-cite` for every pinpoint; a section or exhibit-sheet reference is not a substitute for a page. If the extract has no page markers (`sources-cite` says so), repair it from its Zotero PDF before citing, however long it is, and look up a missing `citekey` in `reports/references.yaml` before concluding there is no PDF, following "Adding markers to an older extract" in the `extract-pdf` skill (`.claude/skills/extract-pdf/SKILL.md`), then continue drafting. Only when there is no PDF to repair from, cite without a pinpoint and list the citation for the user to fill in.
 
 **External sources:** Go in footnotes, not body text, written out in full; the Word export drops `[@key]` tags, so a footnote must read completely without them.
 

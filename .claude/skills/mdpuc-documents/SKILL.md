@@ -20,7 +20,7 @@ phases** — never dump raw PDF text into the repo.
    **psc.maryland.gov URL**.
 2. Read quality references:
    - `context/sources/md_hp_rates/mdpuc_240945_pc44_tou_rate_design_work_group_report.md` — target extract quality
-   - `rate-design-platform/.cursor/commands/extract-pdf-to-markdown.md` — extraction standards (read in full before extracting)
+   - the `extract-pdf` skill (`.claude/skills/extract-pdf/SKILL.md`) — extraction standards (read in full before extracting)
 3. Check `context/README.md` for existing `md_hp_rates/` entries — avoid duplicates.
 
 ## Decision tree
@@ -68,8 +68,7 @@ User-Agent, `maillogsearch` and the final `pdfview` download pass, but the
 `maillogpdfview` viewer and case jacket are still challenged. The script uses
 http and stops with instructions when the viewer is challenged. Then fetch the
 file through the Positron Viewer on the laptop route (step 4 of the ladder in
-[browser-handoff.md](../discover-sources/browser-handoff.md); AGENTS.md, "Files
-only the browser can fetch"). It needs no one's help: from the laptop's address
+[browser-handoff.md](../discover-sources/browser-handoff.md)). It needs no one's help: from the laptop's address
 the Cloudflare check clears by itself.
 
 1. Start `just sources-viewer-receive <inbox folder>` in the background, then
@@ -154,7 +153,7 @@ DMS navigation notes.
 ## Phase 2: Extract PDF → markdown
 
 Extraction is **separate from fetch**. Follow
-`rate-design-platform/.cursor/commands/extract-pdf-to-markdown.md` in full.
+the `extract-pdf` skill (`.claude/skills/extract-pdf/SKILL.md`) in full.
 
 ### Quality bar
 
@@ -221,7 +220,7 @@ Extract quality:
 
 **Do not:**
 
-- Edit `reports/references.yaml` (generated from Zotero; see AGENTS.md "Bibliography")
+- Edit `reports/references.yaml` (generated from Zotero; see "Bibliography" in `context/code/sources_architecture.md`)
 - Add working plans or agent artifacts under `context/`
 - Commit large PDFs without user request (PDFs in `context/sources/` are OK when part of the corpus)
 

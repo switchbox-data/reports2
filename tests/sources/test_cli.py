@@ -42,16 +42,18 @@ def test_pending_hook_emits_additional_context_json(monkeypatch, capsys):
     monkeypatch.setattr(zotero, "pending_items", lambda: [pending_item()])
     cli.main(["pending", "--hook"])
     payload = json.loads(capsys.readouterr().out)
-    assert set(payload) == {"additional_context"} and "ingest-source" in payload["additional_context"]
+    assert set(payload) == {"hookSpecificOutput"}
+    out = payload["hookSpecificOutput"]
+    assert out["hookEventName"] == "SessionStart" and "ingest-source" in out["additionalContext"]
 
 
-def test_session_start_hook_script_answers_empty_json_without_a_venv(tmp_path):
-    hook = tmp_path / ".cursor" / "hooks" / "sources-pending.sh"
+def test_session_start_hook_script_is_silent_without_a_venv(tmp_path):
+    hook = tmp_path / ".claude" / "hooks" / "sources-pending.sh"
     hook.parent.mkdir(parents=True)
-    shutil.copy2(Path(__file__).parents[2] / ".cursor" / "hooks" / "sources-pending.sh", hook)
-    stdin = json.dumps({"session_id": "s", "is_background_agent": False, "composer_mode": "agent"})
+    shutil.copy2(Path(__file__).parents[2] / ".claude" / "hooks" / "sources-pending.sh", hook)
+    stdin = json.dumps({"session_id": "s", "hook_event_name": "SessionStart", "source": "startup"})
     done = subprocess.run([str(hook)], input=stdin, capture_output=True, text=True, timeout=10)
-    assert done.returncode == 0 and json.loads(done.stdout) == {}
+    assert done.returncode == 0 and done.stdout == ""
     assert not (tmp_path / ".venv").exists()
 
 

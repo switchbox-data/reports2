@@ -1,13 +1,8 @@
----
-description: Validate a PDF-to-markdown extraction by comparing the extract to the source PDF and producing a consistent quality report
-argument-hint: <path-to-extract.md> [path-to-source.pdf]
----
-
 # Validate PDF-to-Markdown Extraction
 
 You are comparing an **existing markdown extract** to its **source PDF** to assess how well the extraction succeeded across all major categories. Your output is a **structured validation report** that other agents or humans can use to judge quality and decide on follow-up actions.
 
-**Inputs:** The user provides the path to the markdown file (e.g. `context/sources/ma_hp_rates/madpu_25-55_order.md`). The source PDF is either provided as a second argument or fetched by the extract's `citekey` front-matter field with `just fetch-source <citekey>` (PDFs are not committed; the original lives in Zotero). A PDF next to the extract with the same base name is used if one is already there. The extract's front matter is the flat schema (`source_file`, `citekey`, `docket`, ...); check that it matches the PDF's first page. Read both the PDF (or its text representation) and the markdown to perform the comparison.
+**Inputs:** The user provides the path to the markdown file (e.g. `context/sources/ma_hp_rates/madpu_25-55_order.md`). The source PDF is either provided as a second input or fetched by the extract's `citekey` front-matter field with `just fetch-source <citekey>` (PDFs are not committed; the original lives in Zotero). A PDF next to the extract with the same base name is used if one is already there. The extract's front matter is the flat schema (`source_file`, `citekey`, `docket`, ...); check that it matches the PDF's first page. Read both the PDF (or its text representation) and the markdown to perform the comparison.
 
 **Output:** Produce the validation report **only in the chat** (in your response). **Do not** write the report to a file or save it to disk. The user reads the report in the conversation; they can copy or save it themselves if needed.
 
@@ -23,8 +18,8 @@ Evaluate the extract against the PDF for **every** category below. Use the guida
 4. **Figures and diagrams** – Every figure has a verbal description (and optional "see PDF" pointer). Descriptions should be detailed enough to understand content without the image; no figure in the PDF should be missing from the extract.
 5. **Tables** – All tables present, headers and cells match source, captions preserved. Note if layout was reordered for readability (e.g. section header rows). If a very long table was externalized to a CSV (the markdown holds only a sample), do not score the omitted rows as dropped; instead confirm the markdown states which rows are omitted and links the CSV, and spot-check several CSV rows (including first, last, and any unusual rows) against the PDF.
 6. **Footnotes** – All footnote content preserved either as markdown footnotes `[^n]:` or inlined (e.g. **Note**: or in-body). No substantive footnote text dropped.
-7. **Lists** – Numbered and bulleted lists preserved; inline numbered lists (e.g. "1) … 2) … 5)") converted to markdown lists where the extraction command requests it.
-8. **Text formatting** – Bold/italic/code used to mirror source emphasis; variable names and short math in prose use inline math `$...$` where the extraction command requests it; abbreviations and key terms consistent.
+7. **Lists** – Numbered and bulleted lists preserved; inline numbered lists (e.g. "1) … 2) … 5)") converted to markdown lists where the `extract-pdf` skill requires it.
+8. **Text formatting** – Bold/italic/code used to mirror source emphasis; variable names and short math in prose use inline math `$...$` where the `extract-pdf` skill requires it; abbreviations and key terms consistent.
 9. **Front matter** – Title, authors, **author affiliations** (correspondence, institutions, addresses), abstract, keywords, date/source/version if present. Check that affiliations were not omitted when present in the PDF.
 10. **Back matter** – Funding, author contributions, data statement, acknowledgments, appendices. All present and complete.
 11. **Other** – En/em dashes, symbols (e.g. ÷), equation numbers in labels, URLs wrapped or linked; no stray PDF artifacts (running headers and footers, or page numbers left in body text instead of in page markers).
@@ -116,15 +111,15 @@ List **concrete, actionable improvements** that would make _this specific_ extra
 
 ---
 
-## 5. Recommendations for the Extraction Command
+## 5. Recommendations for the Extraction Skill
 
-Suggest **only** changes to the **extract-pdf-to-markdown** slash command (or the instructions it embodies) that would improve **future, out-of-sample** extractions—not one-off fixes for this PDF.
+Suggest **only** changes to the **`extract-pdf` skill** (`SKILL.md` in this folder) that would improve **future, out-of-sample** extractions—not one-off fixes for this PDF.
 
-- **Be conservative.** Do not suggest command edits that are specific to this document (e.g. "add a rule for BAT acronym" or "always use Table 1 layout for two-column metric tables"). Prefer general rules (e.g. "extract author affiliations when present", "use inline math for variables in prose").
-- If an issue in this extract is due to a **general** gap in the command (e.g. no instruction for affiliations, or no instruction for inline math), and the same gap would likely affect other PDFs, then recommend an addition or tweak to the command.
-- If an issue is **idiosyncratic** (e.g. this PDF’s equations are unusual, or this table layout is rare), do **not** recommend a command change; instead, list it only in Section 4 (Improvements for This Extract) so the user can fix it manually or leave it.
+- **Be conservative.** Do not suggest skill edits that are specific to this document (e.g. "add a rule for BAT acronym" or "always use Table 1 layout for two-column metric tables"). Prefer general rules (e.g. "extract author affiliations when present", "use inline math for variables in prose").
+- If an issue in this extract is due to a **general** gap in the skill (e.g. no instruction for affiliations, or no instruction for inline math), and the same gap would likely affect other PDFs, then recommend an addition or tweak to the skill.
+- If an issue is **idiosyncratic** (e.g. this PDF’s equations are unusual, or this table layout is rare), do **not** recommend a skill change; instead, list it only in Section 4 (Improvements for This Extract) so the user can fix it manually or leave it.
 
-List recommendations in brief bullet form. If there are no generalizable command improvements, say: "No command changes recommended; issues are specific to this extract."
+List recommendations in brief bullet form. If there are no generalizable skill improvements, say: "No skill changes recommended; issues are specific to this extract."
 
 ---
 
@@ -149,7 +144,7 @@ Use the following structure. Keep the whole section short (one short paragraph p
 ### What could be improved
 
 - **Fix manually (this extract):** [Bullet list of concrete edits to the markdown or one-off fixes that are specific to this document. Empty if nothing.]
-- **Consider improving the extract command:** [Bullet list of generalizable command changes that might help future extractions. Empty if none.]
+- **Consider improving the extract-pdf skill:** [Bullet list of generalizable skill changes that might help future extractions. Empty if none.]
 ```
 
 ---
@@ -159,5 +154,5 @@ Use the following structure. Keep the whole section short (one short paragraph p
 1. **Locate inputs** – Resolve the markdown path from the user’s argument. Resolve the PDF path from the second argument, a local file of the same base name, or `just fetch-source <citekey>` using the `citekey` in the extract's front matter.
 2. **Read both** – Read the markdown extract in full. Read or sample the PDF (or its text) enough to compare structure, equations, figures, tables, front/back matter, and citations.
 3. **Assess each category** – For each of the 11 categories, assign a verdict (A/B/C/D) and notes using the evaluation guidance above.
-4. **Output the report in chat** – Reply with the full report using exactly the prescribed format (Overview through Section 6 TL;DR Summary). Do not write the report to a file. Section 6 must appear at the end and summarize overall score, document profile (heavy-use categories), qualitative assessment, and what to fix manually vs. via the extract command.
-5. **Be conservative in Section 5 and in the TL;DR** – Only recommend extraction-command changes that would generalize to other PDFs; leave document-specific fixes to Section 4 and to "Fix manually" in the TL;DR.
+4. **Output the report in chat** – Reply with the full report using exactly the prescribed format (Overview through Section 6 TL;DR Summary). Do not write the report to a file. Section 6 must appear at the end and summarize overall score, document profile (heavy-use categories), qualitative assessment, and what to fix manually vs. via the extraction skill.
+5. **Be conservative in Section 5 and in the TL;DR** – Only recommend changes to the extraction skill that would generalize to other PDFs; leave document-specific fixes to Section 4 and to "Fix manually" in the TL;DR.

@@ -1,9 +1,20 @@
 ---
-description: Extract PDF to markdown preserving structure, formatting, tables, equations, and visual descriptions
-argument-hint: <path-to-pdf-file>
+name: extract-pdf
+description: >-
+  Extract a PDF (testimony, order, report, paper, tariff, exhibit) into a
+  standalone markdown extract under context/sources/ with page and line
+  markers for pinpoint citations, preserving structure, tables, equations,
+  footnotes and figure descriptions; add markers to an older extract that has
+  none; or validate an existing extract against its PDF and report its
+  quality. Use when the user asks to extract, transcribe or convert a PDF to
+  markdown, when ingest-source reaches its extraction step, when sources-cite
+  says an extract has no page markers, or when the user asks to check,
+  validate or grade an extract.
 ---
 
 # PDF to Markdown Extraction
+
+To **validate** an existing extract instead of making one, follow [`validate.md`](validate.md).
 
 You are extracting a technical PDF into a **standalone, fully-formatted markdown document** that preserves as much information as possible while remaining readable and useful without the original PDF.
 
@@ -287,7 +298,7 @@ When the source PDF contains them, include short back-matter sections such as **
 
 ## Process
 
-The PDF file path or citation key is provided as: **$ARGUMENTS**
+The input is a PDF file path or a citation key.
 
 0. **Get the PDF.** If the argument is a citation key (e.g. `madpu_Docket2555Order_2025`), run `just fetch-source <citekey>`; it downloads the original from Zotero next to where the extract belongs and prints the path. If the argument is a file path, use it as given. If the source has not been ingested yet, ask the user to run the ingest-source skill first, so the extract gets its citation key.
 
@@ -300,5 +311,6 @@ The PDF file path or citation key is provided as: **$ARGUMENTS**
 7. Do final quality check against checklist
 8. Output complete markdown as ready-to-use document
 9. **Save the file** under `context/sources/<project>/` using the **same base name as the PDF** (e.g. `foo.pdf` → `context/sources/<project>/foo.md`). Write the flat front matter above, run `just sources-check-pages <extract.md> <pdf>` and fix every error it lists, then run `just sources-status <citekey>`: it reports the extract's front matter and index rows as done or missing.
+10. For a long or high-stakes extract, or when the user asks, validate it against the PDF with [`validate.md`](validate.md).
 
 **Save the extract in full with the matching filename, ready to commit.**

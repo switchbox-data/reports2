@@ -43,7 +43,7 @@ of the ladder in
 straight to Claude in Chrome. Retest the Viewer after a Positron update.
 
 PURA's site refuses connections from the dev server (AWS addresses), from
-Cursor's web fetch, and, as of November 2026, from the Internet Archive's
+web fetch tools, and, as of November 2026, from the Internet Archive's
 Save Page Now (it answers 503). Neither the shell, `curl` nor
 `fetch_pura_filing.py` can reach it from the server. Do not retry, try
 other ports or protocols, set up proxies or tunnels, or ask the Internet
@@ -51,10 +51,10 @@ Archive to capture PURA pages: the user has decided against all of these.
 
 What does work:
 
-- **Reading, in the Cursor browser.** It runs on the user's laptop, which
+- **Reading, in Claude in Chrome.** It runs on the user's laptop, which
   PURA accepts. Browse docket views, read filing pages and their attachment
-  lists, and read PDFs there (for example by running pdf.js in the page with
-  `Runtime.evaluate`) to decide what you need. The URL patterns in
+  lists, and read PDFs there (for example with `get_page_text`, or pdf.js in
+  the page via `javascript_tool`) to decide what you need. The URL patterns in
   [reference.md](reference.md) work the same way in the browser.
 - **Existing Internet Archive copies, from the shell.** Some PURA files were
   archived before the block. Check with
@@ -69,8 +69,7 @@ What does work:
   (`<a download="<name>">`). Then run `just sources-pull-download "<name>"
   ~/.cache/switchbox_sources/inbox/<folder>/`, and check each file (`%PDF`
   header or a valid `.xlsx`, size over 1 KB) before going on. Full route:
-  AGENTS.md, "Files only the browser can fetch". The Cursor browser cannot
-  save files, so do not build zips or download links in it. If the Chrome
+  [`browser-handoff.md`](../discover-sources/browser-handoff.md). If the Chrome
   tools are not connected, tell the user these files need Claude in Chrome
   and send the connection steps from browser-handoff.md.
 - **If Chrome is not set up** (the tools are not connected, or the pull

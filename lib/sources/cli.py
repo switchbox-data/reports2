@@ -310,7 +310,7 @@ def cmd_pending(args: argparse.Namespace) -> int:
             line = f"{len(items)} source(s) in Zotero waiting for ingest: {shown}{more}"
             if args.hook:
                 note = f"{line}. Open your first reply with a one-line list of these and offer to process them with the ingest-source skill."
-                print(json.dumps({"additional_context": note}))
+                print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": note}}))
             else:
                 print(line)
         return 0
@@ -543,7 +543,7 @@ def cmd_cite(args: argparse.Namespace) -> int:
         print(
             "This extract has no page markers, so it cannot give a page or line. Repair it first: "
             f"`just fetch-source {key}`, then follow 'Adding markers to an older extract' in "
-            ".cursor/commands/extract-pdf-to-markdown.md, then cite again.",
+            "the extract-pdf skill (.claude/skills/extract-pdf/SKILL.md), then cite again.",
             file=sys.stderr,
         )
         return 2
@@ -621,7 +621,9 @@ def main(argv: list[str] | None = None) -> int:
         "--brief", action="store_true", help="one line, silent when nothing is waiting or Zotero is unreachable"
     )
     p.add_argument(
-        "--hook", action="store_true", help="session-start hook output: JSON with additional_context, silent when empty"
+        "--hook",
+        action="store_true",
+        help="Claude Code SessionStart hook output: JSON with additionalContext, silent when empty",
     )
     p.set_defaults(func=cmd_pending)
     p = sub.add_parser("dedupe", help="is this file, URL, DOI or title already in the repo or library?")

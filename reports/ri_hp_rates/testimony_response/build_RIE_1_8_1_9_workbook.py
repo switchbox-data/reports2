@@ -289,8 +289,8 @@ def _load_inputs() -> dict:
             "gas_nonheating_fixed_charge": rv["gas_nonheating_fixed_charge"],
             "gas_avg_per_therm": rv["gas_avg_per_therm"],
             "gas_nonheating_avg_per_therm": rv["gas_nonheating_avg_per_therm"],
-            "oil_price_range": rv.get("oil_price_range", "$3.48–$4.10 /gal (monthly prices)"),  # noqa: RUF001
-            "propane_price_range": rv.get("propane_price_range", "$3.44–$3.67 /gal (monthly prices)"),  # noqa: RUF001
+            "oil_price_range": rv.get("oil_price_range", "$3.48–$4.10 /gal (monthly prices)"),
+            "propane_price_range": rv.get("propane_price_range", "$3.44–$3.67 /gal (monthly prices)"),
             "hp_flat_delivery_cents": float(hp_flat_del["items"][0]["energyratestructure"][0][0]["rate"]) * 100,
             "hp_flat_combined_cents": hp_flat_combined_rate * 100,
             "hp_flat_supply_cents": (

@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SOURCES_DIR = REPO_ROOT / "context" / "sources"
 REPORTS_DIR = REPO_ROOT / "reports"
+MEMOS_DIR = REPO_ROOT / "context" / "memos"
 REFERENCES_YAML = REPORTS_DIR / "references.yaml"
 
 # Variables the pipeline reads, by service. ``doctor`` checks each one.

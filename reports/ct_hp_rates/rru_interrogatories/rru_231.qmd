@@ -23,6 +23,7 @@ format:
 from __future__ import annotations
 
 import math
+import pickle
 from pathlib import Path
 from typing import NamedTuple
 
@@ -457,6 +458,77 @@ def _intensity_ratio(state: str) -> float:
 intensity_ratio = {state: _intensity_ratio(state) for state in STATES}
 if any(not 1.0 < ratio < 3.0 for ratio in intensity_ratio.values()):
     raise RuntimeError(f"non-HVAC intensity ratios look wrong: {intensity_ratio}")
+
+
+# End uses quoted in pura_rru_responses.qmd. Means are over buildings with non-zero
+# use of the end use, the rule rate-design-platform's correction uses
+# (utils/pre/adjust_mf_electricity.py), so these are the ratios it divides by.
+QUOTED_END_USES = ("lighting_interior", "plug_loads", "refrigerator")
+
+
+def _end_use_ratios(state: str) -> dict[str, float]:
+    """Multifamily kWh per sq ft over single-family kWh per sq ft, for each quoted end use."""
+    cols = [f"out.electricity.{end_use}.energy_consumption.kwh" for end_use in QUOTED_END_USES]
+    annual = (
+        pl.scan_parquet(
+            f"{S3_RESSTOCK}/{RELEASE}/load_curve_annual/state={state}/upgrade={UPGRADE}/"
+            f"{state}_upgrade{UPGRADE}_metadata_and_annual_results.parquet"
+        )
+        .select(BLDG_ID, *cols)
+        .collect()
+    )
+    metadata = (
+        pl.scan_parquet(f"{S3_RESSTOCK}/{RELEASE}/metadata/state={state}/upgrade={UPGRADE}/metadata.parquet")
+        .select(BLDG_ID, BUILDING_TYPE, FLOOR_AREA)
+        .collect()
+    )
+    metadata = metadata.with_columns(
+        pl.Series([_floor_sqft(value) for value in metadata[FLOOR_AREA].to_list()]).alias("sqft")
+    )
+    buildings = annual.join(metadata, on=BLDG_ID, how="inner").filter(
+        pl.col("sqft").is_finite() & (pl.col("sqft") > 0)
+    )
+    ratios: dict[str, float] = {}
+    for end_use, col in zip(QUOTED_END_USES, cols, strict=True):
+        with_use = buildings.filter(pl.col(col) > 0)
+        per_sqft = pl.col(col) / pl.col("sqft")
+        mf = with_use.filter(pl.col(BUILDING_TYPE).str.contains("Multi-Family")).select(per_sqft.mean()).item()
+        sf = with_use.filter(pl.col(BUILDING_TYPE).str.contains("Single-Family")).select(per_sqft.mean()).item()
+        ratios[end_use] = float(mf) / float(sf)
+    return ratios
+
+
+end_use_ratio = {state: _end_use_ratios(state) for state in STATES}
+
+# The pattern was first seen in New York and Rhode Island. These fits leave Connecticut out.
+fit_nyri_raw = _fit(comparison.filter(pl.col("state") != "CT"))
+fit_nyri_sb = _fit(comparison_sb.filter(pl.col("state") != "CT"))
+
+
+def _gap(df: pl.DataFrame, code: str) -> float:
+    return float(df.filter(pl.col("utility_code") == code)["pct_diff"].item())
+
+
+def _mf(code: str) -> float:
+    return float(comparison.filter(pl.col("utility_code") == code)["pct_mf_bldgs"].item())
+
+
+_rru_231_vars = {
+    "fit_raw": fit_raw._asdict(),
+    "fit_sb": fit_sb._asdict(),
+    "fit_nyri_raw": fit_nyri_raw._asdict(),
+    "fit_nyri_sb": fit_nyri_sb._asdict(),
+    "n_utilities": comparison.height,
+    "n_utilities_nyri": comparison.filter(pl.col("state") != "CT").height,
+    "min_buildings": MIN_BUILDINGS,
+    "eia_year": EIA_YEAR,
+    "intensity_ratio": intensity_ratio,
+    "end_use_ratio": end_use_ratio,
+    "mf_share": {code: _mf(code) for code in comparison["utility_code"].to_list()},
+    "gap_raw": {code: _gap(comparison, code) for code in comparison["utility_code"].to_list()},
+    "gap_sb": {code: _gap(comparison_sb, code) for code in comparison_sb["utility_code"].to_list()},
+}
+Path("../cache/rru_231_vars.pkl").write_bytes(pickle.dumps(_rru_231_vars))
 
 
 ```

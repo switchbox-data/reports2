@@ -157,9 +157,18 @@ def read_pdf(path: Path) -> list[PdfPage]:
     return pages
 
 
+_LONG_RUN = 10  # a run this long is line numbering even when it does not start at 1 (continuous numbering)
+
+
+def _line_numbered(page: PdfPage) -> bool:
+    """Margin numbering restarts at 1 on each page, or runs long; a short run from 3 is a table's labels."""
+    numbers = page.numbered
+    return bool(numbers) and (min(numbers) == 1 or len(numbers) >= _LONG_RUN)
+
+
 def has_line_numbers(pages: Iterable[PdfPage], min_share: float = 0.2) -> bool:
     pages = list(pages)
-    with_numbers = sum(1 for p in pages if p.numbered)
+    with_numbers = sum(1 for p in pages if _line_numbered(p))
     return bool(pages) and with_numbers / len(pages) >= min_share
 
 

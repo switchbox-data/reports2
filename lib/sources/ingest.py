@@ -21,12 +21,12 @@ from typing import Any
 
 from rapidfuzz import fuzz
 
+from lib.data import gdrive
 from lib.sources import (
     documentcloud,
     env,
     extra,
     frontmatter,
-    gdrive,
     indexes,
     metadata,
     projects,
@@ -41,6 +41,12 @@ DOCUMENTCLOUD_TITLE = "Public copy (DocumentCloud)"
 DRIVE_TITLE = "Public copy (Google Drive)"
 WAYBACK_TITLE = "Wayback Machine capture"
 ORIGINAL_TITLE = "Original source"
+PAGE_TEXT_SUFFIXES = (".md", ".txt", ".html", ".htm")  # a web card's --path-source: the page as read in a browser
+PAGE_TEXT_NOTE = (
+    "_Extractor note (not source text): our server could not capture this page (the site blocks it or shows a bot"
+    " check), so this text was read from the live page in a browser on {date}. There is no capture of the page in"
+    " Zotero._"
+)
 
 SAME_TITLE = 90  # similarity (0-100) of titles that identifies a rerun of the same card
 
@@ -54,6 +60,27 @@ DONE, ALREADY, SKIPPED, PENDING, FAILED = "done", "already", "skipped", "pending
 
 class IngestError(RuntimeError):
     """A step failed in a way the person should read (a duplicate, an unknown project, ...)."""
+
+
+def _public_drive_copy(
+    path: Path, project: str, citekey: str, md5: str, file_id: str | None = None
+) -> gdrive.DriveFile:
+    """The public Drive copy of ``path`` under ``<GDRIVE_PUBLIC_FOLDER_ID>/<project>/``, uploaded at most once.
+
+    A rerun reuses the file already recorded for ``citekey`` (by Drive ID, else by its ``citekey`` tag), checks
+    that its md5 is still ``md5``, and makes sure anyone with the link can view it. Never creates a second copy.
+    """
+    existing = gdrive.get_file(file_id) if file_id else None
+    existing = existing or gdrive.find_by_property("citekey", citekey)
+    if existing is None:
+        env.require("GDRIVE_PUBLIC_FOLDER_ID")
+        folder = gdrive.ensure_folder(project, env.get("GDRIVE_PUBLIC_FOLDER_ID") or "")
+        return gdrive.upload_file(path, folder, share=True, app_properties={"citekey": citekey, "md5": md5})
+    if existing.md5 and existing.md5 != md5:
+        raise IngestError(f"Drive file {existing.id} has md5 {existing.md5}, expected {md5}")
+    if not gdrive.is_public(existing.id):
+        gdrive.share_anyone(existing.id)
+    return existing
 
 
 @dataclass
@@ -136,6 +163,11 @@ class Ingest:
         self.item_key: str | None = None
         self.md5: str | None = None
         self.capture: webpage.Capture | None = None
+        self.page_text: Path | None = None
+        if meta.is_web_page and self.source is not None and self.source.suffix.lower() in PAGE_TEXT_SUFFIXES:
+            # The page's text, read in the user's browser because the site blocks our capture: it becomes the
+            # extract, and nothing is captured or attached.
+            self.page_text, self.source = self.source, None
         self._local: Path | None = self.source
         self._dc_id: int | None = None
         self.raw_file: str | None = None
@@ -190,7 +222,9 @@ class Ingest:
         known = zotero.project_collections()
         for p in self.meta.projects:
             if p not in known and not self.meta.new_project:
-                problems.append(f"no Reports subcollection {p!r}; set new_project: true to create it")
+                problems.append(
+                    f"no project subcollection {p!r} under Reports or Memos; set new_project: true to create it"
+                )
         src = self.source
         if src and self.meta.is_workbook and workbook.needs_decision(src, self.meta.workbook_in_repo):
             problems.append("workbook is over the 600 KB repo limit: set workbook_in_repo to true or false")
@@ -232,6 +266,8 @@ class Ingest:
         if self.source:
             self.md5 = zotero.file_md5(self.source)
             return DONE, f"md5 {self.md5}"
+        if self.page_text is not None:
+            return SKIPPED, f"web page: its text is supplied in {self.page_text.name}"
         if self.meta.is_web_page:
             return SKIPPED, "web page: captured after the item exists"
         return SKIPPED, "no local file; using the Zotero attachment"
@@ -268,10 +304,21 @@ class Ingest:
 
     def capture_page(self) -> tuple[str, str]:
         assert self.item_key
+        if self.page_text is not None:
+            return SKIPPED, f"page text supplied ({self.page_text.name}); no capture"
         if any(c["data"].get("title") == CAPTURE_TITLE for c in zotero.stored_attachments(self.item_key)):
             return ALREADY, "capture already attached"
         assert self.meta.source_url
-        self.capture = webpage.capture(self.meta.source_url, self.scratch / self.meta.citekey, self.meta.citekey)
+        capture = webpage.capture(self.meta.source_url, self.scratch / self.meta.citekey, self.meta.citekey)
+        reason = webpage.blocked_reason(capture.html_path.read_text(encoding="utf-8", errors="replace"))
+        if reason and not self.force:
+            raise IngestError(
+                f"the capture of {self.meta.source_url} is not the page: {reason}. Nothing was attached. Read the"
+                " page in the user's Chrome (.claude/skills/discover-sources/browser-handoff.md, which says how to ask"
+                " them to connect it), save its text, and rerun with --path-source <text.md> (or --force to keep this"
+                " capture)"
+            )
+        self.capture = capture
         self._local = self.capture.pdf_path
         self.md5 = self.capture.pdf_md5
         return DONE, f"captured {self.capture.final_url}"
@@ -310,7 +357,7 @@ class Ingest:
     def _upload_dc(self) -> int:
         assert self.item_key
         meta = self.meta
-        project = meta.projects[0] if meta.projects else None
+        project = projects.root(meta.projects[0]) if meta.projects else None
         path = self.local_file()
         author = ", ".join(c.name or f"{c.first_name} {c.last_name}" for c in meta.creators)
         dc_id = documentcloud.start_upload(path, meta.title, author, meta.title, project, meta.citekey)
@@ -339,8 +386,8 @@ class Ingest:
         known = extra.get(self._item_extra(), zotero.DRIVE_ID)
         path = self.local_file()
         md5 = self.md5 or zotero.file_md5(path)
-        project = meta.projects[0]
-        result = gdrive.upload(path, project, meta.citekey, md5, file_id=known)
+        project = projects.root(meta.projects[0])
+        result = _public_drive_copy(path, project, meta.citekey, md5, file_id=known)
         if known != result.id:
             zotero.set_extra_fields(self.item_key, {zotero.DRIVE_ID: result.id})
         meta.drive_url = result.url
@@ -412,6 +459,12 @@ class Ingest:
         if meta.is_workbook:
             return self._workbook_stub(path, ids)
         if not path.exists():
+            if self.page_text is not None:
+                raw = self.page_text.read_text(encoding="utf-8", errors="replace")
+                body = webpage.html_to_markdown(raw) if self.page_text.suffix.lower() in (".html", ".htm") else raw
+                note = PAGE_TEXT_NOTE.format(date=zotero.today())
+                frontmatter.write(path, ids, f"# {meta.title}\n\n{note}\n\n{body.strip()}\n")
+                return DONE, f"wrote {path.name} from the supplied page text"
             if meta.is_web_page and self.capture is not None:
                 body = webpage.html_to_markdown(self.capture.html_path.read_text(encoding="utf-8", errors="replace"))
                 frontmatter.write(path, ids, f"# {meta.title}\n\n{body}\n")

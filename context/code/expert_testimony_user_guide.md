@@ -25,7 +25,7 @@ A Switchbox report talks to the public. Testimony talks to a commission, and it 
 The voice, structure and mistakes to avoid are covered in two places. Read them before you write your first testimony:
 
 - **[`testimony_style_guide.md`](../methods/testimony_style_guide.md)** is the long version: how long answers should be, the opening and closing questions every testimony has, how to cite other witnesses, how to name exhibits, and common mistakes. It is drawn from witnesses in Rhode Island Docket 4770, but the conventions carry to other states.
-- **The `expert-testimony` writing skill** ([`SKILL.md`](../../.cursor/skills/expert-testimony/SKILL.md)) is the same material in a form an AI agent in Cursor can follow. If you ask Cursor to "draft the introduction section of my testimony" or "edit my testimony for voice," it reads the skill first, along with the style guide and two example testimonies by other witnesses, so its draft matches Switchbox's voice and the genre. You are still the witness: read and rewrite everything an agent drafts, because you are the one who swears to it.
+- **The `expert-testimony` writing skill** ([`SKILL.md`](../../.claude/skills/expert-testimony/SKILL.md)) is the same material in a form an AI agent in Cursor can follow. If you ask Cursor to "draft the introduction section of my testimony" or "edit my testimony for voice," it reads the skill first, along with the style guide and two example testimonies by other witnesses, so its draft matches Switchbox's voice and the genre. You are still the witness: read and rewrite everything an agent drafts, because you are the one who swears to it.
 
 Two finished Switchbox examples to copy from:
 
@@ -128,7 +128,7 @@ In the Word file, only the words are underlined ("I. **Introduction**" with the 
 
 ### Numbers come from the analysis, never from typing
 
-Do not type statistics into the text. The analysis notebook saves its results, and the testimony pulls them in with inline code such as `` `{python} dollar(r.median_bill)` ``. This way the text and the analysis can never disagree. The pattern is described in the "Technical conventions" section of the [skill](../../.cursor/skills/expert-testimony/SKILL.md) and shown in full in the top of [`reports/md_hp_rates/expert_testimony.qmd`](../../reports/md_hp_rates/expert_testimony.qmd).
+Do not type statistics into the text. The analysis notebook saves its results, and the testimony pulls them in with inline code such as `` `{python} dollar(r.median_bill)` ``. This way the text and the analysis can never disagree. The pattern is described in the "Technical conventions" section of the [skill](../../.claude/skills/expert-testimony/SKILL.md) and shown in full in the top of [`reports/md_hp_rates/expert_testimony.qmd`](../../reports/md_hp_rates/expert_testimony.qmd).
 
 If the analysis has not been run on your machine, the testimony will fail to render with a "file not found" error for a `cache/...pkl` file. Run the analysis first (ask a teammate which notebook), or pull the cached results.
 
@@ -208,4 +208,4 @@ You don't need these to write testimony. They are for whoever maintains the tool
 - [`lib/just/templates/filters/testimony.lua`](../../lib/just/templates/filters/testimony.lua): builds the cover page and lays out the questions, answers, and headings.
 - [`lib/just/templates/build_expert_testimony.py`](../../lib/just/templates/build_expert_testimony.py): builds the Word model file (fonts, spacing, line numbers, header) that `expert_testimony.docx` in the same folder is saved from. Re-run it after changing the format, and commit the new `.docx`.
 - [`tests/just/test_testimony.py`](../../tests/just/test_testimony.py): the tests.
-- The writing skill: [`.cursor/skills/expert-testimony/SKILL.md`](../../.cursor/skills/expert-testimony/SKILL.md).
+- The writing skill: [`.claude/skills/expert-testimony/SKILL.md`](../../.claude/skills/expert-testimony/SKILL.md).

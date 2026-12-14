@@ -179,7 +179,8 @@ The layout lives in `build_ciec_9c_workbook.py`. After writing, we read the inpu
 #| label: attachment
 #| output: false
 
-from build_ciec_9c_workbook import DRIVE_FOLDER_ID, DRIVE_NAME, Inputs, build_workbook, upload_xlsx
+from build_ciec_9c_workbook import DRIVE_FOLDER_ID, DRIVE_NAME, Inputs, build_workbook
+from lib.data import gdrive
 
 _wb = build_workbook(Inputs(hourly=hourly, n_bldg=pop.height, overpay=overpay))
 _xlsx_path = Path("../cache") / DRIVE_NAME
@@ -210,7 +211,7 @@ _wb_inc = float((_back["kwh_added"] * (_back["mc_dist"] + _back["mc_tx"])).sum()
 assert abs(_wb_winter - winter_peak_mc) < 1e-6 and abs(_wb_inc - inc_mc_testimony) < 1e-6
 assert abs(float(_ws["N9"].value) - overpay) < 1e-9
 
-attachment_link = upload_xlsx(_xlsx_path, DRIVE_FOLDER_ID, DRIVE_NAME)
+attachment_link = gdrive.upload_file(_xlsx_path, DRIVE_FOLDER_ID).url
 _xlsx_path.unlink()
 print(f"Uploaded {DRIVE_NAME}: {attachment_link}")
 ```

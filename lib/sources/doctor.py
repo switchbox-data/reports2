@@ -84,7 +84,8 @@ def check_zotero() -> list[Check]:
         names = {c["data"]["name"] for c in cols if not c["data"]["parentCollection"]}
         if zotero.REPORTS not in names:
             return Check("Zotero 'Reports' collection", FAIL, "missing", "create a top-level collection named Reports")
-        return Check("Zotero 'Reports' collection", OK, f"{len(zotero.project_collections(cols))} projects")
+        memos = "" if zotero.MEMOS in names else "; no Memos collection yet (the first memo project creates it)"
+        return Check("Zotero 'Reports' collection", OK, f"{len(zotero.project_collections(cols))} projects{memos}")
 
     def inbox() -> Check:
         if zotero.inbox_key() is None:
@@ -122,8 +123,7 @@ def check_documentcloud() -> list[Check]:
 
 def check_gdrive() -> list[Check]:
     """Google login checks: cached token present, scopes include Drive, token refreshable, folder reachable."""
-    from lib.data import gsheets
-    from lib.sources import gdrive
+    from lib.data import gdrive, gsheets
 
     login_hint = "run `just google-login` once (on a laptop if this machine has no browser, then copy the token file)"
     out: list[Check] = []
@@ -157,7 +157,7 @@ def check_gdrive() -> list[Check]:
         return out
 
     def folder() -> Check:
-        who = gdrive.whoami()
+        who = gdrive.whoami(env.get("GDRIVE_PUBLIC_FOLDER_ID") or "")
         where = "shared drive" if who.get("shared_drive") else "NOT in a shared drive (files would belong to you)"
         return Check(
             "Google Drive public folder", OK if who.get("shared_drive") else WARN, f"{who.get('folder')} ({where})"

@@ -29,10 +29,10 @@ Usage (from a report directory):
 
 from __future__ import annotations
 
-import platform
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import yaml
@@ -59,6 +59,10 @@ def _get_project_fig_format() -> str | None:
 def _move_to_docs(qmd_path: Path, docs: Path) -> Path:
     """Move rendered HTML and _files/ directory into docs/.
 
+    Files that belong to the project's ``render`` list are written straight into
+    ``docs/`` by Quarto (nothing next to the source), so only replace what is in
+    ``docs/`` when there is output next to the source to move.
+
     Returns the destination HTML path.
     """
     src_html = qmd_path.with_suffix(".html")
@@ -69,39 +73,54 @@ def _move_to_docs(qmd_path: Path, docs: Path) -> Path:
 
     dest_html.parent.mkdir(parents=True, exist_ok=True)
 
-    if dest_html.exists():
-        dest_html.unlink()
-    if dest_files.exists():
-        shutil.rmtree(dest_files)
-
     if src_html.exists():
+        dest_html.unlink(missing_ok=True)
         shutil.move(str(src_html), str(dest_html))
     if src_files.exists():
+        if dest_files.exists():
+            shutil.rmtree(dest_files)
         shutil.move(str(src_files), str(dest_files))
 
     return dest_html
 
 
-def _inline_svgs() -> bool:
-    """Run SVG inlining on docs/. Returns True on success."""
+class RenderError(RuntimeError):
+    """A render step failed. The CLI exits 1; ``lib.just.watch`` keeps running."""
+
+
+def _inline_svgs() -> None:
+    """Run SVG inlining on docs/. Raises RenderError on failure."""
     if not INLINE_SVGS.exists():
-        return True
+        return
     print("🖼️  Inlining SVGs into HTML...")
     result = subprocess.run([sys.executable, str(INLINE_SVGS), "docs"])
-    return result.returncode == 0
+    if result.returncode != 0:
+        raise RenderError("SVG inlining failed")
 
 
-def _open_or_hint(html_path: Path) -> None:
-    """Open the rendered HTML on macOS, or print a hint otherwise."""
-    if html_path.exists():
-        if platform.system() == "Darwin":
-            subprocess.Popen(["open", str(html_path)])
-        else:
-            print(f"👉 Open {html_path} to view")
+def _remove_litter(qmd_path: Path) -> None:
+    """Delete Jupyter/Quarto temp files left next to the source by a render."""
+    for stray in qmd_path.parent.glob(f"{qmd_path.stem}.quarto_ipynb*"):
+        stray.unlink(missing_ok=True)
 
 
-def _render_project() -> None:
-    """Full-project render with baseline snapshot."""
+def _timing(start: float, quarto_secs: float) -> str:
+    total = time.perf_counter() - start
+    return f"⏱️  {total:.1f}s total (quarto {quarto_secs:.1f}s, other {total - quarto_secs:.1f}s)"
+
+
+def _daemon_args(execute_daemon: int | None) -> list[str]:
+    """Quarto flag to keep the Jupyter kernel warm between renders (``lib.just.watch``)."""
+    return [] if execute_daemon is None else ["--execute-daemon", str(execute_daemon)]
+
+
+def render_project(execute_daemon: int | None = None) -> Path:
+    """Full-project render with baseline snapshot.
+
+    ``execute_daemon`` keeps the kernel alive that many seconds between renders (what
+    ``quarto preview`` does); the CLI leaves it off so ``just render`` is always cold.
+    """
+    start = time.perf_counter()
     docs = Path("docs")
 
     if docs.is_dir():
@@ -115,16 +134,16 @@ def _render_project() -> None:
     env = quarto_env()
     if python := env.get("QUARTO_PYTHON"):
         print(f"🐍 QUARTO_PYTHON={python}")
-    result = subprocess.run(["quarto", "render", "."], env=env)
+    quarto_start = time.perf_counter()
+    result = subprocess.run(["quarto", "render", ".", *_daemon_args(execute_daemon)], env=env)
     if result.returncode != 0:
-        print("💥 Quarto render failed!", file=sys.stderr)
-        sys.exit(1)
+        raise RenderError("Quarto render failed")
+    quarto_secs = time.perf_counter() - quarto_start
 
-    if not _inline_svgs():
-        sys.exit(1)
+    _inline_svgs()
 
-    print("✅ Render complete!")
-    _open_or_hint(docs / "index.html")
+    print(f"✅ Render complete! Output: {docs / 'index.html'}  {_timing(start, quarto_secs)}")
+    return docs / "index.html"
 
 
 def _has_embeds(qmd_path: Path) -> bool:
@@ -161,8 +180,15 @@ def _snapshot_single(qmd_path: Path, docs: Path) -> None:
         shutil.copytree(str(existing_files), str(bl_files))
 
 
-def _render_single(qmd_path: Path) -> None:
-    """Single-file render with fig-format forwarding and move to docs/."""
+def render_single(qmd_path: Path, execute_daemon: int | None = None) -> Path:
+    """Single-file render with fig-format forwarding and move to docs/.
+
+    ``execute_daemon`` keeps the kernel alive that many seconds between renders (what
+    ``quarto preview`` does); the CLI leaves it off so ``just render`` is always cold.
+
+    Returns the path of the HTML under docs/.
+    """
+    start = time.perf_counter()
     docs = Path("docs")
     has_embeds = _has_embeds(qmd_path)
 
@@ -174,32 +200,38 @@ def _render_single(qmd_path: Path) -> None:
             print("🧹 Clearing embed cache to avoid stale notebook outputs...")
             shutil.rmtree(embed_dir)
 
-    cmd: list[str] = ["quarto", "render", str(qmd_path)]
+    cmd: list[str] = ["quarto", "render", str(qmd_path), *_daemon_args(execute_daemon)]
     fig_format = _get_project_fig_format()
     if fig_format:
         cmd.extend(["-M", f"fig-format:{fig_format}"])
 
     print(f"📖 Rendering {qmd_path}...")
+    quarto_start = time.perf_counter()
     result = subprocess.run(cmd, env=quarto_env())
+    quarto_secs = time.perf_counter() - quarto_start
     if result.returncode != 0:
-        print("💥 Quarto render failed!", file=sys.stderr)
-        sys.exit(1)
+        _remove_litter(qmd_path)
+        raise RenderError("Quarto render failed")
 
     dest_html = _move_to_docs(qmd_path, docs)
     print(f"📦 Moved output to {dest_html}")
+    _remove_litter(qmd_path)
 
-    if not _inline_svgs():
-        sys.exit(1)
+    _inline_svgs()
 
-    print("✅ Render complete!")
-    _open_or_hint(docs / qmd_path.with_suffix(".html"))
+    print(f"✅ Render complete! Output: {dest_html}  {_timing(start, quarto_secs)}")
+    return dest_html
 
 
 def main() -> None:
-    if len(sys.argv) > 1:
-        _render_single(Path(sys.argv[1]))
-    else:
-        _render_project()
+    try:
+        if len(sys.argv) > 1:
+            render_single(Path(sys.argv[1]))
+        else:
+            render_project()
+    except RenderError as err:
+        print(f"💥 {err}!", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

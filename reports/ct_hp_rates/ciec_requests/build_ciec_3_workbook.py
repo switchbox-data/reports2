@@ -2,7 +2,7 @@
 
 ``ciec_request_3.qmd`` loads the CIEC-1 net revenue reductions, the non-heat-pump
 buildings, and today's Rate 1 charges, then calls :func:`build_workbook`.
-Upload uses :func:`build_ciec_1a_workbook.upload_xlsx`. Yellow cells are inputs.
+Upload uses :func:`lib.data.gdrive.upload_file`. Yellow cells are inputs.
 Every other number is a formula.
 
 Sheets

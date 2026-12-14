@@ -105,14 +105,13 @@ def drive_token(scopes=("https://www.googleapis.com/auth/drive",)):
 
 
 def test_drive_checks_pass_with_token_scope_refresh_and_shared_folder(monkeypatch):
-    from lib.data import gsheets
-    from lib.sources import gdrive
+    from lib.data import gdrive, gsheets
 
     monkeypatch.setenv("GDRIVE_PUBLIC_FOLDER_ID", "ROOT")
     monkeypatch.setattr(env, "load_env", lambda: None)
     monkeypatch.setattr(gsheets, "load_cached_token", drive_token)
     monkeypatch.setattr(gsheets, "get_user_credentials", lambda scopes=None: object())
-    monkeypatch.setattr(gdrive, "whoami", lambda: {"folder": "Public", "id": "ROOT", "shared_drive": True})
+    monkeypatch.setattr(gdrive, "whoami", lambda folder: {"folder": "Public", "id": "ROOT", "shared_drive": True})
     results = doctor.check_gdrive()
     assert [r.level for r in results] == [doctor.OK] * 4
 

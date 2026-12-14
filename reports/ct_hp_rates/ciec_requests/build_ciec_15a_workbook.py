@@ -2,7 +2,7 @@
 
 ``ciec_request_15a.qmd`` loads the representative home's monthly kWh, the filed
 Rate 1 charges, and the Rate 1 billing determinants, then calls
-:func:`build_workbook`. Upload uses :func:`build_ciec_1a_workbook.upload_xlsx`.
+:func:`build_workbook`. Upload uses :func:`lib.data.gdrive.upload_file`.
 Yellow cells are inputs. Every other number is a formula.
 
 Sheets, in order

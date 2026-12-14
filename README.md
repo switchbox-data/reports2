@@ -500,6 +500,8 @@ reports/ny_aeba_grid/
 
 💡 **Development Tip**: Use this during development! Run `just render` frequently and open `reports/<project_code>/docs/index.html` in your browser to see exactly how your report will look when published to the web. This lets you iterate on design and layout before publishing.
 
+💡 **In Positron**: open a `.qmd` and press `ctrl+shift+d` (document) or `ctrl+shift+b` (project) to open a live preview that re-renders on every save through `just render`'s pipeline. This comes from the SB Quarto extension in `tools/sb-quarto/`, which `just install` sets up.
+
 ### How We Host Reports
 
 We use [GitHub Pages](https://pages.github.com/) to host our reports automatically:

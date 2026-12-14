@@ -477,3 +477,46 @@ def test_unknown_project_needs_new_project(world, repo, pdf_file, extract_file):
 def test_write_token_is_stable():
     assert ingest.write_token("abc") == ingest.write_token("abc") != ingest.write_token("abd")
     assert len(ingest.write_token("abc")) == 32
+
+
+def _web_card(**kw):
+    base = {
+        "item_type": "newspaperArticle",
+        "title": "A blocked news story",
+        "creators": [{"name": "Example Energy Institute"}],
+        "abbreviation": None,
+        "docket": None,
+        "source_file": None,
+        "source_url": "https://example.org/story",
+        "extract_path": "context/sources/ma_hp_rates/blocked_story.md",
+    }
+    return make_card(**{**base, **kw})
+
+
+def test_a_bot_check_capture_fails_and_attaches_nothing(world, repo, tmp_path):
+    world.capture_html = (
+        "<html><body><main><p>Verification successful. Waiting for example.org to respond</p></main></body></html>"
+    )
+    card = _web_card()
+    report = run(world, repo, card, None)
+    assert statuses(report)["capture"] == "failed"
+    assert "--path-source" in next(s.detail for s in report.steps if s.name == "capture")
+    item = only_item(world)
+    assert not world.attachments_of(item["key"])
+    assert not (repo / "context" / "sources" / "ma_hp_rates" / "blocked_story.md").exists()
+
+
+def test_page_text_read_in_a_browser_becomes_the_extract(world, repo, tmp_path, pub_remote):
+    text = tmp_path / "story.md"
+    text.write_text("By A. Reporter\n\nThe commission approved the rate on Tuesday.\n", encoding="utf-8")
+    card = _web_card()
+    report = run(world, repo, card, text)
+    assert report.ok, report.to_dict()
+    assert world.calls["capture"] == 0 and statuses(report)["capture"] == "skipped"
+    item = only_item(world)
+    titles = {c["title"] for c in world.attachments_of(item["key"])}
+    assert ingest.CAPTURE_TITLE not in titles and ingest.WAYBACK_TITLE in titles
+    extract = (repo / "context" / "sources" / "ma_hp_rates" / "blocked_story.md").read_text(encoding="utf-8")
+    assert "The commission approved the rate on Tuesday." in extract
+    assert "Extractor note (not source text)" in extract
+    assert remote_links(pub_remote, tmp_path)[card.citekey].startswith("https://web.archive.org/")

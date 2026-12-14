@@ -73,6 +73,18 @@ sources-ingest-item path_card zotero_item:
 fetch-source citekey:
     uv run python -m lib.sources.cli fetch {{ citekey }}
 
+# Move a file Claude in Chrome downloaded into Drive's sources_inbox to a local folder (prints the path)
+sources-pull-download name path_dest_dir:
+    uv run python -m lib.sources.cli pull-download "{{ name }}" "{{ path_dest_dir }}"
+
+# Positron Viewer traffic from the laptop (gets past site blocks), through this server (default), or default
+sources-viewer-route route:
+    uv run python -m lib.sources.cli viewer-route {{ route }}
+
+# Receive files the Positron Viewer posts to localhost:8765 into a local folder; one JSON line per file
+sources-viewer-receive path_dest_dir:
+    uv run python -m lib.sources.cli viewer-receive "{{ path_dest_dir }}"
+
 # List Zotero items waiting for ingest (add --brief for one line)
 sources-pending *flags="":
     uv run python -m lib.sources.cli pending {{ flags }}
@@ -116,6 +128,53 @@ sources-backfill-catalog *flags:
 # One-time Google login (opens a browser) that caches the token ingest uses for Drive uploads; same login as the Sheets helpers
 google-login:
     uv run python -m lib.data.gsheets
+
+# e.g. just drive-upload https://drive.google.com/drive/folders/<id> "reports/ct_hp_rates/filing/CT 26-05-10_RRU-229 Response.docx" [--convert doc]
+# Add --update (replace contents, same URL) or --trash (new file, new URL) to proceed past an existing file; --share for "anyone with the link"; --dry-run to preview.
+# Upload files to a Google Drive folder (ID or URL): private, md5-verified, refuses if a file of that name is already there; --convert doc|sheet makes a native Google file
+[positional-arguments]
+drive-upload *args:
+    uv run python -m lib.data.gdrive upload "$@"
+
+# List the files in a Google Drive folder (ID or URL)
+drive-ls folder:
+    uv run python -m lib.data.gdrive ls {{ folder }}
+
+# e.g. just drive-get https://docs.google.com/document/d/<id>/edit   |   just drive-get <id> --format docx --out /tmp/x.docx
+# Read a Google Doc (printed as Markdown), a Sheet (as CSV) or a text file from Drive; --out PATH saves any file; --format exports as docx, pdf, xlsx, ...
+[positional-arguments]
+drive-get *args:
+    uv run python -m lib.data.gdrive get "$@"
+
+# Print one tab of a Google Sheet (or a Drive .xlsx/.csv) as CSV; --tab NAME, --formulas for formula text
+[positional-arguments]
+drive-sheet *args:
+    uv run python -m lib.data.gdrive sheet "$@"
+
+# e.g. just doc-edit replace <doc url> "old phrase" "new phrase" --dry-run   |   just doc-edit insert-after-heading <doc> "Heading" "New paragraph"   |   just doc-edit comments <doc>
+# Edit a Google Doc in place (direct edits, revision-checked, exact-count replacements; --dry-run first) or read its outline and comments
+[positional-arguments]
+doc-edit *args:
+    uv run python -m lib.data.gdoc "$@"
+
+# Write a new Google Doc from a Markdown file in Switchbox house style (private; refuses if a Doc of that name is there; --update keeps the same URL, --trash makes a new one; --no-house-style for plain pandoc styles)
+[positional-arguments]
+drive-create-doc *args:
+    uv run python -m lib.data.gdrive create-doc "$@"
+
+# e.g. just doc-style <doc url> --dry-run
+# Bring an existing Google Doc into Switchbox house style: template fonts, tables, captions, Source lines, links (formatting only; keeps text and comments)
+[positional-arguments]
+doc-style *args:
+    uv run python -m lib.data.house_style apply "$@"
+
+# Put a Word file into Switchbox house style by a round trip through Google Docs (drafts only: tracked changes and comments are lost)
+doc-style-docx path_in path_out:
+    uv run python -m lib.data.house_style docx "{{ path_in }}" "{{ path_out }}"
+
+# Rebuild lib/just/templates/switchbox_doc.docx (the house-style Word reference doc) from the Switchbox Document Template; commit the result
+doc-style-build:
+    uv run python -m lib.just.templates.build_switchbox_doc
 
 # Check credentials, Zotero write access, collections, tools and push access to the short-link repo
 sources-doctor:
@@ -179,7 +238,12 @@ install:
     @.devcontainer/install-r-deps.sh ./DESCRIPTION
     @.devcontainer/install-prek.sh
     @.devcontainer/install-prek-deps.sh
+    @just install-editor-extension
     @echo "✨ Development environment ready!\n"
+
+# Install the SB Quarto preview extension (tools/sb-quarto) into Positron; run from a Positron terminal
+install-editor-extension:
+    uv run python -m lib.just.install_extension
 
 # Clean generated files and caches
 clean:

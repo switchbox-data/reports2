@@ -328,7 +328,7 @@ def report(plan: Plan, apply: bool) -> str:
 def run(apply: bool = False) -> tuple[Plan, list[str]]:
     """Plan (and with ``apply``, write) the backfill for the whole library. Returns the plan and failures."""
     items = zotero.all_items(refresh=True)
-    reports = set(zotero.collection_tree(zotero.REPORTS))
+    reports = set(zotero.bibliography_tree())
     repo = shortlinks.ensure_clone()
     links = shortlinks.load_links(repo)
     plan = make_plan(items, reports, links)

@@ -1,6 +1,6 @@
 """The approved details card for one source, and its validation against the conventions.
 
-The agent drafts a card (see ``.cursor/skills/ingest-source``), the person approves it, and the card is
+The agent drafts a card (see ``.claude/skills/ingest-source``), the person approves it, and the card is
 saved as YAML for ``just sources-ingest``. Validation enforces what ``context/code/source_metadata_conventions.md``
 says in code: the citation key is the rule's key (or a free suffix of it), abbreviations sit on organization
 authors, proceeding documents are titled ``Docket <number>: <title>``, titles are not in capitals, publishers do
@@ -17,7 +17,7 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from lib.sources import catalog, checks, citekeys, docket_titles, extra, title_case
+from lib.sources import catalog, checks, citekeys, docket_titles, extra, projects, title_case
 
 SHORT_LINK_BASE = "https://pub.switch.box"
 # Where PDFs' public copies go. Google Drive stands in while DocumentCloud blocks our servers; set back to
@@ -32,7 +32,9 @@ def pdf_host() -> str:
     return host
 
 
-PROJECT_RE = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
+_SNAKE = r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*"
+# A project, or a nested project "parent/child" (a subcollection of a project, with its own source subfolder).
+PROJECT_RE = re.compile(rf"^{_SNAKE}(?:/{_SNAKE})*$")
 DATE_RE = re.compile(r"^\d{4}(?:-\d{2}(?:-\d{2})?)?$")
 DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$")
 
@@ -65,6 +67,7 @@ CONTAINER_FIELD = {
 ITEM_TYPES = tuple(PUBLISHER_FIELD)
 # Types that can carry a file in addition to the record itself.
 WORKBOOK_TYPES = ("dataset", "document", "report")
+WEB_ITEM_TYPES = ("webpage", "blogPost", "newspaperArticle", "magazineArticle")  # captured, not uploaded
 
 ItemType = Literal[
     "document",
@@ -162,7 +165,8 @@ class SourceMetadata(BaseModel):
 
     @property
     def is_web_page(self) -> bool:
-        return self.item_type == "webpage"
+        """Online pages, posts and articles are captured and snapshotted alike (conventions doc, "Web pages")."""
+        return self.item_type in WEB_ITEM_TYPES
 
     @property
     def wants_wayback(self) -> bool:
@@ -295,8 +299,11 @@ class SourceMetadata(BaseModel):
         if self.publisher and self.repeats_author(self.publisher):
             out.append("publisher repeats the author; leave it out unless it names a different organization")
         for p in self.projects:
-            if not PROJECT_RE.match(p):
-                out.append(f"project {p!r} must be lowercase snake_case")
+            if not (PROJECT_RE.match(p) or projects.is_memo(p)):
+                out.append(
+                    f"project {p!r} must be lowercase snake_case (nested projects: parent/child), or a memo's file"
+                    " name (YYYY-MM-DD_<slug>)"
+                )
         if not self.projects:
             out.append("every source belongs to a project (use general_reference for sources that serve no report)")
         if self.new_project and not self.projects:

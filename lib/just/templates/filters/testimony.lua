@@ -29,7 +29,7 @@
 --!      markers from older QMDs.
 --!   8. Drop ``[@key]`` citations and the reference list.  Testimony writes
 --!      every citation out in full in its footnotes
---!      (``.cursor/skills/expert-testimony/citations.md``); the keys are
+--!      (``.claude/skills/expert-testimony/citations.md``); the keys are
 --!      only for the bibliography tooling and the HTML preview.
 
 local text = pandoc.text

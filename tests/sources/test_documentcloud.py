@@ -166,5 +166,7 @@ def test_every_session_carries_the_allowlisted_user_agent(monkeypatch):
 
 def test_user_agent_needs_the_contact_email(monkeypatch):
     monkeypatch.delenv("DOCUMENTCLOUD_CONTACT_EMAIL", raising=False)
+    # Otherwise a developer's .env, which has the email, puts it back.
+    monkeypatch.setattr(documentcloud.env, "load_env", lambda: None)
     with pytest.raises(Exception, match="DOCUMENTCLOUD_CONTACT_EMAIL"):
         documentcloud.user_agent()

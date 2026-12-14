@@ -111,7 +111,9 @@ def check_documentcloud() -> list[Check]:
 
     def run() -> Check:
         who: dict[str, Any] = documentcloud.whoami()
-        if not who.get("verified"):
+        # The API leaves verified_journalist out of our organization's record (Dec 2026), yet its uploads still
+        # come out public, so only an explicit False means public uploads may be refused.
+        if who.get("verified") is False:
             return Check(
                 "DocumentCloud login",
                 WARN,

@@ -2,7 +2,7 @@
 
 Extracts are cited in testimony by page and, for documents with numbered lines, by page and line, so every
 extract carries the PDF's own pagination and line numbering as markers (see
-``.cursor/commands/extract-pdf-to-markdown.md``):
+`the `extract-pdf` skill (`.claude/skills/extract-pdf/SKILL.md`)`):
 
 - ``[PDF p. 17 | printed p. 14]`` where each PDF page begins (``[PDF p. 1]`` when no number is printed), and
   ``[PDF pp. 91-300 not transcribed: <what>]`` for a run of pages left out of a partial extract.

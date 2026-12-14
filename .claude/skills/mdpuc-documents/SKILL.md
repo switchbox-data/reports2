@@ -20,7 +20,7 @@ phases** — never dump raw PDF text into the repo.
    **psc.maryland.gov URL**.
 2. Read quality references:
    - `context/sources/md_hp_rates/mdpuc_240945_pc44_tou_rate_design_work_group_report.md` — target extract quality
-   - `rate-design-platform/.cursor/commands/extract-pdf-to-markdown.md` — extraction standards (read in full before extracting)
+   - the `extract-pdf` skill (`.claude/skills/extract-pdf/SKILL.md`) — extraction standards (read in full before extracting)
 3. Check `context/README.md` for existing `md_hp_rates/` entries — avoid duplicates.
 
 ## Decision tree
@@ -153,7 +153,7 @@ DMS navigation notes.
 ## Phase 2: Extract PDF → markdown
 
 Extraction is **separate from fetch**. Follow
-`rate-design-platform/.cursor/commands/extract-pdf-to-markdown.md` in full.
+the `extract-pdf` skill (`.claude/skills/extract-pdf/SKILL.md`) in full.
 
 ### Quality bar
 

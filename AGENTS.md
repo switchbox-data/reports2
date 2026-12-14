@@ -29,7 +29,6 @@ The main inputs are data on S3 (`s3://data.sb/`): NREL ResStock building simulat
 | `tests/`                                              | Pytest suite.                                                                                                                                            |
 | `tools/sb-quarto/`                                    | The SB Quarto preview extension for Positron.                                                                                                            |
 | `.claude/skills/`                                     | Agent skills. `.claude/hooks/` and `.claude/settings.json`: the session-start hook.                                                                      |
-| `.cursor/commands/`                                   | PDF-extraction prompts (`extract-pdf-to-markdown.md`, `validate-pdf-to-markdown-extraction.md`) that skills reference.                                   |
 | `Justfile`, `pyproject.toml`, `DESCRIPTION`           | Root tasks; Python deps (uv); legacy R deps (pak).                                                                                                       |
 
 ## Reference context
@@ -118,7 +117,7 @@ Skills live in `.claude/skills/<name>/SKILL.md` (frontmatter plus instructions, 
 
 Writing is layered. The `writing` skill is the base Switchbox voice. Each kind of document has a skill that builds on it and overrides it where they differ: `report`, `expert-testimony` (and `interrogatory-response`, which follows testimony), `memo`, `doc-style` (Docs and Word), `copy-edit`.
 
-Add a skill when a workflow is repeated, non-obvious (multiple steps, jurisdiction-specific URLs, known pitfalls) and stable enough to document. Put procedures in skills and reference material in `context/`; never put a skill under `context/`. PUC document skills follow one pattern: a jurisdiction-specific fetch, then `ingest-source`, with the extraction quality bar in `.cursor/commands/extract-pdf-to-markdown.md`; add one per jurisdiction when fetch paths differ materially.
+Add a skill when a workflow is repeated, non-obvious (multiple steps, jurisdiction-specific URLs, known pitfalls) and stable enough to document. Put procedures in skills and reference material in `context/`; never put a skill under `context/`. PUC document skills follow one pattern: a jurisdiction-specific fetch, then `ingest-source`, with the extraction quality bar in the `extract-pdf` skill (`.claude/skills/extract-pdf/SKILL.md`); add one per jurisdiction when fetch paths differ materially.
 
 ## Quick reference
 

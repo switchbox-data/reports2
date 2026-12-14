@@ -196,7 +196,7 @@ Discovery tips:
 ## Extraction notes (fetch companion)
 
 See `SKILL.md` Phase 2 and
-`rate-design-platform/.cursor/commands/extract-pdf-to-markdown.md`.
+the `extract-pdf` skill (`.claude/skills/extract-pdf/SKILL.md`).
 
 **PyMuPDF footnote pitfall:** In dict/text mode, footnote superscripts often
 appear as a small-font span appended to the last word of the sentence

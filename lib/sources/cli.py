@@ -543,7 +543,7 @@ def cmd_cite(args: argparse.Namespace) -> int:
         print(
             "This extract has no page markers, so it cannot give a page or line. Repair it first: "
             f"`just fetch-source {key}`, then follow 'Adding markers to an older extract' in "
-            ".cursor/commands/extract-pdf-to-markdown.md, then cite again.",
+            "the extract-pdf skill (.claude/skills/extract-pdf/SKILL.md), then cite again.",
             file=sys.stderr,
         )
         return 2

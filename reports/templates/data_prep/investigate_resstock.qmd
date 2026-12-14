@@ -931,9 +931,11 @@ if recs is not None:
 
 The `_sb` files are the raw NREL release plus whichever Switchbox steps were turned on
 when that release was built. Each pipeline run appends a record to `manifest.yaml`
-beside the release. The table is the latest **completed** run that includes this
-state. That run is what was uploaded; earlier runs for the same state are not the
-files this notebook reads.
+beside the release. A run that clones the raw release rebuilds the state's `_sb` files
+from scratch, so the table reads the latest completed run with a clone step for this
+state, plus any later completed runs for the state. Those later runs are partial
+re-runs (for example, utility assignment alone) and add to the rebuilt files rather
+than replace them. Each row names the run that last completed that step.
 
 ```{python}
 #| label: sb-manifest
@@ -981,15 +983,20 @@ def _manifest_step(run: dict[str, Any], name: str) -> dict[str, Any] | None:
     return None
 
 
-def _latest_completed_run(manifest: dict[str, Any], state: str) -> dict[str, Any] | None:
-    chosen: dict[str, Any] | None = None
-    for run in manifest.get("runs") or []:
-        if run.get("status") != "completed":
-            continue
-        states = [str(s).upper() for s in (run.get("args") or {}).get("states") or []]
-        if state.upper() in states:
-            chosen = run
-    return chosen
+def _runs_on_s3(manifest: dict[str, Any], state: str) -> list[dict[str, Any]]:
+    """Completed runs for this state whose output is on S3, oldest first.
+
+    The latest run with a clone step rebuilt the state's _sb files from the raw
+    release; later completed runs are partial re-runs that add to those files.
+    """
+    runs = [
+        run
+        for run in manifest.get("runs") or []
+        if run.get("status") == "completed"
+        and state.upper() in [str(s).upper() for s in (run.get("args") or {}).get("states") or []]
+    ]
+    rebuilds = [i for i, run in enumerate(runs) if _manifest_step(run, "clone") is not None]
+    return runs[rebuilds[-1] :] if rebuilds else runs
 
 
 def _modification_ran(run: dict[str, Any], key: str, state: str) -> bool:
@@ -1036,34 +1043,44 @@ except Exception as exc:
     sb_manifest = None
     print(f"Could not read {path_manifest}: {type(exc).__name__}: {exc}")
 
-sb_run = _latest_completed_run(sb_manifest, STATE_UPPER) if sb_manifest else None
-if sb_run is None:
+sb_runs = _runs_on_s3(sb_manifest, STATE_UPPER) if sb_manifest else []
+if not sb_runs:
     print(f"No completed manifest run for {STATE_UPPER} in {path_manifest}.")
 else:
-    _args = sb_run.get("args") or {}
+    _base = sb_runs[0]
+    _args = _base.get("args") or {}
     _upgrades = ", ".join(str(u).zfill(2) for u in (_args.get("upgrade_ids") or []))
-    _finished = str(sb_run.get("completed_at") or "")[:10]
+    _finished = str(_base.get("completed_at") or "")[:10]
     _sample = _args.get("sample") or 0
     _sample_note = f"Sampled to {_sample} buildings." if _sample else "Full population, not a sample."
-    manifest_table = pl.DataFrame(
-        [
+    _later = [str(run.get("run_id")) for run in sb_runs[1:]]
+    _later_note = f" Later partial runs: {', '.join(_later)}." if _later else ""
+    _rows = []
+    for key, label in _SB_MODIFICATIONS:
+        done = [run for run in sb_runs if _modification_ran(run, key, STATE_UPPER)]
+        run = done[-1] if done else sb_runs[-1]
+        _rows.append(
             {
                 "modification": label,
-                "ran": "Yes" if _modification_ran(sb_run, key, STATE_UPPER) else "No",
-                "detail": _modification_detail(sb_run, key, STATE_UPPER),
+                "ran": "Yes" if done else "No",
+                "run": str(run.get("run_id")) if done else None,
+                "detail": _modification_detail(run, key, STATE_UPPER),
             }
-            for key, label in _SB_MODIFICATIONS
-        ]
-    )
+        )
+    manifest_table = pl.DataFrame(_rows)
     gt_table(
         manifest_table,
         title=f"Switchbox steps on {RESSTOCK_RELEASE_SB}, {STATE_UPPER}",
-        subtitle=f"Run {sb_run.get('run_id')} finished {_finished}. Upgrades {_upgrades}. {_sample_note}",
-        labels={"modification": "Modification", "ran": "Ran", "detail": "Detail"},
+        subtitle=(
+            f"Built by run {_base.get('run_id')}, finished {_finished}. Upgrades {_upgrades}. "
+            f"{_sample_note}{_later_note}"
+        ),
+        labels={"modification": "Modification", "ran": "Ran", "run": "Run", "detail": "Detail"},
         stub="modification",
         source_note=(
-            f"{path_manifest}. Yes means the flag was on for {STATE_UPPER} and the step completed. "
-            "An earlier completed run for this state is not what is on S3."
+            f"{path_manifest}. Yes means the flag was on for {STATE_UPPER} and the step completed "
+            "in the run that last rebuilt the state from the raw release, or in a later partial run. "
+            "Runs before that rebuild are not what is on S3."
         ),
     )
 ```

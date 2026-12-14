@@ -113,6 +113,15 @@ def test_pdf_beside_a_workbook_is_left_for_a_person(library: World) -> None:
     assert "madpu_Both_2025" in sel.others[rehost.OTHER_FILE]
 
 
+def test_a_pdf_with_a_doi_stays_on_drive(library: World) -> None:
+    item = add_source(library, "smith_JournalArticle_2024")
+    library.items[item]["data"]["DOI"] = "10.1016/j.enpol.2024.000001"
+    point({"smith_JournalArticle_2024": DRIVE.format("g")})
+    sel = rehost.select(library.library(), shortlinks.load_links(shortlinks.ensure_clone()))
+    assert "smith_JournalArticle_2024" in sel.others[rehost.HAS_DOI]
+    assert "smith_JournalArticle_2024" not in [c.citekey for c in sel.candidates]
+
+
 def test_dry_run_writes_nothing(library: World, pub_remote: Path, tmp_path: Path) -> None:
     before = remote_commits(pub_remote)
     sel, results = rehost.run(apply=False)

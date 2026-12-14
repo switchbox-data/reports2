@@ -5,8 +5,9 @@ short links (``https://pub.switch.box/<key>``) at Drive. DocumentCloud works aga
 those PDFs should move. Workbooks stay on Drive: that is where ingest puts them on purpose.
 
 **Selecting.** A candidate is a short link in ``links.json`` that forwards to Drive, whose Zotero item (found by
-its pinned citation key) stores a PDF. Links to workbooks, items with no stored file, other file types, and keys
-with no Zotero item are counted and left alone.
+its pinned citation key) stores a PDF and has no DOI. Links to workbooks, PDFs with a DOI (ingest keeps those off
+DocumentCloud), items with no stored file, other file types, and keys with no Zotero item are counted and left
+alone.
 
 **Moving.** Each candidate is run through the same ingest steps a new PDF goes through, on the existing item:
 Wayback snapshot of the original URL (the "Original source" link attachment), upload to DocumentCloud with the
@@ -43,6 +44,9 @@ DEFAULT_PAUSE_SECONDS = 5.0  # between upload starts
 
 # What a Drive-hosted source turns out to be.
 PDF, WORKBOOK, OTHER_FILE, NO_FILE, NO_ITEM = "pdf", "workbook", "other file", "no stored file", "no Zotero item"
+# Ingest never puts a PDF with a DOI on DocumentCloud (mostly journal articles: copyrighted, and not the primary
+# sources DocumentCloud is for), so the move doesn't either.
+HAS_DOI = "has a DOI"
 WORKBOOK_SUFFIXES = (".xlsx", ".xlsm", ".xls", ".csv")
 
 
@@ -158,6 +162,8 @@ def select(items: Sequence[Mapping[str, Any]], links: Mapping[str, str]) -> Sele
             continue
         data = item["data"]
         kind, filename = classify(_stored_files(kids[item["key"]]))
+        if kind == PDF and (data.get("DOI") or "").strip():
+            kind = HAS_DOI
         if kind != PDF:
             out.others[kind].append(citekey)
             continue
@@ -324,10 +330,12 @@ def report(selection: Selection, show_all: bool = True) -> str:
         f" ({sum(c.resume for c in selection.candidates)} already uploaded, link not yet moved;"
         f" {sum(bool(c.source_url) for c in selection.candidates)} have an original source URL for Wayback)",
     ]
-    for kind in (WORKBOOK, OTHER_FILE, NO_FILE, NO_ITEM):
+    for kind in (WORKBOOK, HAS_DOI, OTHER_FILE, NO_FILE, NO_ITEM):
         keys = selection.others.get(kind, [])
-        lines.append(f"  {kind}: {len(keys)}" + ("  (stays on Drive)" if kind == WORKBOOK else "  (left alone)"))
-    for kind in (OTHER_FILE, NO_FILE, NO_ITEM):
+        lines.append(
+            f"  {kind}: {len(keys)}" + ("  (stays on Drive)" if kind in (WORKBOOK, HAS_DOI) else "  (left alone)")
+        )
+    for kind in (HAS_DOI, OTHER_FILE, NO_FILE, NO_ITEM):
         for key in selection.others.get(kind, []):
             lines.append(f"    {kind}: {key}")
     if show_all and n:

@@ -2,7 +2,7 @@
 
 Extracts are cited in testimony by page and, for documents with numbered lines, by page and line, so every
 extract carries the PDF's own pagination and line numbering as markers (see
-``.cursor/commands/extract-pdf-to-markdown.md``):
+`the `extract-pdf` skill (`.claude/skills/extract-pdf/SKILL.md`)`):
 
 - ``[PDF p. 17 | printed p. 14]`` where each PDF page begins (``[PDF p. 1]`` when no number is printed), and
   ``[PDF pp. 91-300 not transcribed: <what>]`` for a run of pages left out of a partial extract.
@@ -157,9 +157,18 @@ def read_pdf(path: Path) -> list[PdfPage]:
     return pages
 
 
+_LONG_RUN = 10  # a run this long is line numbering even when it does not start at 1 (continuous numbering)
+
+
+def _line_numbered(page: PdfPage) -> bool:
+    """Margin numbering restarts at 1 on each page, or runs long; a short run from 3 is a table's labels."""
+    numbers = page.numbered
+    return bool(numbers) and (min(numbers) == 1 or len(numbers) >= _LONG_RUN)
+
+
 def has_line_numbers(pages: Iterable[PdfPage], min_share: float = 0.2) -> bool:
     pages = list(pages)
-    with_numbers = sum(1 for p in pages if p.numbered)
+    with_numbers = sum(1 for p in pages if _line_numbered(p))
     return bool(pages) and with_numbers / len(pages) >= min_share
 
 

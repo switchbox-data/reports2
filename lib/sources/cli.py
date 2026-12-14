@@ -30,7 +30,6 @@ from lib.sources import bib, checks, citations, env, extra, zotero
 REPO_ROOT = env.REPO_ROOT
 DEFAULT_REFERENCES = env.REFERENCES_YAML
 REPORTS_DIR = env.REPORTS_DIR
-COLLECTION = "Reports"
 
 
 def _bibliography_ids(path: Path) -> set[str]:
@@ -49,18 +48,20 @@ def _cited_keys(reports_dir: Path) -> dict[str, list[citations.Citation]]:
 
 
 def cmd_zotero_verify(_: argparse.Namespace) -> int:
-    """Read-only checks of the API key, the Reports tree and the data shapes code relies on."""
+    """Read-only checks of the API key, the Reports and Memos trees and the data shapes code relies on."""
     z = zotero.client()
     access = z.key_info().get("access", {})
     group_access = access.get("groups", {})
     print("Key access (groups):", group_access or "none")
     cols = zotero.collections()
-    tree = zotero.collection_tree(COLLECTION, cols)
+    tree = zotero.bibliography_tree(cols)
     top = sorted(c["data"]["name"] for c in cols if not c["data"]["parentCollection"])
     print(f"Library version {zotero.library_version()}; {len(cols)} collections; top level: {', '.join(top)}")
     items = zotero.items_in_collections(tree)
     bibl = zotero.bibliographic(items)
-    print(f"{COLLECTION} (recursive): {len(tree)} collections, {len(items)} top-level items, {len(bibl)} bibliographic")
+    print(
+        "Reports and Memos (recursive): {len(tree)} collections, {len(items)} top-level items, {len(bibl)} bibliographic"
+    )
     print("  item types:", dict(Counter(i["data"]["itemType"] for i in bibl).most_common()))
     shapes = Counter("name" if "name" in c else "firstName/lastName" for i in bibl for c in i["data"]["creators"])
     print("  creator shapes:", dict(shapes))
@@ -88,7 +89,7 @@ def cmd_sync_bib(args: argparse.Namespace) -> int:
     if not args.force and bib.header_version(path) == version:
         print(f"{path} is up to date with library version {version}.")
         return 0
-    items = zotero.items_in_collections(zotero.collection_tree(COLLECTION))
+    items = zotero.items_in_collections(zotero.bibliography_tree())
     result = bib.build_references(items)
     data_by_key = {bib.pinned_key(i["data"]): i["data"] for i in zotero.bibliographic(items)}
     findings = checks.run_checks(
@@ -103,7 +104,8 @@ def cmd_sync_bib(args: argparse.Namespace) -> int:
         print(f"strict: {len(errors)} errors; not writing {path}. Fix the items in Zotero and rerun.")
         return 1
     new_ids = {r["id"] for r in result.records}
-    dropped = sorted(k for k in _cited_keys(REPORTS_DIR) if k in _bibliography_ids(path) and k not in new_ids)
+    cited = {**_cited_keys(REPORTS_DIR), **(_cited_keys(env.MEMOS_DIR) if env.MEMOS_DIR.is_dir() else {})}
+    dropped = sorted(k for k in cited if k in _bibliography_ids(path) and k not in new_ids)
     if dropped and not args.force:
         print(f"Not writing {path}: {len(dropped)} cited keys would disappear: {', '.join(dropped[:10])}")
         print("Pin their keys in Zotero (or pass --force).")
@@ -251,6 +253,39 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_pull_download(args: argparse.Namespace) -> int:
+    """Move a file Claude in Chrome downloaded into Drive's sources_inbox to a local folder; print the path."""
+    from lib.sources import browser_inbox
+
+    try:
+        path = browser_inbox.pull(args.name, args.path_dest_dir, timeout=args.timeout, keep=args.keep)
+    except browser_inbox.NotArrived as err:
+        print(err, file=sys.stderr)
+        return 2
+    print(path.resolve())
+    return 0
+
+
+def cmd_viewer_route(args: argparse.Namespace) -> int:
+    """Send Positron Viewer traffic from the laptop or through this server (see lib/sources/viewer_fetch.py)."""
+    from lib.sources import viewer_fetch
+
+    try:
+        print(viewer_fetch.set_route(args.route))
+    except (viewer_fetch.NotRemote, ValueError) as err:
+        print(err, file=sys.stderr)
+        return 2
+    return 0
+
+
+def cmd_viewer_receive(args: argparse.Namespace) -> int:
+    """Receive files the Positron Viewer posts to localhost; print one JSON line per file."""
+    from lib.sources import viewer_fetch
+
+    viewer_fetch.serve(Path(args.path_dest_dir), port=args.port, idle_timeout=args.idle_timeout)
+    return 0
+
+
 def _git_ignored(path: Path) -> bool:
     """Whether git ignores ``path``; a fetched original must never become committable by accident."""
     import subprocess
@@ -275,7 +310,7 @@ def cmd_pending(args: argparse.Namespace) -> int:
             line = f"{len(items)} source(s) in Zotero waiting for ingest: {shown}{more}"
             if args.hook:
                 note = f"{line}. Open your first reply with a one-line list of these and offer to process them with the ingest-source skill."
-                print(json.dumps({"additional_context": note}))
+                print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": note}}))
             else:
                 print(line)
         return 0
@@ -365,7 +400,7 @@ def cmd_doctor(_: argparse.Namespace) -> int:
 
 
 def cmd_projects(_: argparse.Namespace) -> int:
-    """Projects (report folders, Zotero subcollections and source folders), and where each exists."""
+    """Projects (report folders or memos, Zotero subcollections and source folders), and where each exists."""
     from lib.sources import projects
 
     try:
@@ -376,7 +411,7 @@ def cmd_projects(_: argparse.Namespace) -> int:
         where = ", ".join(
             label
             for label, present in (
-                ("report", p.report_folder),
+                ("memo" if p.memo else "report", p.report_folder),
                 ("zotero", p.zotero_collection),
                 ("sources", p.source_folder),
             )
@@ -508,7 +543,7 @@ def cmd_cite(args: argparse.Namespace) -> int:
         print(
             "This extract has no page markers, so it cannot give a page or line. Repair it first: "
             f"`just fetch-source {key}`, then follow 'Adding markers to an older extract' in "
-            ".cursor/commands/extract-pdf-to-markdown.md, then cite again.",
+            "the extract-pdf skill (.claude/skills/extract-pdf/SKILL.md), then cite again.",
             file=sys.stderr,
         )
         return 2
@@ -539,7 +574,10 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("ingest", help="ingest approved card(s) into Zotero, public hosts, short links and the repo")
     p.add_argument("path_cards", nargs="+", metavar="PATH_CARD")
-    p.add_argument("--path-source", help="the original file (only with a single card)")
+    p.add_argument(
+        "--path-source",
+        help="the original file (only with a single card); for a web page the site blocks, its text read in a browser (.md, .txt or .html)",
+    )
     p.add_argument("--path-source-dir", help="folder searched recursively for each card's source_file")
     p.add_argument(
         "--path-provenance-csv", help="staging PROVENANCE_FOR_ZOTERO.csv: finds each card's original by extract path"
@@ -564,12 +602,28 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("citekey")
     p.add_argument("--path-output-dir")
     p.set_defaults(func=cmd_fetch)
+    p = sub.add_parser("pull-download", help="move a browser download from Drive's sources_inbox to a local folder")
+    p.add_argument("name", help="the file name Chrome saved it under")
+    p.add_argument("path_dest_dir", metavar="PATH_DEST_DIR", help="local folder, e.g. the discover-sources inbox")
+    p.add_argument("--timeout", type=float, default=180, help="seconds to wait for Drive to sync (default 180)")
+    p.add_argument("--keep", action="store_true", help="leave the file in sources_inbox")
+    p.set_defaults(func=cmd_pull_download)
+    p = sub.add_parser("viewer-route", help="Positron Viewer traffic from the laptop, through this server, or default")
+    p.add_argument("route", choices=["laptop", "server", "default"])
+    p.set_defaults(func=cmd_viewer_route)
+    p = sub.add_parser("viewer-receive", help="receive files the Positron Viewer posts to localhost")
+    p.add_argument("path_dest_dir", metavar="PATH_DEST_DIR", help="local folder, e.g. the discover-sources inbox")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--idle-timeout", type=float, default=900, help="stop after this many seconds with no file")
+    p.set_defaults(func=cmd_viewer_receive)
     p = sub.add_parser("pending", help="Zotero items waiting for ingest")
     p.add_argument(
         "--brief", action="store_true", help="one line, silent when nothing is waiting or Zotero is unreachable"
     )
     p.add_argument(
-        "--hook", action="store_true", help="session-start hook output: JSON with additional_context, silent when empty"
+        "--hook",
+        action="store_true",
+        help="Claude Code SessionStart hook output: JSON with additionalContext, silent when empty",
     )
     p.set_defaults(func=cmd_pending)
     p = sub.add_parser("dedupe", help="is this file, URL, DOI or title already in the repo or library?")

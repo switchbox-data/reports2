@@ -3,6 +3,8 @@
 -- * A level-5 heading that starts "Table N:" or "Figure N:" is a table or figure title: the lead gets the
 --   "Caption Lead" character style (CARROT).
 -- * A paragraph that starts "Source:" (or "Sources:") gets the "Source" paragraph style (Plex 9, grey).
+-- * Citation keys ([@key]) are removed, with the space before them: memos and other docs write every citation out in
+--   full and keep the key only for the bibliography checks, as testimony does (filters/testimony.lua).
 
 local function is_docx()
   return FORMAT:match("docx") ~= nil
@@ -24,6 +26,23 @@ function Header(h)
     return h
   end
   return nil
+end
+
+function Inlines(inlines)
+  if not is_docx() then
+    return nil
+  end
+  local out = pandoc.Inlines({})
+  for _, el in ipairs(inlines) do
+    if el.t == "Cite" then
+      if #out > 0 and out[#out].t == "Space" then
+        out:remove(#out)
+      end
+    else
+      out:insert(el)
+    end
+  end
+  return out
 end
 
 function Para(p)

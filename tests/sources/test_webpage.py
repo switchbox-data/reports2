@@ -221,3 +221,31 @@ def test_wayback_gives_up_when_the_job_never_finishes(keys):
         "https://x.org/a", session=cast(Any, session), timeout_seconds=0.0, sleep=lambda _: None
     )
     assert not result.ok and "pending" in result.message
+
+
+BOT_CHECK = (
+    "<html><body><main><h1>New water heater standards</h1><h2></h2>"
+    "<p>Verification successful. Waiting for www.utilitydive.com to respond</p></main></body></html>"
+)
+ARTICLE = (
+    "<html><body><main><h1>Title</h1><p>"
+    + "Utilities set rates in long public proceedings. " * 10
+    + "</p></main></body></html>"
+)
+
+
+def test_a_bot_check_interstitial_is_not_the_page():
+    assert "bot check" in (webpage.blocked_reason(BOT_CHECK) or "")
+
+
+def test_an_empty_shell_is_not_the_page():
+    shell = (
+        "<html><body><main><h1>Methodology</h1><a href='/x'>Singing our tune? January 8, 2008</a></main></body></html>"
+    )
+    assert "only" in (webpage.blocked_reason(shell) or "")
+
+
+def test_a_real_article_passes_even_if_it_mentions_access_denied():
+    long = ARTICLE.replace("</p>", " The utility said access denied claims were overstated. " * 40 + "</p>")
+    assert webpage.blocked_reason(ARTICLE) is None
+    assert webpage.blocked_reason(long) is None

@@ -9,7 +9,8 @@ repos:
       - id: check-added-large-files
         name: "Git: block files over 600KB (check-added-large-files)"
         args: ["--maxkb=600"]
-        exclude: uv.lock
+        # The DOE water heater final rule's full extract (169 pages, 114 tables) is ~1 MB of text.
+        exclude: ^(uv\.lock|context/sources/memos/2026-12-09_doe_water_heater_standard/fr_2024-09209_consumer_water_heaters_final_rule\.md)$
       - id: check-merge-conflict
         name: "Git: detect merge conflict markers (check-merge-conflict)"
       - id: check-case-conflict
@@ -49,15 +50,14 @@ repos:
     hooks:
       - id: dprint
         name: Markdown formatter (dprint)
-        # dprint.json excludes AGENTS.md (table padding pushed it past the agent load cap);
-        # --allow-no-files keeps the hook passing when that is the only markdown staged.
+        # --allow-no-files keeps the hook passing when only excluded markdown is staged.
         entry: dprint fmt --allow-no-files
         language: python
         types: [markdown]
         additional_dependencies: [dprint-py==0.64.3.0]
       - id: agents-md-size
-        name: "AGENTS.md: block files over 100KB, which agents only partly load (agents-md-size)"
-        entry: bash -c 'size=$(wc -c < AGENTS.md); if [ "$size" -gt 100000 ]; then echo "AGENTS.md is $size bytes; Cursor loads only the first 100 KB. Move reference material (e.g. into context/ or lib/README.md) and leave a pointer."; exit 1; fi'
+        name: "AGENTS.md: block files over 40KB, since every session loads all of it (agents-md-size)"
+        entry: bash -c 'size=$(wc -c < AGENTS.md); if [ "$size" -gt 40000 ]; then echo "AGENTS.md is $size bytes (cap 40000); every agent session loads all of it. Move task guidance into a skill (.claude/skills/) or reference material into context/, and leave a pointer."; exit 1; fi'
         language: system
         files: ^AGENTS\.md$
         pass_filenames: false

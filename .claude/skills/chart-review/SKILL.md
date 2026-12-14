@@ -19,7 +19,7 @@ Two guides hold the rules; this skill is the workflow.
 - `context/code/dataviz_chart_selection.md`: **which chart** to use, from the shape of the data and the reader's question, and why each chart fits where it fits.
 - `context/code/dataviz_design_guide.md`: **how to draw it** honestly and readably, plus the review checklist (§9).
 
-For plotting-code mechanics (never guess an API, test in a standalone script, plotnine pitfalls, sizing), follow the "Plotting and visualization" section of `AGENTS.md`. That section gets the code right; this skill gets the chart right.
+For plotting-code mechanics (never guess an API, test before editing the notebook, the house theme and palette, plotnine pitfalls, sizing), follow [`plotting-code.md`](plotting-code.md). That file gets the code right; this skill gets the chart right.
 
 ## When making or changing a chart
 
@@ -28,7 +28,7 @@ For plotting-code mechanics (never guess an API, test in a standalone script, pl
 3. **Profile the data.** Run the selection guide's §1 checks on the actual data: column roles, distinct values, rows per group, total n, crossed vs nested, additivity, shared units, skew, grid completeness, sign, weights. Don't infer them from column names. If you can't see the data, ask the user the questions whose answers would change the choice.
 4. **Choose the chart type.** Match the profile to a shape (selection guide §2), read the candidates and reasoning for it (§3), and check the chosen chart's "when not" in §4 and §5. Pick the candidate whose most accurate encoding carries the message. For exploratory work, try two or three candidates. When you suggest a chart to the user, give the reason in terms of their data ("each heating type has thousands of homes, so a boxplot hides the bimodal bills; a violin shows them").
 5. **Decide color's job** (design guide §4): none, highlight, group identity, ordered value, or diverging. Choose the palette type to match. In reports2, check design guide §7 for the brand palette's limits and for existing color maps to reuse.
-6. **Build it**, following the `AGENTS.md` test-plot workflow.
+6. **Build it**, following the test workflow in [`plotting-code.md`](plotting-code.md): in a Positron session if one is available, otherwise a scratchpad script.
 7. **Render at the final size and look at the image.** Read the PNG or SVG with the Read tool. Never review a chart from its code alone: overlapping labels, unreadable text, blobs and color clashes only show up in the image.
 8. **Run the design guide's §9 checklist** against the image, and against the code for things the image can't show (n, error-bar type, the data behind labels). Fix each failure and re-render. Repeat until every item passes or has a stated reason.
 9. **Report** to the user: the takeaway, the chart, why this chart type fits the data, and any checklist items you deliberately left unmet, with the reason.

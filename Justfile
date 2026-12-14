@@ -73,6 +73,18 @@ sources-ingest-item path_card zotero_item:
 fetch-source citekey:
     uv run python -m lib.sources.cli fetch {{ citekey }}
 
+# Move a file Claude in Chrome downloaded into Drive's sources_inbox to a local folder (prints the path)
+sources-pull-download name path_dest_dir:
+    uv run python -m lib.sources.cli pull-download "{{ name }}" "{{ path_dest_dir }}"
+
+# Positron Viewer traffic from the laptop (gets past site blocks), through this server (default), or default
+sources-viewer-route route:
+    uv run python -m lib.sources.cli viewer-route {{ route }}
+
+# Receive files the Positron Viewer posts to localhost:8765 into a local folder; one JSON line per file
+sources-viewer-receive path_dest_dir:
+    uv run python -m lib.sources.cli viewer-receive "{{ path_dest_dir }}"
+
 # List Zotero items waiting for ingest (add --brief for one line)
 sources-pending *flags="":
     uv run python -m lib.sources.cli pending {{ flags }}

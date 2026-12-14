@@ -26,10 +26,14 @@ from typing import Any
 from pyzotero import zotero
 from rapidfuzz import fuzz
 
-from lib.sources import catalog, env, extra, zotero_write
+from lib.sources import catalog, env, extra, projects, zotero_write
 
 NON_BIB_TYPES = frozenset({"attachment", "note", "annotation"})
 REPORTS = "Reports"
+MEMOS = "Memos"
+# Top-level collections whose direct subcollections are projects: one per report under Reports, one per memo under
+# Memos. Reports must exist; Memos is created by the first memo project. The bibliography covers both trees.
+PROJECT_ROOTS = (REPORTS, MEMOS)
 INBOX = "Inbox"
 PROCESSED_TAG = "processed"
 # Items added before this date are not "pending" until the backfill tags them (see sources_architecture.md).
@@ -75,6 +79,24 @@ def collection_tree(name: str, all_collections: list[dict[str, Any]] | None = No
         tree.append(key)
         stack.extend(children.get(key, []))
     return tree
+
+
+def _root_keys(cols: list[dict[str, Any]], name: str) -> list[str]:
+    return [c["key"] for c in cols if c["data"]["name"] == name and not c["data"]["parentCollection"]]
+
+
+def bibliography_tree(all_collections: list[dict[str, Any]] | None = None) -> list[str]:
+    """Keys of the Reports tree and, when it exists, the Memos tree: every collection the bibliography mirrors."""
+    cols = all_collections if all_collections is not None else collections()
+    tree = collection_tree(REPORTS, cols)
+    if _root_keys(cols, MEMOS):
+        tree += collection_tree(MEMOS, cols)
+    return tree
+
+
+def is_memo_project(name: str) -> bool:
+    """Whether ``name`` is a memo project (dated, under Memos) rather than a report project (under Reports)."""
+    return projects.is_memo(name)
 
 
 def items_in_collections(collection_keys: Iterable[str], include: str = "data,csljson") -> list[dict[str, Any]]:
@@ -388,15 +410,19 @@ def is_processed(data: Mapping[str, Any]) -> bool:
 
 
 def project_collections(cols: list[dict[str, Any]] | None = None) -> dict[str, str]:
-    """Project name -> collection key, for every collection under Reports.
+    """Project name -> collection key: every collection under Reports, and those directly under Memos.
 
     A subcollection directly under Reports is a project (``ct_hp_rates``); one nested deeper is a nested project
-    named by its path below Reports (``ct_hp_rates/grid_data``).
+    named by its path below Reports (``ct_hp_rates/grid_data``). A memo project is a subcollection directly under
+    the top-level Memos collection (if it exists), named after the memo's file.
     """
     cols = cols if cols is not None else collections()
-    roots = [c["key"] for c in cols if c["data"]["name"] == REPORTS and not c["data"]["parentCollection"]]
+    roots = _root_keys(cols, REPORTS)
     if len(roots) != 1:
         raise RuntimeError(f"Expected one top-level {REPORTS!r} collection, found {len(roots)}")
+    memos = _root_keys(cols, MEMOS)
+    if len(memos) > 1:
+        raise RuntimeError(f"Expected at most one top-level {MEMOS!r} collection, found {len(memos)}")
     children: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for c in cols:
         if c["data"]["parentCollection"]:
@@ -412,6 +438,9 @@ def project_collections(cols: list[dict[str, Any]] | None = None) -> dict[str, s
             path = f"{prefix}/{name}" if prefix else name
             out[path] = c["key"]
             stack.append((c["key"], path))
+    for memo_root in memos:
+        for c in children.get(memo_root, []):
+            out[c["data"]["name"]] = c["key"]
     return out
 
 
@@ -428,7 +457,7 @@ def add_to_projects(item_key: str, projects: Iterable[str]) -> None:
     known = project_collections(cols)
     unknown = [p for p in projects if p not in known]
     if unknown:
-        raise RuntimeError(f"No Reports subcollection named {', '.join(unknown)}; create it with ensure_project first")
+        raise RuntimeError(f"No project subcollection named {', '.join(unknown)}; create it with ensure_project first")
     inbox = inbox_key(cols)
 
     def change(data: Mapping[str, Any]) -> dict[str, Any]:
@@ -469,8 +498,18 @@ def set_abstract(item_key: str, abstract: str) -> dict[str, Any]:
     return _patch(item_key, lambda _data: {"abstractNote": abstract})
 
 
+def _ensure_root(cols: list[dict[str, Any]], name: str) -> str:
+    """Key of the top-level collection ``name``, creating it (logged) when it does not exist yet."""
+    if keys := _root_keys(cols, name):
+        return keys[0]
+    result = client().create_collections([{"name": name, "parentCollection": False}])
+    key = result["success"]["0"]
+    zotero_write.log_event("collection_created", {"name": name, "key": key, "parent": None})
+    return key
+
+
 def create_project_collection(name: str) -> str:
-    """Create ``Reports > <name>`` (or return the existing one's key).
+    """Create ``Reports > <name>``, or ``Memos > <name>`` for a memo project (or return the existing one's key).
 
     A nested name ``parent/child`` creates ``Reports > parent > child``; the parent project must already exist.
     """
@@ -479,12 +518,14 @@ def create_project_collection(name: str) -> str:
     if name in known:
         return known[name]
     parent_name, _, leaf = name.rpartition("/")
-    if parent_name:
+    if is_memo_project(name):
+        root = _ensure_root(cols, MEMOS)
+    elif parent_name:
         if parent_name not in known:
             raise RuntimeError(f"Create project {parent_name!r} before its subcollection {leaf!r}")
         root = known[parent_name]
     else:
-        root = next(c["key"] for c in cols if c["data"]["name"] == REPORTS and not c["data"]["parentCollection"])
+        root = _ensure_root(cols, REPORTS)
     result = client().create_collections([{"name": leaf, "parentCollection": root}])
     key = result["success"]["0"]
     zotero_write.log_event("collection_created", {"name": name, "key": key, "parent": root})
@@ -573,7 +614,7 @@ def pending_items(since: str | None = None) -> list[PendingItem]:
     z = client()
     cols = collections()
     projects = project_collections(cols)
-    tree = set(collection_tree(REPORTS, cols))
+    tree = set(bibliography_tree(cols))
     names = {key: name for name, key in projects.items()}
     inbox = inbox_key(cols)
     recent = _recent_items(z, since)

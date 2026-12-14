@@ -20,7 +20,7 @@ phases** — never dump raw PDF text into the repo.
    **psc.maryland.gov URL**.
 2. Read quality references:
    - `context/sources/md_hp_rates/mdpuc_240945_pc44_tou_rate_design_work_group_report.md` — target extract quality
-   - `rate-design-platform/.cursor/commands/extract-pdf-to-markdown.md` — extraction standards (read in full before extracting)
+   - the `extract-pdf` skill (`.claude/skills/extract-pdf/SKILL.md`) — extraction standards (read in full before extracting)
 3. Check `context/README.md` for existing `md_hp_rates/` entries — avoid duplicates.
 
 ## Decision tree
@@ -66,14 +66,34 @@ DMS host gets a Cloudflare Turnstile challenge (HTTP 403, `cf-mitigated:
 challenge`); headless Chrome does not pass it. Over `http://` with a browser
 User-Agent, `maillogsearch` and the final `pdfview` download pass, but the
 `maillogpdfview` viewer and case jacket are still challenged. The script uses
-http and stops with instructions when the viewer is challenged:
+http and stops with instructions when the viewer is challenged. Then fetch the
+file through the Positron Viewer on the laptop route (step 4 of the ladder in
+[browser-handoff.md](../discover-sources/browser-handoff.md)). It needs no one's help: from the laptop's address
+the Cloudflare check clears by itself.
 
-1. Open `https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/<ML>/0`
-   in a real browser. The Cursor IDE browser works (it runs on your own
-   machine), and its `Runtime.evaluate` can read
-   `document.querySelector('.btnOpenPdfFile').getAttribute('data-pdf')`.
-2. Rerun the script with `--pdf-path '<that data-pdf>'`. A filing with several
-   attachments has one `btnOpenPdfFile` per file; run once per file.
+1. Start `just sources-viewer-receive <inbox folder>` in the background, then
+   `just sources-viewer-route laptop`.
+2. Open `https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/<ML>/0`
+   in the Viewer. If the first load fails right after the route change, reload.
+   Wait for `[data-pdf]` to appear (poll it in `positronViewer.evaluate`). If a
+   "Verify you are human" checkbox stays, ask the user to click it; never click
+   it yourself.
+3. In the page, `fetch()` the `data-pdf` path of each `.btnOpenPdfFile` with
+   `credentials: 'include'`, check for `application/pdf` and `%PDF-`, and keep
+   it in `window.__f["mdpuc_<ML>_<slug>.pdf"]`. A filing with several
+   attachments has one `btnOpenPdfFile` per file; keep each under its own name.
+4. `just sources-viewer-route server`, then post `window.__f` to
+   `http://localhost:8765/?name=<name>` (the snippet in browser-handoff.md).
+   Check the receiver's JSON line says `"looks_like": "pdf"`. For more filings
+   in the same run, stay on the server route: the cleared check usually carries
+   over. Finish with `just sources-viewer-route default`.
+
+Do not pass the browser's `data-pdf` to `--pdf-path` from the server. The path
+is bound to the browser's session, so the server gets "File Not Found". The
+same page can run a MailLog search to find ML numbers near a known filing, for
+example the other parties' briefs filed the same day. Claude in Chrome with
+`just sources-pull-download` also works (step 5 in browser-handoff.md), but is
+not needed for this site.
 
 Newer filings' paths use the uploaded filename
 (`.../DMS%6032%601573%60/Johnston_BGE%202025%20Mid-Year...~pdf`), not a
@@ -133,7 +153,7 @@ DMS navigation notes.
 ## Phase 2: Extract PDF → markdown
 
 Extraction is **separate from fetch**. Follow
-`rate-design-platform/.cursor/commands/extract-pdf-to-markdown.md` in full.
+the `extract-pdf` skill (`.claude/skills/extract-pdf/SKILL.md`) in full.
 
 ### Quality bar
 
@@ -200,7 +220,7 @@ Extract quality:
 
 **Do not:**
 
-- Edit `reports/references.yaml` (generated from Zotero; see AGENTS.md "Bibliography")
+- Edit `reports/references.yaml` (generated from Zotero; see "Bibliography" in `context/code/sources_architecture.md`)
 - Add working plans or agent artifacts under `context/`
 - Commit large PDFs without user request (PDFs in `context/sources/` are OK when part of the corpus)
 

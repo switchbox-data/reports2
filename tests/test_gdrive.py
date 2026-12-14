@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import zipfile
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -342,6 +343,35 @@ def test_create_doc_converts_markdown_with_pandoc_then_uploads_a_native_doc(monk
     doc = gdrive.create_doc(md, "FOLDER1", share=False, house_style=False)
     assert captured["magic"] == b"PK" and captured["kw"]["convert_to"] == "doc" and captured["kw"]["name"] == "Proposal"
     assert doc.url == "https://docs.google.com/document/d/DOC2/edit"
+
+
+def test_create_doc_embeds_images_relative_to_the_markdown_file(monkeypatch, tmp_path):
+    memo_dir = tmp_path / "memos"
+    (memo_dir / "m1").mkdir(parents=True)
+    # A 1x1 PNG.
+    (memo_dir / "m1" / "fig-1.png").write_bytes(
+        bytes.fromhex(
+            "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+            "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082"
+        )
+    )
+    md = memo_dir / "m.md"
+    md.write_text("# Memo\n\n![A chart](m1/fig-1.png)\n")
+    monkeypatch.chdir(tmp_path)  # not the Markdown file's folder
+    svc = fake_service()
+    svc.files.return_value.create.return_value.execute.return_value = native(gdrive.DOC_MIME, "m", "DOC4")
+    use(monkeypatch, svc)
+    captured = {}
+    real_upload = gdrive.upload_file
+
+    def spy(path, folder, **kw):
+        with zipfile.ZipFile(path) as z:
+            captured["media"] = [n for n in z.namelist() if n.startswith("word/media/")]
+        return real_upload(path, folder, **kw)
+
+    monkeypatch.setattr(gdrive, "upload_file", spy)
+    gdrive.create_doc(md, "FOLDER1", share=False, house_style=False)
+    assert captured["media"], "the image was dropped from the .docx"
 
 
 def test_cli_get_prints_a_doc_and_demands_out_for_binary_formats(monkeypatch, capsys, tmp_path):

@@ -36,6 +36,7 @@ import argparse
 import hashlib
 import json
 import mimetypes
+import os
 import re
 import subprocess
 import sys
@@ -257,6 +258,11 @@ def share_anyone(file_id: str) -> None:
     service().permissions().create(fileId=file_id, body=body, supportsAllDrives=True).execute()
 
 
+def trash_file(file_id: str) -> None:
+    """Move a file to the Drive trash (it can be restored from there for 30 days)."""
+    service().files().update(fileId=file_id, body={"trashed": True}, supportsAllDrives=True).execute()
+
+
 def upload_file(
     path: str | Path,
     folder: str,
@@ -452,7 +458,11 @@ def create_doc(
         reference_doc = hs.REFERENCE_DOCX
     with tempfile.TemporaryDirectory() as tmp:
         docx = Path(tmp) / f"{source.stem}.docx"
-        cmd = ["quarto", "pandoc", "-f", "markdown", "-t", "docx", "-o", str(docx), str(source)]
+        # Images are resolved relative to the Markdown file, not the working directory, so a memo's
+        # `![...](<memo>/fig-1.png)` embeds wherever `just drive-create-doc` is run from.
+        resource_path = os.pathsep.join([str(source.resolve().parent), "."])
+        cmd = ["quarto", "pandoc", "-f", "markdown", "-t", "docx", "--resource-path", resource_path, "-o", str(docx)]
+        cmd.append(str(source))
         if reference_doc:
             cmd[-1:-1] = ["--reference-doc", str(reference_doc)]
         if house_style:

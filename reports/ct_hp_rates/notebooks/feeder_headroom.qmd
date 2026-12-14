@@ -54,7 +54,9 @@ s3 = boto3.client("s3")
 _xlsx_bytes = s3.get_object(Bucket=FEEDER_LOADS_S3_BUCKET, Key=FEEDER_LOADS_S3_KEY)[
     "Body"
 ].read()
-print(f"Downloaded {len(_xlsx_bytes):,} bytes from s3://{FEEDER_LOADS_S3_BUCKET}/{FEEDER_LOADS_S3_KEY}")
+print(
+    f"Downloaded {len(_xlsx_bytes):,} bytes from s3://{FEEDER_LOADS_S3_BUCKET}/{FEEDER_LOADS_S3_KEY}"
+)
 ```
 
 The workbook contains one sheet ("Comparison") with circuit-level data. The first
@@ -87,7 +89,10 @@ for i in range(min(10, df_raw.height)):
 
 assert header_row_idx is not None, "Could not find header row"
 
-header = [str(v).strip() if v is not None else f"col_{i}" for i, v in enumerate(df_raw.row(header_row_idx))]
+header = [
+    str(v).strip() if v is not None else f"col_{i}"
+    for i, v in enumerate(df_raw.row(header_row_idx))
+]
 ```
 
 Now we find the "Total" row to bound the main data table, then parse each
@@ -102,7 +107,9 @@ for i in range(header_row_idx + 1, df_raw.height):
         break
 
 assert total_row_idx is not None, "Could not find Total row"
-print(f"Header at row {header_row_idx}, Total at row {total_row_idx}, data rows: {total_row_idx - header_row_idx - 1}")
+print(
+    f"Header at row {header_row_idx}, Total at row {total_row_idx}, data rows: {total_row_idx - header_row_idx - 1}"
+)
 ```
 
 ```{python}
@@ -156,15 +163,17 @@ for i in range(header_row_idx + 1, total_row_idx):
     peak = max_2025 if max_2025 else max_2024
     min_load = min_2025 if min_2025 else min_2024
 
-    rows.append({
-        "substation": substation,
-        "circuit": circuit,
-        "feeder_id": f"{substation} {circuit}",
-        "capacity_kva": capacity,
-        "peak_kva": peak if peak else 0.0,
-        "min_kva": min_load if min_load else 0.0,
-        "customers": int(customers) if customers else 0,
-    })
+    rows.append(
+        {
+            "substation": substation,
+            "circuit": circuit,
+            "feeder_id": f"{substation} {circuit}",
+            "capacity_kva": capacity,
+            "peak_kva": peak if peak else 0.0,
+            "min_kva": min_load if min_load else 0.0,
+            "customers": int(customers) if customers else 0,
+        }
+    )
 
 df_feeders = pl.DataFrame(rows)
 print(f"Parsed {df_feeders.height} feeders")
@@ -191,7 +200,9 @@ df_with_min = df_feeders.filter(pl.col("min_kva") > 0)
 n_total = df_feeders.height
 n_with_peak = df_with_peak.height
 n_with_min = df_with_min.height
-print(f"Total feeders: {n_total}, with peak data: {n_with_peak}, with min data: {n_with_min}")
+print(
+    f"Total feeders: {n_total}, with peak data: {n_with_peak}, with min data: {n_with_min}"
+)
 ```
 
 ### Summary statistics
@@ -206,28 +217,42 @@ total_capacity_kva = df_feeders["capacity_kva"].sum()
 total_peak_kva = df_feeders["peak_kva"].sum()
 total_min_kva = df_feeders["min_kva"].sum()
 
-print(f"Total capacity: {total_capacity_kva:,.0f} KVA ({total_capacity_kva / 1000:,.0f} MVA)")
-print(f"Total peak loading: {total_peak_kva:,.0f} KVA ({total_peak_kva / 1000:,.0f} MVA)")
+print(
+    f"Total capacity: {total_capacity_kva:,.0f} KVA ({total_capacity_kva / 1000:,.0f} MVA)"
+)
+print(
+    f"Total peak loading: {total_peak_kva:,.0f} KVA ({total_peak_kva / 1000:,.0f} MVA)"
+)
 print(f"System-wide peak utilization: {total_peak_kva / total_capacity_kva:.1%}")
 print()
-print(f"Peak D/C — mean: {stats.mean(peak_utils):.1%}, median: {stats.median(peak_utils):.1%}")
-print(f"Min  D/C — mean: {stats.mean(min_utils):.1%}, median: {stats.median(min_utils):.1%}")
+print(
+    f"Peak D/C — mean: {stats.mean(peak_utils):.1%}, median: {stats.median(peak_utils):.1%}"
+)
+print(
+    f"Min  D/C — mean: {stats.mean(min_utils):.1%}, median: {stats.median(min_utils):.1%}"
+)
 print()
 
 n_over_95 = df_with_peak.filter(pl.col("peak_utilization") > 0.95).height
 n_over_100 = df_with_peak.filter(pl.col("peak_utilization") > 1.0).height
 print(f"Feeders > 95% utilization at peak: {n_over_95} ({n_over_95 / n_with_peak:.1%})")
-print(f"Feeders > 100% utilization at peak: {n_over_100} ({n_over_100 / n_with_peak:.1%})")
+print(
+    f"Feeders > 100% utilization at peak: {n_over_100} ({n_over_100 / n_with_peak:.1%})"
+)
 print()
 
 n_below_50_peak = df_with_peak.filter(pl.col("peak_utilization") <= 0.50).height
-print(f"Feeders at or below 50% utilization at peak: {n_below_50_peak} ({n_below_50_peak / n_with_peak:.1%})")
+print(
+    f"Feeders at or below 50% utilization at peak: {n_below_50_peak} ({n_below_50_peak / n_with_peak:.1%})"
+)
 
 peak_headrooms = df_with_peak["peak_headroom"].to_list()
 min_headrooms = df_with_min["min_headroom"].to_list()
 print(f"\nPeak headroom — median: {stats.median(peak_headrooms):.1%}")
 print(f"Min headroom — median: {stats.median(min_headrooms):.1%}")
-print(f"Min headroom > 50%: {len([h for h in min_headrooms if h > 0.50]) / len(min_headrooms):.0%}")
+print(
+    f"Min headroom > 50%: {len([h for h in min_headrooms if h > 0.50]) / len(min_headrooms):.0%}"
+)
 ```
 
 ### Feeder headroom rank curve
@@ -345,7 +370,8 @@ feeder_vars = {
     "median_peak_headroom": stats.median(peak_headrooms),
     "median_min_headroom": stats.median(min_headrooms),
     "pct_feeders_below_50_at_peak": n_below_50_peak / n_with_peak,
-    "pct_min_headroom_gt_50": len([h for h in min_headrooms if h > 0.50]) / len(min_headrooms),
+    "pct_min_headroom_gt_50": len([h for h in min_headrooms if h > 0.50])
+    / len(min_headrooms),
     "total_capacity_mva": total_capacity_kva / 1000,
     "total_peak_mva": total_peak_kva / 1000,
     "system_wide_peak_utilization": total_peak_kva / total_capacity_kva,

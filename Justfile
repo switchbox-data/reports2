@@ -46,7 +46,7 @@ path_reports := "reports"
 zotero-verify:
     uv run python -m lib.sources.cli zotero-verify
 
-# Regenerate reports/references.yaml from Zotero (checks: warn or strict)
+# Regenerate reports/references.yaml from Zotero (checks: warn or strict), and reports/documentcloud_links.json from pub
 sync-bib checks="warn" path_output=path_references *flags="":
     uv run python -m lib.sources.cli sync-bib --checks {{ checks }} --path-output {{ path_output }} {{ flags }}
 
@@ -116,6 +116,10 @@ sources-check-pages path_md path_pdf="":
 # Page and line citation of a quote in an extract, e.g. just sources-cite context/sources/x.md "the quoted words"
 sources-cite path_md quote:
     uv run python -m lib.sources.cli cite {{ quote(path_md) }} {{ quote(quote) }}
+
+# Push pub.switch.box's 404.html (the page that forwards short links) after changing its template in lib/sources/shortlinks.py
+sources-republish-404:
+    uv run python -m lib.sources.cli republish-404
 
 # Give old items doi.org urls (DOI) or pub.switch.box short links (DocumentCloud); dry run unless --apply
 sources-backfill-links *flags:

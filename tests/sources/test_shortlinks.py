@@ -41,6 +41,33 @@ def test_404_forwards_only_http_urls_and_ignores_prototype_keys():
     assert "hasOwnProperty.call(LINKS, key)" in html
 
 
+def forward(html: str, path: str, hash_: str = "") -> str | None:
+    """Run the page's forwarding script in Node with a fake ``location``; where it sends the browser."""
+    script = re.search(r"<script>(.*?)</script>", html, re.S)
+    assert script
+    js = (
+        "const vm = require('vm');"
+        f"const location = {{pathname: {json.dumps(path)}, hash: {json.dumps(hash_)}, to: null,"
+        " replace(u) { this.to = u; }};"
+        f"vm.runInNewContext({json.dumps(script.group(1))}, {{location, decodeURIComponent}});"
+        "process.stdout.write(JSON.stringify(location.to));"
+    )
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node to run the page's script")
+def test_404_keeps_the_fragment_of_the_short_link():
+    html = shortlinks.render_404(
+        {"dc_2026": "https://www.documentcloud.org/documents/1-x/", "anchored": "https://x.example.org/a#top"}
+    )
+    dc = "https://www.documentcloud.org/documents/1-x/"
+    assert forward(html, "/dc_2026", "#document/p14") == dc + "#document/p14"
+    assert forward(html, "/dc_2026/") == dc
+    assert forward(html, "/anchored", "#document/p3") == "https://x.example.org/a#top"  # its own fragment wins
+    assert forward(html, "/missing", "#document/p3") is None
+
+
 @pytest.mark.parametrize("key", ["", "a/b", "../x", "has space", "-lead", "index.html", "links.json"])
 def test_bad_keys_are_rejected(key):
     with pytest.raises(shortlinks.ShortLinkError):
@@ -224,3 +251,18 @@ def test_unpushed_commit_from_an_earlier_failed_run_is_pushed(pub_remote, tmp_pa
     assert rerun.add("k_a_2025", "https://a.example.org/") is False
     assert rerun.publish() is True
     assert "k_a_2025" in remote_links(pub_remote, tmp_path)
+
+
+def test_republish_404_pushes_a_changed_template_once(pub_remote, monkeypatch, capsys):
+    from lib.sources import cli
+
+    before = remote_commits(pub_remote)
+    assert cli.main(["republish-404"]) == 0
+    assert "already up to date" in capsys.readouterr().out and remote_commits(pub_remote) == before
+    monkeypatch.setattr(shortlinks, "_TEMPLATE", shortlinks._TEMPLATE.replace("Switchbox source", "Switchbox page"))
+    assert cli.main(["republish-404"]) == 0
+    assert "Pushed" in capsys.readouterr().out and remote_commits(pub_remote) == before + 1
+    html = subprocess.run(
+        ["git", "--git-dir", str(pub_remote), "show", "main:404.html"], capture_output=True, text=True, check=True
+    ).stdout
+    assert "<title>Switchbox page</title>" in html and embedded_links(html) == {"test": "https://switch.box/"}

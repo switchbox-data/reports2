@@ -37,6 +37,9 @@ _TEMPLATE = """<!doctype html>
   var key = "";
   try { key = decodeURIComponent(location.pathname.replace(/^\\/+|\\/+$/g, "")); } catch (e) {}
   var target = Object.prototype.hasOwnProperty.call(LINKS, key) ? LINKS[key] : null;
+  // A fragment on the short link (#document/p14 opens a DocumentCloud document at page 14) goes along,
+  // unless the destination has its own.
+  if (target && location.hash && target.indexOf("#") < 0) { target += location.hash; }
   if (target && /^https?:\\/\\//i.test(target)) { location.replace(target); }
 </script>
 <style>body{font-family:system-ui,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem;color:#023047}</style>

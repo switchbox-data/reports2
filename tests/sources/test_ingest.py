@@ -73,7 +73,8 @@ def test_rerun_after_success_changes_nothing(world, repo, pdf_file, extract_file
     assert remote_commits(pub_remote) == commits
     assert (repo / "context" / "README.md").read_text(encoding="utf-8") == readme
     assert extract_file.read_text(encoding="utf-8") == extract
-    assert len(world.attachments_of(only_item(world)["key"])) == 3
+    # file, original-source link, Wayback snapshot of the source URL, DocumentCloud copy
+    assert len(world.attachments_of(only_item(world)["key"])) == 4
 
 
 @pytest.mark.parametrize(
@@ -97,6 +98,34 @@ def test_failure_at_each_step_then_rerun_completes(world, repo, pdf_file, extrac
     assert item["data"]["tags"] == [{"tag": "processed"}]
 
 
+def test_pdf_source_url_is_archived_and_recorded_on_documentcloud(world, repo, pdf_file, extract_file):
+    card = make_card()
+    report = run(world, repo, card, pdf_file)
+    assert report.ok, report.to_dict()
+    assert statuses(report)["wayback"] == ingest.DONE
+    (doc,) = world.dc.values()
+    assert doc["source"] == "Massachusetts Department of Public Utilities"
+    assert doc["source_url"] == card.source_url
+    assert doc["wayback_url"] == f"https://web.archive.org/web/20261028000000/{card.source_url}"
+    assert extra.get(only_item(world)["data"]["extra"], zotero.WAYBACK_URL) == doc["wayback_url"]
+
+
+def test_pdf_wayback_failure_is_a_note_and_the_upload_goes_ahead(
+    world, repo, pdf_file, extract_file, pub_remote, tmp_path
+):
+    world.wayback_blocked = True
+    card = make_card()
+    report = run(world, repo, card, pdf_file)
+    assert report.ok, report.to_dict()
+    assert report.processed
+    assert statuses(report)["wayback"] == ingest.SKIPPED
+    assert card.source_url and any("Wayback" in n and card.source_url in n for n in report.notes)
+    (doc,) = world.dc.values()
+    assert doc["source_url"] == card.source_url and doc["wayback_url"] is None
+    # The short link still forwards to the DocumentCloud copy, never to Wayback.
+    assert remote_links(pub_remote, tmp_path)[card.citekey].startswith("https://www.documentcloud.org/documents/")
+
+
 def test_item_created_but_nothing_else_resumes_from_the_item(world, repo, pdf_file, extract_file):
     """A run that dies right after creating the item must not create a second one."""
     world.fail_next("attach_file")
@@ -108,11 +137,12 @@ def test_item_created_but_nothing_else_resumes_from_the_item(world, repo, pdf_fi
 
 
 def test_documentcloud_id_never_recorded_is_found_by_citekey(world, repo, pdf_file, extract_file):
-    card = make_card()
+    # No source URL, so no Wayback step writes to Extra before the upload does.
+    card = make_card(source_url=None)
     world.fail_next("set_extra_fields")  # upload started, the ID never reached Zotero
     first = run(world, repo, card, pdf_file)
     assert "documentcloud_start" in {s.name for s in first.failed}
-    second = run(world, repo, make_card(), pdf_file)
+    second = run(world, repo, make_card(source_url=None), pdf_file)
     assert second.ok
     assert world.calls["dc_start_upload"] == 1
     assert extra.get(only_item(world)["data"]["extra"], zotero.DOCUMENTCLOUD_ID) == "101"

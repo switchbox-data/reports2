@@ -62,3 +62,15 @@ uv run python -m lib.just.watch ciec_requests/ciec_request_1.qmd   # or no argum
 Opening the page: the in-editor browser tool cannot reach this machine, so do not retry `browser_navigate` against `127.0.0.1`. Give the user the `SB_PREVIEW_URL`; Positron forwards the port, and the user can open it from the Ports panel. If a `.qmd` is their active editor, the extension route above opens the Viewer pane for them instead.
 
 Say where the HTML file is and that `git status` does not list it.
+
+## Stale output: the freeze cache
+
+Manuscript projects default to `freeze: auto`: a notebook re-executes only when its **source file** changes. Results are cached in `.quarto/_freeze/notebooks/<name>/execute-results/html.json` (cell outputs) and `docs/notebooks/<name>.out.ipynb` (what `{{< embed >}}` reads).
+
+- `--execute` does **not** override the freeze cache. If the source is unchanged, Quarto reuses cached results.
+- The cache only tracks source hashes. When output depends on anything else (environment variables, new data on S3, changed code in `lib/`), force re-execution with `rm -rf .quarto/_freeze/notebooks` from the report directory.
+- Rendering a single file (`quarto render index.qmd --to icml`) does not re-execute the notebooks it embeds; it reuses their `.out.ipynb`. Render the project, or each notebook first.
+
+## The SB Quarto extension
+
+`sbQuarto.previewDocument` (`ctrl+shift+d`) and `sbQuarto.previewProject` (`ctrl+shift+b`) run `lib/just/watch.py` with a warm Jupyter kernel through the same `lib/just/render.py` pipeline. The extension's source is `tools/sb-quarto/`, installed by `just install` (or `just install-editor-extension` from a Positron terminal). Bump its `version` in `package.json` when you change it, so the installer replaces the old copy.

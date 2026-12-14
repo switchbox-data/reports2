@@ -19,7 +19,8 @@ behind New › Google Doc › From a template. It has three layers, and the tool
 1. **Named styles** (Normal text, Title, Subtitle, Heading 1–6). Read live from the template.
 2. **Formatting a named style cannot hold**: tables, caption leads, Source lines, links, footnote numbers, list spacing.
    Specified in `lib/data/house_style.py`.
-3. **Writing rules** (below). Yours to follow when you write and to check when you review.
+3. **Writing rules** (below). Yours to follow when you write and to check when you review. The voice itself (tone,
+   numbers, caveats, citations) is the `writing` skill; read it first.
 
 Uses the Google login of the `google-drive` skill (`just google-login`). Read that skill for Drive safety rules
 (private by default, refuse to overwrite, dry runs).

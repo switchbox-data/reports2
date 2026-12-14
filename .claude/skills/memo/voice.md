@@ -2,7 +2,7 @@
 
 How a memo should read. Part 1 is drawn from research on clear writing and applies to anyone's prose. Part 2 is
 Switchbox's house rules for memos, including the failure modes we see in AI-drafted memos. The general Switchbox
-writing conventions in `AGENTS.md` ("Writing conventions": number formatting, active voice, no vague quantification)
+voice in the `writing` skill (`.claude/skills/writing/SKILL.md`: number formatting, active voice, no vague quantification)
 apply too; where they conflict with this file for an internal memo, this file wins.
 
 ## The reader

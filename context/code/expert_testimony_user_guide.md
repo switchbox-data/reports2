@@ -32,7 +32,7 @@ Two finished Switchbox examples to copy from:
 - [`reports/md_hp_rates/expert_testimony.qmd`](../../reports/md_hp_rates/expert_testimony.qmd): Maryland, the most recent, and the model for the Word format.
 - [`reports/ri_hp_rates/expert_testimony.qmd`](../../reports/ri_hp_rates/expert_testimony.qmd): Rhode Island.
 
-The base Switchbox writing rules (numbers, bold, "would" for modeled outcomes) are in the "Writing conventions" section of [`AGENTS.md`](../../AGENTS.md).
+The base Switchbox writing rules (numbers, bold, "would" for modeled outcomes) are in the [`writing` skill](../../.claude/skills/writing/SKILL.md).
 
 ## Step 1: Create the file
 

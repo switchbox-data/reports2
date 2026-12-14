@@ -1,6 +1,6 @@
 # Data visualization design guide
 
-Design rules for making charts that are honest and easy to read. This guide is about **what to draw**, not how to code it: it applies to plotnine, ggplot2, matplotlib, Datawrapper, D3, Excel, or a hand-drawn sketch. For how our plotting code works (theme, sizing, embedding), see the "Plotting and visualization" section of `AGENTS.md`, `plotnine_sizing_in_quarto.md`, and `quarto_manuscript_embed_bug.md`.
+Design rules for making charts that are honest and easy to read. This guide is about **what to draw**, not how to code it: it applies to plotnine, ggplot2, matplotlib, Datawrapper, D3, Excel, or a hand-drawn sketch. For how our plotting code works (theme, sizing, embedding), see `.claude/skills/chart-review/plotting-code.md`, `plotnine_sizing_in_quarto.md`, and `quarto_manuscript_embed_bug.md`.
 
 **How to use it.** Read §1 before choosing a chart, skim §2–§6 while building it, and run the checklist in §9 on the rendered image before calling the chart done. To pick a chart from the shape of the data (rows per group, ordering, nesting, additivity), with the reasoning for each choice, see the companion `dataviz_chart_selection.md`. The `chart-review` skill (`.claude/skills/chart-review/`) wraps both.
 

@@ -17,7 +17,7 @@ Before writing or editing any testimony, read these files **in order**. Each ste
 
 ### Step 1: Learn the Switchbox voice
 
-Read the **Writing Conventions** section of this project's `CLAUDE.md` (already auto-loaded via workspace rules). This is the base voice: clear, direct, evidence-driven, policy-oriented, accessible to non-technical readers. Internalize the voice, tone, sentence-level style, number formatting, and rhetorical structures described there.
+Read the **`writing` skill** (`.claude/skills/writing/SKILL.md`). This is the base voice: clear, direct, evidence-driven, policy-oriented, accessible to non-technical readers. Internalize the voice, sentence-level style, number formatting and citation rules described there; the adaptations below override it where they differ.
 
 The testimony voice IS the Switchbox report voice, but adapted for regulatory proceedings:
 

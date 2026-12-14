@@ -8,8 +8,8 @@ Cloudflare challenges every https request, and the maillogpdfview viewer page
 over http too, from datacenter IPs (EC2). Over http with a browser User-Agent,
 the search page and the final pdfview download still pass. If the viewer step
 is challenged, fetch the file in the Positron Viewer on the laptop route and
-post it to `just sources-viewer-receive` (SKILL.md; AGENTS.md, "Files only the
-browser can fetch"). --pdf-path still accepts a path, but one read in another
+post it to `just sources-viewer-receive` (SKILL.md; the ladder in
+.claude/skills/discover-sources/browser-handoff.md). --pdf-path still accepts a path, but one read in another
 browser is bound to that browser's session and fails here.
 
 Usage:

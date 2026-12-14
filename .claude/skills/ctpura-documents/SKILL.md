@@ -69,8 +69,7 @@ What does work:
   (`<a download="<name>">`). Then run `just sources-pull-download "<name>"
   ~/.cache/switchbox_sources/inbox/<folder>/`, and check each file (`%PDF`
   header or a valid `.xlsx`, size over 1 KB) before going on. Full route:
-  AGENTS.md, "Files only the browser can fetch". The Cursor browser cannot
-  save files, so do not build zips or download links in it. If the Chrome
+  [`browser-handoff.md`](../discover-sources/browser-handoff.md). If the Chrome
   tools are not connected, tell the user these files need Claude in Chrome
   and send the connection steps from browser-handoff.md.
 - **If Chrome is not set up** (the tools are not connected, or the pull

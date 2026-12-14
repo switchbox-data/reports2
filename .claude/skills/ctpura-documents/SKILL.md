@@ -28,9 +28,19 @@ Zotero, the public copy, the short link, the front matter and the index rows.
    the same docket give the naming and citation-key precedent.
 3. Know where you are running. PURA refuses connections from the dev server,
    so on the server you read PURA in the browser and download through Claude
-   in Chrome into Drive's `sources_inbox` (next section).
+   in Chrome into Drive's `sources_inbox` (next section). PURA is the one site
+   where the Positron Viewer does not help (below), so tell the user up front
+   that these files need Claude in Chrome.
 
 ## PURA blocks the server: download through Chrome
+
+PURA (`dpuc.state.ct.us`, which now redirects to `pura.ct.gov`) also rejects
+the Positron Viewer: its firewall answers "Request Rejected" with a "BITS BOT
+support ID", even on the laptop route and after clearing its cookie, while
+Chrome on the same laptop loads it (tested 2026-12-14). So skip steps 3 and 4
+of the ladder in
+[browser-handoff.md](../discover-sources/browser-handoff.md) for PURA and go
+straight to Claude in Chrome. Retest the Viewer after a Positron update.
 
 PURA's site refuses connections from the dev server (AWS addresses), from
 Cursor's web fetch, and, as of November 2026, from the Internet Archive's
@@ -60,7 +70,9 @@ What does work:
   ~/.cache/switchbox_sources/inbox/<folder>/`, and check each file (`%PDF`
   header or a valid `.xlsx`, size over 1 KB) before going on. Full route:
   AGENTS.md, "Files only the browser can fetch". The Cursor browser cannot
-  save files, so do not build zips or download links in it.
+  save files, so do not build zips or download links in it. If the Chrome
+  tools are not connected, tell the user these files need Claude in Chrome
+  and send the connection steps from browser-handoff.md.
 - **If Chrome is not set up** (the tools are not connected, or the pull
   command times out and prints its setup steps), relay those steps. Then give
   one list with, for each file: a direct link (the `$FILE` URL), its size if

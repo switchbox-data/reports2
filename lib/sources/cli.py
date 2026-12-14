@@ -266,6 +266,26 @@ def cmd_pull_download(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_viewer_route(args: argparse.Namespace) -> int:
+    """Send Positron Viewer traffic from the laptop or through this server (see lib/sources/viewer_fetch.py)."""
+    from lib.sources import viewer_fetch
+
+    try:
+        print(viewer_fetch.set_route(args.route))
+    except (viewer_fetch.NotRemote, ValueError) as err:
+        print(err, file=sys.stderr)
+        return 2
+    return 0
+
+
+def cmd_viewer_receive(args: argparse.Namespace) -> int:
+    """Receive files the Positron Viewer posts to localhost; print one JSON line per file."""
+    from lib.sources import viewer_fetch
+
+    viewer_fetch.serve(Path(args.path_dest_dir), port=args.port, idle_timeout=args.idle_timeout)
+    return 0
+
+
 def _git_ignored(path: Path) -> bool:
     """Whether git ignores ``path``; a fetched original must never become committable by accident."""
     import subprocess
@@ -588,6 +608,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--timeout", type=float, default=180, help="seconds to wait for Drive to sync (default 180)")
     p.add_argument("--keep", action="store_true", help="leave the file in sources_inbox")
     p.set_defaults(func=cmd_pull_download)
+    p = sub.add_parser("viewer-route", help="Positron Viewer traffic from the laptop, through this server, or default")
+    p.add_argument("route", choices=["laptop", "server", "default"])
+    p.set_defaults(func=cmd_viewer_route)
+    p = sub.add_parser("viewer-receive", help="receive files the Positron Viewer posts to localhost")
+    p.add_argument("path_dest_dir", metavar="PATH_DEST_DIR", help="local folder, e.g. the discover-sources inbox")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--idle-timeout", type=float, default=900, help="stop after this many seconds with no file")
+    p.set_defaults(func=cmd_viewer_receive)
     p = sub.add_parser("pending", help="Zotero items waiting for ingest")
     p.add_argument(
         "--brief", action="store_true", help="one line, silent when nothing is waiting or Zotero is unreachable"

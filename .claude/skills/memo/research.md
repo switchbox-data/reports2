@@ -39,9 +39,11 @@ candidate against the library. Beyond that, for a memo:
 - **Long primary documents.** For a 169-page rule or a 500-page technical support document, read the summary and every
   section you cite, and record which. Go to the underlying analysis (technical support document, workpapers) when the
   memo's answer depends on the assumptions behind a number, not just the number.
-- **Paywalls and blocked sites.** Do not work around them. List what you could not reach, with its address, and offer
-  the user a Claude in Chrome prompt for it right away ([`browser-handoff.md`](../discover-sources/browser-handoff.md)):
-  it saves each item to the memo's Zotero collection, and you ingest it from there.
+- **Blocked sites.** A site that blocks the server is usually reachable through the Positron Viewer: follow the ladder
+  in [`browser-handoff.md`](../discover-sources/browser-handoff.md) without asking, and tell the user only when they
+  have to act (a verification checkbox, a login) or a file needs Claude in Chrome.
+- **Paywalls.** Do not work around them. List what you could not reach, with its address, and say what the user would
+  need (their own login in the Viewer, or a library copy).
 
 ## How to check
 

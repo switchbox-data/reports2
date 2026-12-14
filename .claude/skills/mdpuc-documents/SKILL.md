@@ -67,22 +67,34 @@ challenge`); headless Chrome does not pass it. Over `http://` with a browser
 User-Agent, `maillogsearch` and the final `pdfview` download pass, but the
 `maillogpdfview` viewer and case jacket are still challenged. The script uses
 http and stops with instructions when the viewer is challenged. Then fetch the
-file through Claude in Chrome (AGENTS.md, "Files only the browser can fetch"):
+file through the Positron Viewer on the laptop route (step 4 of the ladder in
+[browser-handoff.md](../discover-sources/browser-handoff.md); AGENTS.md, "Files
+only the browser can fetch"). It needs no one's help: from the laptop's address
+the Cloudflare check clears by itself.
 
-1. Open `https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/<ML>/0`
-   in a Claude in Chrome tab. The Cloudflare check usually clears by itself
-   within a few seconds; wait for `[data-pdf]` to appear (never solve a CAPTCHA).
-2. In that tab, `fetch()` the `data-pdf` path of `.btnOpenPdfFile` with
-   `credentials: 'include'`, check for `application/pdf`, and save the blob with
-   `<a download="mdpuc_<ML>_<slug>.pdf">`. A filing with several attachments has
-   one `btnOpenPdfFile` per file; save each under its own name.
-3. `just sources-pull-download "mdpuc_<ML>_<slug>.pdf" <inbox folder>` moves it
-   from Drive's `sources_inbox` to the server.
+1. Start `just sources-viewer-receive <inbox folder>` in the background, then
+   `just sources-viewer-route laptop`.
+2. Open `https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/<ML>/0`
+   in the Viewer. If the first load fails right after the route change, reload.
+   Wait for `[data-pdf]` to appear (poll it in `positronViewer.evaluate`). If a
+   "Verify you are human" checkbox stays, ask the user to click it; never click
+   it yourself.
+3. In the page, `fetch()` the `data-pdf` path of each `.btnOpenPdfFile` with
+   `credentials: 'include'`, check for `application/pdf` and `%PDF-`, and keep
+   it in `window.__f["mdpuc_<ML>_<slug>.pdf"]`. A filing with several
+   attachments has one `btnOpenPdfFile` per file; keep each under its own name.
+4. `just sources-viewer-route server`, then post `window.__f` to
+   `http://localhost:8765/?name=<name>` (the snippet in browser-handoff.md).
+   Check the receiver's JSON line says `"looks_like": "pdf"`. For more filings
+   in the same run, stay on the server route: the cleared check usually carries
+   over. Finish with `just sources-viewer-route default`.
 
 Do not pass the browser's `data-pdf` to `--pdf-path` from the server. The path
 is bound to the browser's session, so the server gets "File Not Found". The
-same tab can run a MailLog search to find ML numbers near a known filing, for
-example the other parties' briefs filed the same day.
+same page can run a MailLog search to find ML numbers near a known filing, for
+example the other parties' briefs filed the same day. Claude in Chrome with
+`just sources-pull-download` also works (step 5 in browser-handoff.md), but is
+not needed for this site.
 
 Newer filings' paths use the uploaded filename
 (`.../DMS%6032%601573%60/Johnston_BGE%202025%20Mid-Year...~pdf`), not a

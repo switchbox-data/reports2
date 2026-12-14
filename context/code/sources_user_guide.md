@@ -28,7 +28,9 @@ In other words, every source ends up:
    - **Contact email:** `SOURCES_CONTACT_EMAIL` (your email, used for polite access to Crossref and Unpaywall when looking up DOIs).
 3. `just google-login` once. It opens a browser to sign in with your Switchbox Google account and caches the token at `~/.config/gspread/authorized_user_reports2.json`; the Sheets helpers share it. On a machine without a browser (EC2), run it on your laptop and copy that file to the same path on the machine.
 4. `just sources-doctor`. Every line should be green; each red or yellow line says how to fix it. You need push access to [`switchbox-data/pub`](https://github.com/switchbox-data/pub) (the short-link repo); doctor checks it.
-5. **Let agents download through your Chrome.** Some sites (the Maryland PSC docket, Connecticut PURA) block the server but open in your browser. Agents fetch those files with Claude in Chrome, which runs on your laptop, and the files reach the server through Google Drive. On the laptop:
+5. **Blocked sites: mostly nothing to set up.** Many sites (the Maryland PSC docket, MN eDockets, mass.gov) block the server but open in a normal browser. Agents fetch those through Positron's Viewer pane, which is a real browser on your laptop; they briefly switch the Viewer to use your laptop's internet connection, then send the file to the server. You only hear about it when you have to act: click a "Verify you are human" checkbox, answer a site's question, or log in. Don't be surprised if the Viewer flips to a docket page while an agent works.
+
+   **Only for Connecticut PURA** (which rejects the Viewer), agents still use Claude in Chrome on your laptop, and the files reach the server through Google Drive. The agent tells you when it needs this. To set it up, on the laptop:
    - Install Google Drive for Desktop, sign in with your switch.box account, and check that it is syncing.
    - In Chrome, open `chrome://settings/downloads`. Next to **Location**, click **Change…** and pick **Google Drive › Shared drives › Switchbox Public Sources › sources_inbox**.
    - Turn off **Ask where to save each file before downloading**.

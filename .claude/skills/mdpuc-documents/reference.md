@@ -26,10 +26,11 @@ moment..." page with a Turnstile checkbox). A non-browser User-Agent gets 403
 on http too. Headless Playwright Chrome (system `google-chrome`) gets the
 checkbox and is re-challenged after clicking. Path case, trailing slashes,
 query strings, POST, and Referer/Sec-Fetch headers do not avoid it. The Cursor
-IDE browser and Claude in Chrome pass, but the `data-pdf` path they read is
-bound to that browser's session: from the server it returns "File Not Found".
-Download the file in Claude in Chrome and move it over with
-`just sources-pull-download` (see SKILL.md).
+IDE browser, the Positron Viewer and Claude in Chrome pass, but the `data-pdf`
+path they read is bound to that browser's session: from the server it returns
+"File Not Found". Fetch the file inside the Positron Viewer and post it to the
+server's receiver (see SKILL.md). From the server's address the Viewer gets the
+Turnstile checkbox too; on the laptop route the check clears by itself.
 
 ## Technique 1: MailLog search (step by step)
 

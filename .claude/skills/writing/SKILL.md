@@ -128,6 +128,14 @@ When an estimate is conservative, say so explicitly, and explain _which directio
 - **DocumentCloud links** for primary source documents (regulatory filings, letters, reports): link to the specific page with an annotation, `[p. 4](https://www.documentcloud.org/documents/XXX#document/p4/a1234)`.
 - Do not use `{.aside}` for source citations or notes. Use footnotes; in reports they render in the margin via `reference-location: margin`.
 
+## Habits to avoid in AI-drafted prose
+
+Drafts written with an AI model pick up a few habits that make prose harder to read. These rules apply on top of the voice above and don't change it. The colon pivot ("The bottom line: …") and our established plain-English figures ("poles and wires") stay.
+
+- **Mannered prose.** This means metaphor or flourish in place of a direct statement, such as "a dial worth turning" for "a parameter worth varying," or "load-bearing" for "important." The reader has to decode the figure before getting the point, and the figure brings connotations nobody chose. Say what you mean, and use the literal phrase when one is available.
+- **Stacked compression.** Three moves make a clause hard to absorb: turning a concept into a metaphor, freezing a verb into a noun phrase, and packing several such phrases next to each other. Keep verbs as verbs, use at most one figure per sentence, and rewrite any clause that makes the reader decode two packed phrases at once as a plain spoken sentence.
+- **Made-up terms.** Don't use labels coined while doing the work, such as a nickname for a method, a scenario or a group of households. Name the thing in words the reader already knows. If a new term is worth keeping, define it on first use the way our reports define _the heat pump premium_.
+
 ## What not to do
 
 - Do not write academic prose. No "This paper examines" or "The authors find." Switchbox is not a journal.

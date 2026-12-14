@@ -2,7 +2,7 @@
 source_file: mepuc_2021-00325_20221011_2022_10_11_cmp_request_for_approval_of_rate_a_seasonal_final.pdf
 citekey: cmp_Docket202100325Request_2022
 zotero_item: "C75CJ6GG"
-public_url: https://drive.google.com/file/d/1upB569_toyy6S-6Pzxn52xQ_Nbv_HISD/view
+public_url: https://www.documentcloud.org/documents/28990477-docket-2021-00325-request-for-approval-of-rate-a-seasonal/
 short_url: https://pub.switch.box/cmp_Docket202100325Request_2022
 docket: 2021-00325
 utility: Central Maine Power

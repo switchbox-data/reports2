@@ -2,7 +2,7 @@
 source_file: lbnl_2023_ev_specific_rate_designs_snapshot.pdf
 citekey: cappers_SnapshotEVSpecificRate_2023
 zotero_item: "PIU653QW"
-public_url: https://drive.google.com/file/d/1BS1V736Sz93q_Z_HktYF8SQJ9Bv4_A7-/view
+public_url: https://www.documentcloud.org/documents/28990435-snapshot-of-ev-specific-rate-designs-among-us-investor-owned-electric-utilities/
 short_url: https://pub.switch.box/cappers_SnapshotEVSpecificRate_2023
 source_url: https://eta-publications.lbl.gov/sites/default/files/ev_rate_snapshot_report-final-20230424.pdf
 md5: "d9fd4236b3a275b60d1f0ce0865e703b"

@@ -2,7 +2,7 @@
 source_file: "Velez - PRE-FILED DIRECT TESTIMONY.pdf"
 citekey: velez_Docket2545GEPreFiled_2026
 zotero_item: "3NPGKJ82"
-public_url: https://drive.google.com/file/d/1mfEWYkTtckRBYUBd09YEoCLZ9nniLvUu/view
+public_url: https://www.documentcloud.org/documents/28990669-docket-25-45-ge-pre-filed-direct-testimony-of-juan-pablo-velez/
 short_url: https://pub.switch.box/velez_Docket2545GEPreFiled_2026
 source_url: https://ripuc.ri.gov/sites/g/files/xkgbur841/files/2026-04/JPV%20Witness%20Testimony%20FINAL.pdf
 md5: "d227e4162923eefa9cbb9f648d004997"

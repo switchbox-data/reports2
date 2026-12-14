@@ -2,7 +2,7 @@
 source_file: madpu_25-08_20260123_ir_response_unitil_dpu_common_3-5_cannot_identify_non_mass_save_hp_customers.pdf
 citekey: fge_Docket2508Response_2026
 zotero_item: "NSE42JWP"
-public_url: https://drive.google.com/file/d/19KMbmt5Bt_oSgyR_sRs4VkPBwzlJiBet/view
+public_url: https://www.documentcloud.org/documents/28990529-docket-25-08-response-to-dpu-common-3-5/
 short_url: https://pub.switch.box/fge_Docket2508Response_2026
 docket: 25-08
 utility: Unitil (Fitchburg G&E)

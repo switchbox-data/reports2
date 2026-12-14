@@ -2,7 +2,7 @@
 source_file: synapse_mn_building_decarbonization_2024.pdf
 citekey: deleon_MinnesotaBuildingDecarbonization_2024
 zotero_item: "SYDKVLVY"
-public_url: https://drive.google.com/file/d/1uLKf6-fZ1Jft1E2NocQQgPSv4DGmMKC4/view
+public_url: https://www.documentcloud.org/documents/28990490-minnesota-building-decarbonization-analysis-equitable-and-cost-effective-pathways-toward-net-zero-emissions-for-homes-and-businesses/
 short_url: https://pub.switch.box/deleon_MinnesotaBuildingDecarbonization_2024
 source_url: https://www.synapse-energy.com/sites/default/files/MN%20Decarbonization%20Report_June%202024%2023-074.pdf
 md5: "873ead7bc7821db3f8d266ea0f82bca7"

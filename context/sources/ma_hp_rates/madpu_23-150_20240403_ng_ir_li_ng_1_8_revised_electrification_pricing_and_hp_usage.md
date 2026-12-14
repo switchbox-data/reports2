@@ -2,7 +2,7 @@
 source_file: madpu_23-150_20240403_ng_ir_li_ng_1_8_revised_electrification_pricing_and_hp_usage.pdf
 citekey: meco_Docket23150Information_2024
 zotero_item: "RQWSFMZZ"
-public_url: https://drive.google.com/file/d/1w2BEkD6vjdU380ndaRUkNufS_qavi_oN/view
+public_url: https://www.documentcloud.org/documents/28990565-docket-23-150-information-request-li-ng-1-8-revised/
 short_url: https://pub.switch.box/meco_Docket23150Information_2024
 docket: 23-150
 utility: National Grid

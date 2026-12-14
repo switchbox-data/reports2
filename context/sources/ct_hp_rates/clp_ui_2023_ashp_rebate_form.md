@@ -2,7 +2,7 @@
 source_file: ashp_2023.pdf
 citekey: clp_2023ResidentialAir_2023
 zotero_item: "VWNJQTMV"
-public_url: https://drive.google.com/file/d/1Nynu4onyIbFmgg9Z8tof5YlTlLekyCpB/view
+public_url: https://www.documentcloud.org/documents/28990456-2023-residential-air-source-heat-pump-energy-optimization-rebate-form/
 short_url: https://pub.switch.box/clp_2023ResidentialAir_2023
 source_url: https://energizect.com/sites/default/files/2022-11/1022-ECT-3291281-2023-ASHP%20REBATE_FILLABLE.pdf
 md5: "9fbb2618ec116a5b408cc315f5084f9f"

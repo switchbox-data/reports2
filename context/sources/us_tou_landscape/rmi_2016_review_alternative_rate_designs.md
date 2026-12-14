@@ -2,7 +2,7 @@
 source_file: rmi_2016_review_alternative_rate_designs.pdf
 citekey: chitkara_ReviewAlternativeRate_2016
 zotero_item: "33XP7SUM"
-public_url: https://drive.google.com/file/d/14ZwUohjP0ApkS_1R60s8HsMjfzAABtPc/view
+public_url: https://www.documentcloud.org/documents/28990443-a-review-of-alternative-rate-designs-industry-experience-with-time-based-and-demand-charge-rates-for-mass-market-customers/
 short_url: https://pub.switch.box/chitkara_ReviewAlternativeRate_2016
 source_url: https://rmi.org/app/uploads/2017/04/A-Review-of-Alternative-Rate-Designs-2016.pdf
 md5: "a57ae98988d54ce09be5d0016ca0cbdc"

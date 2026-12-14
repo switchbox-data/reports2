@@ -2,7 +2,7 @@
 source_file: njbpu_er23120924_faruqui_p10_tou.pdf
 citekey: faruqui_DocketER23120924Direct_2023
 zotero_item: "B2AQ8F6I"
-public_url: https://drive.google.com/file/d/1sPP9eKhlN5XjhU68tpJ-usFRGXgkReor/view
+public_url: https://www.documentcloud.org/documents/28990521-docket-er23120924-direct-testimony-of-ahmad-faruqui-p-10-time-of-use-rate-design/
 short_url: https://pub.switch.box/faruqui_DocketER23120924Direct_2023
 source_url: https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1324634
 md5: "8acaa1f1e62efa589894d5e09d6b76b6"

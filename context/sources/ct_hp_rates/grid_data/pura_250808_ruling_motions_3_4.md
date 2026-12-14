@@ -2,7 +2,7 @@
 source_file: CT_25-08-08_2025-02-25_PURA_Ruling-Motions-003-and-004__25-08-08 Motion Nos. 3 and 4 Ruling.pdf
 citekey: pura_Docket250808Ruling_2025
 zotero_item: "R72VBJXS"
-public_url: https://drive.google.com/file/d/1FZXT3XtIN6UG6bVLWptQxHsQAiOeyN0W/view
+public_url: https://www.documentcloud.org/documents/28990642-docket-25-08-08-ruling-on-motion-nos-3-and-4/
 short_url: https://pub.switch.box/pura_Docket250808Ruling_2025
 md5: "5c7056954fe8e85099600332ca689558"
 validated: 2026-12-09

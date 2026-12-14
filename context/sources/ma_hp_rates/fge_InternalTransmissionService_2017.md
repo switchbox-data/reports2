@@ -2,7 +2,7 @@
 source_file: unitil_itsca_304.pdf
 citekey: fge_InternalTransmissionService_2017
 zotero_item: "W428BEA8"
-public_url: https://drive.google.com/file/d/1T7aR-JZ_ufr1KaUMvIxahKtN-jpKuRtU/view
+public_url: https://www.documentcloud.org/documents/28990532-internal-transmission-service-cost-adjustment-schedule-itsca-mdpu-no-304/
 short_url: https://pub.switch.box/fge_InternalTransmissionService_2017
 source_url: https://unitil.com/sites/default/files/2021-05/E_dpu304_ITSCA.pdf
 md5: "32b7b2e64c099520919cacff3a272fbd"

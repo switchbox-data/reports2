@@ -2,7 +2,7 @@
 source_file: 2026-08-31 - 9888 - CCAN Motion to Compel - FINAL~pdf.pdf
 citekey: ccan_Docket9888Motion_2026
 zotero_item: "HFGPWBFZ"
-public_url: https://drive.google.com/file/d/1J1Vgyrt8QV69I4qwDwg32OJN0AAjCtN9/view
+public_url: https://www.documentcloud.org/documents/28990438-docket-9888-motion-to-compel-bges-responses-to-ccan-data-request-nos-1-12-to-1-21/
 short_url: https://pub.switch.box/ccan_Docket9888Motion_2026
 source_url: https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/333796/0
 md5: "1a4b27e410c729517fb120aed4bf2e19"

@@ -2,7 +2,7 @@
 source_file: 230103-081623.pdf
 citekey: pura_Docket230103Decision_2023
 zotero_item: "UWPMAMB6"
-public_url: https://drive.google.com/file/d/1PEhLWiqfQ6OkpqC26v0-7dEu_jFzpoPh/view
+public_url: https://www.documentcloud.org/documents/28990638-docket-23-01-03-decision/
 short_url: https://pub.switch.box/pura_Docket230103Decision_2023
 source_url: https://www.dpuc.state.ct.us/dockcurr.nsf/4b3c728dd1c0d642852586db0069aa70/2458b17f1ae4f1de85258a0d00503765/%24FILE/230103-081623.pdf
 md5: "9bb08741a158dabe866efe992be197b7"

@@ -2,7 +2,7 @@
 source_file: concentric_2024_selected_utility_trends_srp.pdf
 citekey: concentric_SelectedElectricUtility_2024
 zotero_item: "PJFTSUZ7"
-public_url: https://drive.google.com/file/d/17jkDkUGbM-urnHm2ca8qaYj9s-gyNFww/view
+public_url: https://www.documentcloud.org/documents/28990483-selected-electric-utility-trends/
 short_url: https://pub.switch.box/concentric_SelectedElectricUtility_2024
 source_url: https://www.srpnet.com/assets/srpnet/pdf/price-plans/2024/Selected%20Recent%20Electric%20Utility%20Trends%20Prepared%20for%20Salt%20River%20Project%20By%20Concentric%20Energy%20Advisors%20dated%20December%202%202024.pdf
 md5: "4c0d37a78eb7879baa3de0b3ac2dcd46"

@@ -2,7 +2,7 @@
 source_file: CT_24-08-08_2025-01-17_NWS-Program-Manual__Final Non-Wires Solutions Program Manual Filing.pdf
 citekey: ui_Docket240808NonWires_2025
 zotero_item: "GP6EM278"
-public_url: https://drive.google.com/file/d/1pBzOkugcXHN6pUX9yWQjLTRei-xFmTD5/view
+public_url: https://www.documentcloud.org/documents/28990666-docket-24-08-08-non-wires-solutions-program-manual/
 short_url: https://pub.switch.box/ui_Docket240808NonWires_2025
 md5: "bcf4e07eefae6db611fefc2581bcb425"
 validated: 2026-12-09

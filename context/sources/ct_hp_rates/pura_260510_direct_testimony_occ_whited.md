@@ -2,7 +2,7 @@
 source_file: "Synapse - Eversource COS and Rate Design Testimony Final.pdf"
 citekey: whited_Docket260510Prefiled_2026
 zotero_item: "TAMSXF4Z"
-public_url: https://drive.google.com/file/d/1jpi5m7jcZNfEwD--LEZ0d0blzljozPpO/view
+public_url: https://www.documentcloud.org/documents/28990676-docket-26-05-10-pre-filed-direct-testimony-of-melissa-whited/
 short_url: https://pub.switch.box/whited_Docket260510Prefiled_2026
 source_url: https://www.dpuc.state.ct.us/DOCKCURR.NSF/6eaf6cab79ae2d4885256b040067883b/36d00e8ec6caee3d85258e97005f52fa?OpenDocument
 md5: "e17e931e6b1d4388a8849e124b6e28cc"

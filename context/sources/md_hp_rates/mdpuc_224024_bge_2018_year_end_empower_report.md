@@ -2,7 +2,7 @@
 source_file: ml224024_bge_2018_q3q4_empower.pdf
 citekey: bge_Docket94942018_2019
 zotero_item: "AZ8N93FV"
-public_url: https://drive.google.com/file/d/131H2L7976hkiiN0VDWrUvsPbKn0cUqeQ/view
+public_url: https://www.documentcloud.org/documents/28990406-docket-9494-2018-year-end-empower-maryland-report-of-the-baltimore-gas-and-electric-company/
 short_url: https://pub.switch.box/bge_Docket94942018_2019
 source_url: https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/224024/0
 md5: "ff7d00333a5c73f0fa11944c07cdec37"

@@ -2,7 +2,7 @@
 source_file: madpu_22-63_offpeak_rebate_evaluation.pdf
 citekey: dnv_Docket2263National_2022
 zotero_item: "8JIPMCFZ"
-public_url: https://drive.google.com/file/d/1b0k0puCIoBqgNYFxdQTpZ18YVuHbk6AL/view
+public_url: https://www.documentcloud.org/documents/28990496-docket-22-63-national-grid-smartcharge-massachusetts-evaluation-full-phase-a-final-report-exhibit-ng-mm-10/
 short_url: https://pub.switch.box/dnv_Docket2263National_2022
 md5: "323bd2a2d9a5bb1c17150487bac709ea"
 validated: 2026-12-09

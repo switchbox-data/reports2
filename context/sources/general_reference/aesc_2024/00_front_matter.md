@@ -2,7 +2,7 @@
 source_file: "Synapse - 2024 - Avoided Energy Supply Components in New England 2024 Repor.pdf"
 citekey: synapse_AvoidedEnergySupply_2024
 zotero_item: "4HZWP4NM"
-public_url: "https://drive.google.com/file/d/154NYJ1K_xbqwFq1uQeN2rifByQDQrYj0/view"
+public_url: https://www.documentcloud.org/documents/28990659-avoided-energy-supply-components-aesc-in-new-england-2024-report/
 short_url: "https://pub.switch.box/synapse_AvoidedEnergySupply_2024"
 source_url: "https://www.synapse-energy.com/sites/default/files/inline-images/AESC%202024%20May%202024.pdf"
 md5: "4fb83ebfe927b541ac86cbf599b380be"

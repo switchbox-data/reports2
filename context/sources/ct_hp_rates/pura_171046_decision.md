@@ -2,7 +2,7 @@
 source_file: 171046-041818.pdf
 citekey: pura_Docket171046Decision_2018
 zotero_item: "AXJ886TI"
-public_url: https://drive.google.com/file/d/1Z0rheQ0MVFGJLBJxu-6uVcFSREuavyxh/view
+public_url: https://www.documentcloud.org/documents/28990634-docket-17-10-46-decision/
 short_url: https://pub.switch.box/pura_Docket171046Decision_2018
 source_url: https://www.dpuc.state.ct.us/2nddockcurr.nsf/8e6fc37a54110e3e852576190052b64d/94bb6bafd75d916f85258752007985f2/$FILE/171046-041818.docx
 md5: "a50a46cd45ef963e2389977627372cde"

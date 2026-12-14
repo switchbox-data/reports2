@@ -2,7 +2,7 @@
 source_file: madpu_23-80_20240206_transcript_evidentiary_hearing_vol3_20240205.pdf
 citekey: madpu_Docket2380Evidentiary_2024
 zotero_item: "WD2SGVXD"
-public_url: https://drive.google.com/file/d/1do0t4wt1mP5eJhbogDpSq-pHVosJ5W2t/view
+public_url: https://www.documentcloud.org/documents/28990551-docket-23-80-evidentiary-hearing-transcript-volume-3/
 short_url: https://pub.switch.box/madpu_Docket2380Evidentiary_2024
 docket: 23-80
 utility: Unitil (Fitchburg G&E)

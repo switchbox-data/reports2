@@ -2,7 +2,7 @@
 source_file: "CT_17-12-03RE07_2022-11-09_PURA_Final-Decision__171203RE07-110922 Appendix A - NWS Process Design Document.pdf"
 citekey: pura_Docket171203RE07Appendix_2022
 zotero_item: "Z7BTF67I"
-public_url: https://drive.google.com/file/d/1vQYVjuyxx0FqPzl78CitqdyvG3g38bLg/view
+public_url: https://www.documentcloud.org/documents/28990635-docket-17-12-03re07-appendix-a-non-wires-solutions-process-design-document/
 short_url: https://pub.switch.box/pura_Docket171203RE07Appendix_2022
 md5: "d359f8b53c02ad8805b12d62ee3e5dac"
 validated: 2026-12-09

@@ -2,7 +2,7 @@
 source_file: NH_DE20-161_T01_2020-10-01_LCIRP-Attachments-Appendices.pdf
 citekey: psnh_Docket20161Least_2020
 zotero_item: "2AQTG4HB"
-public_url: https://drive.google.com/file/d/1eGg7T2tNgwvQwFraQWTvi2tVK-StWOqJ/view
+public_url: https://www.documentcloud.org/documents/28990630-docket-de-20-161-least-cost-integrated-resource-plan-appendices/
 short_url: https://pub.switch.box/psnh_Docket20161Least_2020
 md5: "0854c9fa2767964ddd44af6b41fc08a9"
 validated: 2026-12-09

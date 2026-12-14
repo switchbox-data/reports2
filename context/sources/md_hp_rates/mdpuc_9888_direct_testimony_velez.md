@@ -2,7 +2,7 @@
 source_file: "Johnston - VIA ELECTRONIC FILING.pdf"
 citekey: velez_Docket9888Direct_2026
 zotero_item: "BWXEH93M"
-public_url: https://drive.google.com/file/d/1eNVBso8hixcZD4t-MYhvER_FYCpiWgyT/view
+public_url: https://www.documentcloud.org/documents/28990673-docket-9888-direct-testimony-and-exhibits-of-juan-pablo-velez/
 short_url: https://pub.switch.box/velez_Docket9888Direct_2026
 md5: "b01a26792b88354852691147f508acf4"
 validated: 2026-10-29

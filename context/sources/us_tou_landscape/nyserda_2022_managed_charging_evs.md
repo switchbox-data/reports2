@@ -2,7 +2,7 @@
 source_file: nyserda_2022_22-09_managed_charging_evs.pdf
 citekey: nyserda_ManagedChargingElectric_2022
 zotero_item: "SBNWTBGV"
-public_url: https://drive.google.com/file/d/1eghvP8RCYEARG70rSdmTAOtb6zECXkxR/view
+public_url: https://www.documentcloud.org/documents/28990604-managed-charging-for-electric-vehicles-white-paper/
 short_url: https://pub.switch.box/nyserda_ManagedChargingElectric_2022
 md5: "13b368caae1430ea0d897c3c90824816"
 validated: 2026-12-09

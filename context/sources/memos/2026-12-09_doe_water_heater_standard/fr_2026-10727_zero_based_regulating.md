@@ -2,7 +2,7 @@
 source_file: FR-2026-05-29_2026-10727_zero_based_regulating_dfr.pdf
 citekey: doe_ZeroBasedRegulating_2026
 zotero_item: "EJ7NFBNB"
-public_url: https://drive.google.com/file/d/1qOo5F6q_SgwmDm2JWrw4DY3RLZIVk5uI/view
+public_url: https://www.documentcloud.org/documents/28990506-zero-based-regulating/
 short_url: https://pub.switch.box/doe_ZeroBasedRegulating_2026
 source_url: https://www.govinfo.gov/content/pkg/FR-2026-05-29/pdf/2026-10727.pdf
 md5: "a548f5512e0e07101ecfad8421db8fd5"

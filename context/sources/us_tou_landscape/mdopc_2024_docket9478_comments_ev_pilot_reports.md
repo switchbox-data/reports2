@@ -2,7 +2,7 @@
 source_file: mdopc_2024_ev_filing.pdf
 citekey: mdopc_Docket9478Comments_2024
 zotero_item: "K45ZAS5I"
-public_url: https://drive.google.com/file/d/1AbsoITOkUVYgDKMEwv71yy0mnvQVjYop/view
+public_url: https://www.documentcloud.org/documents/28990556-docket-9478-comments-of-the-maryland-office-of-peoples-counsel-on-the-semi-annual-and-final-ev-pilot-reports/
 short_url: https://pub.switch.box/mdopc_Docket9478Comments_2024
 source_url: https://opc.maryland.gov/Portals/0/Files/Publications/Reports/OPC%20EV%20filing%205-2-24.pdf
 md5: "e58fce30e4bc07454c42072933d3b840"

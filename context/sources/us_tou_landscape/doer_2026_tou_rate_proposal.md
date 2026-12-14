@@ -2,7 +2,7 @@
 source_file: doer_2026-04_tou_rate_proposal_exhibit_a.pdf
 citekey: doer_Docket2662Exhibit_2026
 zotero_item: "RS28GCWV"
-public_url: https://drive.google.com/file/d/1IOqEK-eeYY4QfAPZsapJVcrYvtls6BTm/view
+public_url: https://www.documentcloud.org/documents/28990508-docket-26-62-exhibit-a-time-of-use-rate-proposal/
 short_url: https://pub.switch.box/doer_Docket2662Exhibit_2026
 source_url: https://www.mass.gov/doc/doers-time-of-use-rate-proposal/download
 md5: "ac7c0d9514b2d0832f23e9169bb2e083"

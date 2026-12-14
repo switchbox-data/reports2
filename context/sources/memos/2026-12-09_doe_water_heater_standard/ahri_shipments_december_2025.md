@@ -2,7 +2,7 @@
 source_file: ahri_december2025_statistical_release.pdf
 citekey: ahri_AHRIReleasesDecember_2026
 zotero_item: "ZCFHEMP8"
-public_url: https://drive.google.com/file/d/1DZ39VHV6Lulk3nhYP1aPG57-BJdoBoQN/view
+public_url: https://www.documentcloud.org/documents/28990402-ahri-releases-december-2025-us-heating-and-cooling-equipment-shipment-data/
 short_url: https://pub.switch.box/ahri_AHRIReleasesDecember_2026
 source_url: https://www.ahrinet.org/sites/default/files/2026-02/December2025StatisticalRelease.pdf
 md5: "2964659f6f49581919b1b0ac499cb3da"

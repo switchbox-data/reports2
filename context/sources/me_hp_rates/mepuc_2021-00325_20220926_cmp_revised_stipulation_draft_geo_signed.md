@@ -2,7 +2,7 @@
 source_file: mepuc_2021-00325_20220926_2022_09_22_cmp_revised_stipulation_draft_geo_signed.pdf
 citekey: cmp_Docket202100325Revised_2022
 zotero_item: "6FJAQXF7"
-public_url: https://drive.google.com/file/d/1VmN5D-LTpPaLGVnUxin4bbVKhi6slWn3/view
+public_url: https://www.documentcloud.org/documents/28990479-docket-2021-00325-revised-stipulation-on-cmp-issues/
 short_url: https://pub.switch.box/cmp_Docket202100325Revised_2022
 docket: 2021-00325
 utility: Central Maine Power

@@ -2,7 +2,7 @@
 source_file: cpuc_joint_iou_ev_load_cost_report_2023data.pdf
 citekey: sce_DocketR2312008Joint_2024
 zotero_item: "2GRUK67D"
-public_url: https://drive.google.com/file/d/1X2B6QH4SVBwAO-6B7bRpnd-htNGi5SBi/view
+public_url: https://www.documentcloud.org/documents/28990651-docket-r23-12-008-joint-iou-electric-vehicle-load-research-and-charging-infrastructure-cost-report-2023-data/
 short_url: https://pub.switch.box/sce_DocketR2312008Joint_2024
 source_url: https://docs.cpuc.ca.gov/PublishedDocs/Efile/G000/M529/K073/529073552.PDF
 md5: "68edd72fc35d9d20106991f13a1dff04"

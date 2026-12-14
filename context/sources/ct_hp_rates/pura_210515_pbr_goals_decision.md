@@ -2,7 +2,7 @@
 source_file: 210515-042623.pdf
 citekey: pura_Docket210515Decision_2023
 zotero_item: "PIVUMW3H"
-public_url: https://drive.google.com/file/d/1gSGGAJOg5IWWmERa28ofO6IsVVIIV9Pr/view
+public_url: https://www.documentcloud.org/documents/28990637-docket-21-05-15-decision-on-regulatory-goals-foundational-considerations-and-priority-outcomes-for-performance-based-regulation/
 short_url: https://pub.switch.box/pura_Docket210515Decision_2023
 source_url: https://www.dpuc.state.ct.us/dockhistpost2000.nsf/8e6fc37a54110e3e852576190052b64d/b9fe7d37d6e33e8d85258db7005dd3b6/$FILE/210515-042623.pdf
 md5: "59aebb9808e108215c5f08d235b6202e"

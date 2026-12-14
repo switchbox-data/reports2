@@ -2,7 +2,7 @@
 source_file: "Velez - Direct Testimony of Juan-Pablo Velez.pdf"
 citekey: velez_Docket260510Direct_2026
 zotero_item: "B5MPM9JR"
-public_url: https://drive.google.com/file/d/1wDVlB1LXtOW9aKWEuLQRajV6r1vK8LqV/view
+public_url: https://www.documentcloud.org/documents/28990671-docket-26-05-10-direct-testimony-of-juan-pablo-velez/
 short_url: https://pub.switch.box/velez_Docket260510Direct_2026
 md5: "33ee08d5970555b5b4723f4cb5af44b6"
 validated: 2026-10-29

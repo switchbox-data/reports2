@@ -2,7 +2,7 @@
 source_file: mepuc_2021-00325_20221018_bhd_ratebook_2022_ev_battery_storage_heating_filed_10_18_2022_clean.pdf
 citekey: bhdmpd_Docket202100325Bangor_2022
 zotero_item: "NWK42WRZ"
-public_url: https://drive.google.com/file/d/1-5rej0ggYsnzLe7rAceZMd9yAG8DaU9q/view
+public_url: https://www.documentcloud.org/documents/28990425-docket-2021-00325-bangor-hydro-district-ratebook-2022-for-ev-battery-storage-and-heating-rates/
 short_url: https://pub.switch.box/bhdmpd_Docket202100325Bangor_2022
 docket: 2021-00325
 utility: Versant Power

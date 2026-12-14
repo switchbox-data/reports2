@@ -2,7 +2,7 @@
 source_file: mdpuc_337071_staff_initial_brief.pdf
 citekey: mdpscstaff_Docket9888Brief_2026
 zotero_item: "Z35JKWBP"
-public_url: https://drive.google.com/file/d/19vWarJG2JT-y3SElXGPzLTO3Dc2b9w3K/view
+public_url: https://www.documentcloud.org/documents/28990564-docket-9888-brief-of-the-staff-of-the-public-service-commission-of-maryland/
 short_url: https://pub.switch.box/mdpscstaff_Docket9888Brief_2026
 source_url: https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/337071/0
 md5: "e0d14e44f71c775a2d1ed13a950605e1"

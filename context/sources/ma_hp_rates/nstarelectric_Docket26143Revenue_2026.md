@@ -2,7 +2,7 @@
 source_file: nstar_dpu_26-143_20261030_rdaf_initial_filing.pdf
 citekey: nstarelectric_Docket26143Revenue_2026
 zotero_item: "VVNFC4CA"
-public_url: https://drive.google.com/file/d/1pKFbTfACqxCAei9zrPnayCSSxoa44Whz/view
+public_url: https://www.documentcloud.org/documents/28990601-docket-26-143-revenue-decoupling-adjustment-factor-filing-for-effect-january-1-2027/
 short_url: https://pub.switch.box/nstarelectric_Docket26143Revenue_2026
 source_url: https://fileservice.eea.comacloud.net/V3.1.0/FileService.Api/file/afeidfijj?dxL3hzOUwQI92goeCYipDzYOTJIXb74KK+K98p2SnvmPcSxI+blU344Khxm+qpOeg0hKFj9M9l/xQR8+/8GqPvdGgrFe6XR6ngIfa80wd3rxFD8G4j981M2Rna9aVTXA
 md5: "cc28b3e44312d17724e3a510a4d6981a"

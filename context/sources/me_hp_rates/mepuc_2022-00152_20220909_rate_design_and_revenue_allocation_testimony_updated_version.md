@@ -2,7 +2,7 @@
 source_file: mepuc_2022-00152_20220909_2022_09_09_rate_design_and_revenue_allocation_testimony_updated_version.pdf
 citekey: marini_Docket202200152Rate_2022
 zotero_item: "AKZTBXKU"
-public_url: https://drive.google.com/file/d/1gMNm-b5RDYT1SOOPWCkObIZcV63T5fR-/view
+public_url: https://www.documentcloud.org/documents/28990555-docket-2022-00152-rate-design-and-revenue-allocation-testimony-updated-to-reflect-812023-rate-effective-date/
 short_url: https://pub.switch.box/marini_Docket202200152Rate_2022
 docket: 2022-00152
 utility: Central Maine Power

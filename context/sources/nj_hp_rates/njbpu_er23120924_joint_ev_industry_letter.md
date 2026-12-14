@@ -2,7 +2,7 @@
 source_file: njbpu_er23120924_joint_ev_industry_letter.pdf
 citekey: ea_DocketER23120924Joint_2025
 zotero_item: "TS8G9M9C"
-public_url: https://drive.google.com/file/d/1gROK_TAshOyDXDfVkGOUnoVLetvBroCf/view
+public_url: https://www.documentcloud.org/documents/28990513-docket-er23120924-joint-industry-letter-requesting-optionality-for-dcfc-volumetric-rate/
 short_url: https://pub.switch.box/ea_DocketER23120924Joint_2025
 source_url: https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1371846
 md5: "5ae08d99553d2bb1767eb147756ab15b"

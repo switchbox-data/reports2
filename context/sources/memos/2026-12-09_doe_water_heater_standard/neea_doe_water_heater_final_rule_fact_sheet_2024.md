@@ -2,7 +2,7 @@
 source_file: neea_hws_doe_hpwh_infosheet_distributor_2024-11.pdf
 citekey: neea_DepartmentEnergyResidential_2024
 zotero_item: "P9X695RD"
-public_url: https://drive.google.com/file/d/1Mh12dN9CPLtirLnoWV5QuJrlMx-xkCuw/view
+public_url: https://www.documentcloud.org/documents/28990582-department-of-energy-residential-water-heater-final-rule/
 short_url: https://pub.switch.box/neea_DepartmentEnergyResidential_2024
 source_url: https://hotwatersolutionsnw.org/wp-content/uploads/2024/11/HWS-DOE-HPWH-InfoSheet-Distributor-1124-DIGITAL-1.pdf
 md5: "d4286c025cb23b32c4ac488410f77b85"

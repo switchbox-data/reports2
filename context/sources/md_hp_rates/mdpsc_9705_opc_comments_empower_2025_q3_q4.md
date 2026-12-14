@@ -2,7 +2,7 @@
 source_file: opc_comments.pdf
 citekey: mdopc_Docket9705Comments_2026
 zotero_item: 5N49MHRN
-public_url: https://drive.google.com/file/d/11zy_1XQFeag3kigQBsulgEPbMe4siTVN/view
+public_url: https://www.documentcloud.org/documents/28990557-docket-9705-comments-on-empower-maryland-2025-q3-q4-semi-annual-reports/
 short_url: https://pub.switch.box/mdopc_Docket9705Comments_2026
 source_url: https://opc.maryland.gov/Portals/0/Files/Publications/20260415%20-%20OPC%20Comments%20on%20Q3-Q4%20Semi-Annual%20Reports%20-%20CN%209705.pdf
 md5: "9d26c980488c3614e383cf529afd201c"

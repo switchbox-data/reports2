@@ -2,7 +2,7 @@
 source_file: doer_2025-05-19_tou_expert_presentations.pdf
 citekey: doer_TimeUseRates_2025
 zotero_item: "UQZMUADZ"
-public_url: https://drive.google.com/file/d/127wUVuD7__uJu7M6z8M9vqkWWCOVJuhj/view
+public_url: https://www.documentcloud.org/documents/28990509-time-of-use-rates-expert-presentation-series/
 short_url: https://pub.switch.box/doer_TimeUseRates_2025
 source_url: https://www.mass.gov/doc/topic-1-time-of-use-rate-design-expert-presentations/download
 md5: "bd82fc78b6aa09f6da11a3c41e70c13d"

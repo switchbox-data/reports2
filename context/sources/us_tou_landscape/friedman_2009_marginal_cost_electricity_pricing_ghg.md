@@ -2,7 +2,7 @@
 source_file: friedman_2010_marginal_cost_pricing_tou_gspp_wp.pdf
 citekey: friedman_ImportanceMarginalCost_2009
 zotero_item: "Q9JR6GKV"
-public_url: https://drive.google.com/file/d/1FZYPtKneGiSlvRl_rtsjTZ61Yb0Tw4up/view
+public_url: https://www.documentcloud.org/documents/28990536-the-importance-of-marginal-cost-electricity-pricing-to-the-success-of-greenhouse-gas-reduction-programs/
 short_url: https://pub.switch.box/friedman_ImportanceMarginalCost_2009
 source_url: https://gspp.berkeley.edu/archived/files/research/pdf/ssrn-id1562102.pdf
 md5: "1ec5b876e0b660932ddd1c79cd5ac72d"

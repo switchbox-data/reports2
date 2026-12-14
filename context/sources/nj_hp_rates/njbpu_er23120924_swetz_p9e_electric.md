@@ -2,7 +2,7 @@
 source_file: njbpu_er23120924_swetz_p9e_electric.pdf
 citekey: swetz_DocketER23120924Direct_2023
 zotero_item: "5G6AEJZZ"
-public_url: https://drive.google.com/file/d/1p2p2p-ynqPZMbPjfC6xWHJJpHwqrleJG/view
+public_url: https://www.documentcloud.org/documents/28990657-docket-er23120924-direct-testimony-of-stephen-swetz-p-9e-electric-cost-of-service-and-rate-design/
 short_url: https://pub.switch.box/swetz_DocketER23120924Direct_2023
 source_url: https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1324632
 md5: "569b9eab8f725eb8f76c3ec62f0d3086"

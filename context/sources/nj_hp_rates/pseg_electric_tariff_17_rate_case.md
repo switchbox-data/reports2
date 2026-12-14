@@ -2,7 +2,7 @@
 source_file: pseg_electric_tariff_17_rate_case.pdf
 citekey: pseg_DocketER23120924Electric_2024
 zotero_item: "EJMB885I"
-public_url: https://drive.google.com/file/d/15CqtqsOBVcaIZLwwkWRuUVnXwBVU4W2S/view
+public_url: https://www.documentcloud.org/documents/28990625-docket-er23120924-electric-tariff-bpunj-no-17-post-rate-case-effective-october-15-2024/
 short_url: https://pub.switch.box/pseg_DocketER23120924Electric_2024
 source_url: https://nj.pseg.com/-/media/pseg/public-site/documents/electric-prior-tariffs/electric-tariff-17-20241015.ashx
 md5: "a83983e25d4f0bd76e1705568925cebc"

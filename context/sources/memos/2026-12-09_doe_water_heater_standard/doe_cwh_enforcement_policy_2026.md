@@ -2,7 +2,7 @@
 source_file: doe_cwh_enforcement_policy_2026-05.pdf
 citekey: doe_EnforcementPolicyStatement_2026
 zotero_item: "3XCDQF4R"
-public_url: https://drive.google.com/file/d/1kwxhvTiZE-dE8PYpiexJS3OKas1HFwtu/view
+public_url: https://www.documentcloud.org/documents/28990504-enforcement-policy-statement-commercial-water-heaters/
 short_url: https://pub.switch.box/doe_EnforcementPolicyStatement_2026
 source_url: https://www.energy.gov/sites/default/files/2026-05/2026%20CWH%20Enforcement%20Policy%20-%205.04.2026%20clarifications.pdf
 md5: "9769ba04e8e8862eb4945da7254df099"

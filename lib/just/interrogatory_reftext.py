@@ -369,7 +369,7 @@ def ref_caption(ref: str) -> str:
     assert lo is not None and hi is not None
     if lo == hi:
         return f"Velez Direct, printed p. {page}, line {lo}"
-    return f"Velez Direct, printed p. {page}, lines {lo}–{hi}"  # noqa: RUF001
+    return f"Velez Direct, printed p. {page}, lines {lo}–{hi}"
 
 
 def _referenced_testimony_inner(extract_path: Path, refs: list[str]) -> str:

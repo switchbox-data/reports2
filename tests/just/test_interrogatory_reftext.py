@@ -20,7 +20,7 @@ VELEZ = REPO / "context/sources/ct_hp_rates/pura_260510_direct_testimony_clf_vel
 
 
 def test_ref_caption() -> None:
-    assert ref_caption("6:11-23") == "Velez Direct, printed p. 6, lines 11–23"  # noqa: RUF001
+    assert ref_caption("6:11-23") == "Velez Direct, printed p. 6, lines 11–23"
     assert ref_caption("83:n75") == "Velez Direct, printed p. 83, footnote 75"
 
 
@@ -48,7 +48,7 @@ def test_insert_referenced_testimony_block() -> None:
 a. Confirm something."""
     out = insert_referenced_testimony_block(question, VELEZ)
     assert "::: {.referenced-testimony}" in out
-    assert "**Velez Direct, printed p. 27, lines 3–8**" in out  # noqa: RUF001
+    assert "**Velez Direct, printed p. 27, lines 3–8**" in out
     assert "testimony-passage" not in out
     assert "custom-style" not in out
     assert "27:3\u2003\u2003" in out

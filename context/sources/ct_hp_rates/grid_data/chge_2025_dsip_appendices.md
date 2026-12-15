@@ -2,7 +2,7 @@
 source_file: cenhud_dsip_appendices.pdf
 citekey: chge_2025DistributedSystem_2025
 zotero_item: "UEKBQHBX"
-public_url: https://drive.google.com/file/d/1--hvF4B6RN5OyRFLQMn5Va3ZVn1bhRd6/view
+public_url: https://www.documentcloud.org/documents/28990441-2025-distributed-system-implementation-plan-appendices/
 short_url: https://pub.switch.box/chge_2025DistributedSystem_2025
 source_url: https://jointutilitiesofny.org/sites/default/files/2025%20Central%20Hudson%20DSIP%20Appendices.pdf
 md5: "96178721efe92344474d2abb206ae158"

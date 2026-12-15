@@ -2,7 +2,7 @@
 source_file: mepuc_2026-00248_20260904_2025_12_05_dsa_final_report_et_and_hp_rates.pdf
 citekey: dsa_Docket202200152Impact_2025
 zotero_item: "9X32UE5T"
-public_url: https://drive.google.com/file/d/1YGhnisgPaRKecEBl8RLNphdpp4b9GO3Q/view
+public_url: https://www.documentcloud.org/documents/28990510-docket-2022-00152-impact-evaluation-of-central-maine-powers-electric-technology-and-seasonal-heat-pump-delivery-rates-final-report/
 short_url: https://pub.switch.box/dsa_Docket202200152Impact_2025
 docket: 2022-00152
 utility: Central Maine Power

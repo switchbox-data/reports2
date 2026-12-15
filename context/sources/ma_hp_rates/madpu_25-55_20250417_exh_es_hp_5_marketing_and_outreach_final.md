@@ -2,7 +2,7 @@
 source_file: madpu_25-55_20250417_nstar_electric_compa_exh_es_hp_5_marketing_and_outreach_final.pdf
 citekey: nstarelectric_Docket2555Residential_2025
 zotero_item: "9WQI6F2H"
-public_url: https://drive.google.com/file/d/1y7M0kRkkd3YWe2MBwyCFZVLmoDu0rMBh/view
+public_url: https://www.documentcloud.org/documents/28990598-docket-25-55-residential-heat-pump-rate-implementation-plan-exhibit-es-hp-5/
 short_url: https://pub.switch.box/nstarelectric_Docket2555Residential_2025
 docket: 25-55
 utility: Eversource (NSTAR Electric)

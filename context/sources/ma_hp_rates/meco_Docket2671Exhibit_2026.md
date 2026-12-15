@@ -2,7 +2,7 @@
 source_file: meco_mdpu_1640_tsca_clean_11.01_dpu26-71_exh8.pdf
 citekey: meco_Docket2671Exhibit_2026
 zotero_item: "4ADIJHS7"
-public_url: https://drive.google.com/file/d/18AiePpY3Bv3mtgrG91huQtmlajfg63W-/view
+public_url: https://www.documentcloud.org/documents/28990570-docket-26-71-exhibit-8-transmission-service-cost-adjustment-provision-mdpu-no-1640/
 short_url: https://pub.switch.box/meco_Docket2671Exhibit_2026
 source_url: https://fileservice.eea.comacloud.net/V3.1.0/FileService.Api/file//afbggadgj?eCBpRXFMNTpFJI6A3tpXXmsLVPSl7NdqNUTTiLCXtaiPcSxI+blU344Khxm+qpOeg0hKFj9M9l/xQR8+/8GqPvdGgrFe6XR6ngIfa80wd3rxFD8G4j981M2Rna9aVTXA
 md5: "062e7a0cd0451d529dd75df60bde9039"

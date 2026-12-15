@@ -2,7 +2,7 @@
 source_file: e3_bge_ids_ira_addendum_2023.pdf
 citekey: e3_AddendumBGEIntegrated_2023
 zotero_item: "R3EWCZZB"
-public_url: https://drive.google.com/file/d/1JjVGaH8CMsbA4wEoC1KBtY6ZP2rBYdmN/view
+public_url: https://www.documentcloud.org/documents/28990511-addendum-bge-integrated-decarbonization-strategy-inflation-reduction-act-update/
 short_url: https://pub.switch.box/e3_AddendumBGEIntegrated_2023
 source_url: https://www.ethree.com/wp-content/uploads/2023/07/E3-BGE-Addendum-IRA-Update.pdf
 md5: "cd89f13397afa5353c45e0a9f2bb9d4a"

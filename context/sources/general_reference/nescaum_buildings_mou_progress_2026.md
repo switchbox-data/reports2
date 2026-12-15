@@ -2,7 +2,7 @@
 source_file: progress_2026.pdf
 citekey: nescaum_FirstReportProgress_2026
 zotero_item: "R45NTGEU"
-public_url: https://drive.google.com/file/d/1lGeeoCifLunHibGj00uif9YOtG_igIWn/view
+public_url: https://www.documentcloud.org/documents/28990584-first-report-on-progress-under-the-multistate-mou-accelerating-the-transition-to-zero-emission-residential-buildings/
 short_url: https://pub.switch.box/nescaum_FirstReportProgress_2026
 source_url: https://www.nescaum.org/documents/2026-Progress-Report---Zero-Emission-Residential-Buildings-MOU.pdf
 md5: "af11d3cc0fc7b8e8dc6a3706e1f014b7"

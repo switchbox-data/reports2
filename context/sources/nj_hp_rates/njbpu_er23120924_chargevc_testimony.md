@@ -2,7 +2,7 @@
 source_file: njbpu_er23120924_chargevc_testimony.pdf
 citekey: cev_DocketER23120924Public_2024
 zotero_item: "VHRS9BU8"
-public_url: https://drive.google.com/file/d/16QamU53Rf4GshbmECz8HOz0sFyAIkwsU/view
+public_url: https://www.documentcloud.org/documents/28990440-docket-er23120924-public-comments-of-chargevc-nj-on-tou-rate-filing/
 short_url: https://pub.switch.box/cev_DocketER23120924Public_2024
 source_url: https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1342087
 md5: "25902b8611efc773d96a4609d696d1ea"

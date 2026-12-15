@@ -2,7 +2,7 @@
 source_file: brattle_2019_survey_residential_tou_rates.pdf
 citekey: faruqui_SurveyResidentialTimeofUse_2019
 zotero_item: "D6BMVUGF"
-public_url: https://drive.google.com/file/d/1lhZiYWE4K5ovQNmxxbu8lnHgQTcoRDKx/view
+public_url: https://www.documentcloud.org/documents/28990524-a-survey-of-residential-time-of-use-tou-rates/
 short_url: https://pub.switch.box/faruqui_SurveyResidentialTimeofUse_2019
 source_url: https://www.brattle.com/wp-content/uploads/2021/05/17904_a_survey_of_residential_time-of-use_tou_rates.pdf
 md5: "0e38117d900bb7db48f8d7ca69699d70"

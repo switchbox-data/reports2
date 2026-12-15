@@ -2,7 +2,7 @@
 source_file: vtpuc_2025_act55_report_ev_rates.pdf
 citekey: vtpuc_Act552025_2025
 zotero_item: "WS7NRMK2"
-public_url: https://drive.google.com/file/d/1LzZ3kxT6R8fGcJDniMITM_q0o6pwTcmu/view
+public_url: https://www.documentcloud.org/documents/28990675-act-55-2025-report-on-electric-rates-for-electric-vehicles/
 short_url: https://pub.switch.box/vtpuc_Act552025_2025
 source_url: http://legislature.vermont.gov/Documents/2026/Workgroups/House%20Energy%20and%20Digital/Reports%20and%20Resources/W~Public%20Utility%20Commission~Act%2055-%202025%20Report%20on%20Electric%20Rates%20for%20Electric%20Vehicles~1-15-2025.pdf
 md5: "79d54291ff36e2e1d5fb69d88dd3cd23"

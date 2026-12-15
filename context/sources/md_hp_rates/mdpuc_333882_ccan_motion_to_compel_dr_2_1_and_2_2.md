@@ -2,7 +2,7 @@
 source_file: 9888 - Second Motion To Compel.pdf
 citekey: ccan_Docket9888Motion_2026a
 zotero_item: "BX3JUFZG"
-public_url: https://drive.google.com/file/d/1ijXi_pvvmqpanyb2pAMJYRabYqZLWBRF/view
+public_url: https://www.documentcloud.org/documents/28990439-docket-9888-motion-to-compel-bges-response-to-ccan-data-request-nos-2-1-and-2-2/
 short_url: https://pub.switch.box/ccan_Docket9888Motion_2026a
 source_url: https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/333882/0
 md5: "1e8454401d322f5e2c0592799bba9dbe"

@@ -2,7 +2,7 @@
 source_file: njbpu_er23120924_electrify_america_exceptions.pdf
 citekey: ea_DocketER23120924Exceptions_2024
 zotero_item: "G4KEQPV9"
-public_url: https://drive.google.com/file/d/1IJF6HplHxoUNIkDTtL3DgK-lG4C57frS/view
+public_url: https://www.documentcloud.org/documents/28990512-docket-er23120924-exceptions-and-comments-of-electrify-america-to-the-initial-decision/
 short_url: https://pub.switch.box/ea_DocketER23120924Exceptions_2024
 source_url: https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1359740
 md5: "7035529123c06c3a7c41d012adfbd646"

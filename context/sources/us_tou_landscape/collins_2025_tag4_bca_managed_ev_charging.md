@@ -2,7 +2,7 @@
 source_file: lbnl_2025_tag_bca_managed_ev_charging_slides.pdf
 citekey: collins_BenefitCostAnalysisManaged_2025
 zotero_item: "6AQTF5CI"
-public_url: https://drive.google.com/file/d/1ZD3TE67Y-Bozq86Qs33mYaqoR7mbONux/view
+public_url: https://www.documentcloud.org/documents/28990482-benefit-cost-analysis-for-managed-electric-vehicle-charging-best-practices-guide/
 short_url: https://pub.switch.box/collins_BenefitCostAnalysisManaged_2025
 source_url: https://eta-publications.lbl.gov/sites/default/files/2025-09/tag_meeting_bca_for_managed_ev_charging_sept_25_2025_final.pdf
 md5: "b2dbd1d54485a956c3c52cde8e827f21"

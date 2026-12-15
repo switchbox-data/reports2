@@ -2,7 +2,7 @@
 source_file: aceee_demand_flexibility_of_water_heaters_2023-08.pdf
 citekey: aceee_DemandFlexibilityWater_2023
 zotero_item: "HABT9KCG"
-public_url: https://drive.google.com/file/d/1oFPPnCevppKzXRdrIfJc735N-QieuVJ-/view
+public_url: https://www.documentcloud.org/documents/28990396-demand-flexibility-of-water-heaters/
 short_url: https://pub.switch.box/aceee_DemandFlexibilityWater_2023
 source_url: https://www.aceee.org/sites/default/files/pdfs/demand_flexibility_of_water_heaters_-_encrypt.pdf
 md5: "e444c6754664e003c904947474a709d6"

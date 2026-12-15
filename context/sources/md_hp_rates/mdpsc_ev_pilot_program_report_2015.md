@@ -2,7 +2,7 @@
 source_file: /tmp/ev/evpilot.pdf
 citekey: mdpsc_ElectricVehiclePilot_2015
 zotero_item: "A9G9FMHI"
-public_url: https://drive.google.com/file/d/1TePGsD-D9NoLa0KUV_JKj0wwkisfD-Wy/view
+public_url: https://www.documentcloud.org/documents/28990563-electric-vehicle-pilot-program-report/
 short_url: https://pub.switch.box/mdpsc_ElectricVehiclePilot_2015
 source_url: https://psc.maryland.gov/wp-content/uploads/2015-Electric-Vehicle-Pilot-Program-Report-.pdf
 md5: "d66c22c074e5b80f924e2a3ee0e2a238"

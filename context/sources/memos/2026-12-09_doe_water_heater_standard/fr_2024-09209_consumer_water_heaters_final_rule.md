@@ -2,7 +2,7 @@
 source_file: FR-2024-05-06_2024-09209_consumer_water_heaters_final_rule.pdf
 citekey: doe_EnergyConservationProgram_2024
 zotero_item: "AUR6GUDU"
-public_url: https://drive.google.com/file/d/1tquHYvUNhZYL9UFJ1c1BXIMXThUlnkJb/view
+public_url: https://www.documentcloud.org/documents/28990498-energy-conservation-program-energy-conservation-standards-for-consumer-water-heaters/
 short_url: https://pub.switch.box/doe_EnergyConservationProgram_2024
 source_url: https://www.govinfo.gov/content/pkg/FR-2024-05-06/pdf/2024-09209.pdf
 md5: "fbc447fca93a0b40c1efce439da23976"

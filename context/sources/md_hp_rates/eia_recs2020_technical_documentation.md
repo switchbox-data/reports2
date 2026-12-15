@@ -2,7 +2,7 @@
 source_file: recs2020_methodology_report.pdf
 citekey: eia_2020ResidentialEnergy_2023
 zotero_item: "MJAJP27J"
-public_url: https://drive.google.com/file/d/1N9aVIQ3rgk2uXYxA6S3loB0_8hed1A21/view
+public_url: https://www.documentcloud.org/documents/28990516-2020-residential-energy-consumption-survey-household-characteristics-technical-documentation-summary/
 short_url: https://pub.switch.box/eia_2020ResidentialEnergy_2023
 source_url: https://www.eia.gov/consumption/residential/data/2020/pdf/2020%20RECS_Methodology%20Report.pdf
 md5: "38fb930dfc569d65f7ef4e8bc47c868f"

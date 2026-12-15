@@ -2,7 +2,7 @@
 source_file: FR-2026-07-07_2026-13674_process_rule_nopr.pdf
 citekey: doe_EnergyConservationProgram_2026a
 zotero_item: "NEHGQR4J"
-public_url: https://drive.google.com/file/d/13f4zKZz0w4I2oN79MkMQTo25JEMbl45I/view
+public_url: https://www.documentcloud.org/documents/28990503-energy-conservation-program-procedures-interpretations-and-policies-for-consideration-of-new-or-revised-energy-conservation-standards-and-test-procedures-for-consumer-products-and-certain-commercialindustrial-equipment/
 short_url: https://pub.switch.box/doe_EnergyConservationProgram_2026a
 source_url: https://www.govinfo.gov/content/pkg/FR-2026-07-07/pdf/2026-13674.pdf
 md5: "5c89505b9938d0c6f5d86b65e0b65ca1"

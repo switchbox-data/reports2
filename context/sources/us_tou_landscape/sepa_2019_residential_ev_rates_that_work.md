@@ -2,7 +2,7 @@
 source_file: sepa_2019_residential_ev_tvr_that_work.pdf
 citekey: sepa_ResidentialElectricVehicle_2019
 zotero_item: "FSFZT3KI"
-public_url: https://drive.google.com/file/d/1xeIPwS_h7CtHmu0QhoaU-kGRO7nPVxe3/view
+public_url: https://www.documentcloud.org/documents/28990655-residential-electric-vehicle-rates-that-work-attributes-that-increase-enrollment/
 short_url: https://pub.switch.box/sepa_ResidentialElectricVehicle_2019
 source_url: https://sepapower.org/resource/residential-electric-vehicle-time-varying-rates-that-work-attributes-that-increase-enrollment/
 md5: "438c0075b15692d3a70e29af9200df96"

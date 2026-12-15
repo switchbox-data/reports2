@@ -2,7 +2,7 @@
 source_file: CN9888_Karas_HTY_RebuttalTestimony_Final_wExh__1_.pdf
 citekey: karas_Docket9888Prepared_2026
 zotero_item: "QDCWUHSK"
-public_url: https://drive.google.com/file/d/1tUfkgEY9QpvVwv7h5u5ol4Fqx4MJ9733/view
+public_url: https://www.documentcloud.org/documents/28990547-docket-9888-prepared-rebuttal-testimony-of-jennifer-a-karas/
 short_url: https://pub.switch.box/karas_Docket9888Prepared_2026
 md5: "6edcbba35c54bfd15bcfcc30c566653e"
 validated: 2026-10-28

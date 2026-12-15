@@ -2,7 +2,7 @@
 source_file: "24-12-01_OCC_Hopkins_deLeon_Future_of_Gas.pdf"
 citekey: hopkins_Docket241201Direct_2025
 zotero_item: "62XMXHM8"
-public_url: https://drive.google.com/file/d/1yHPesvWE6gPShabcjN8sdbMmxmDXErEG/view
+public_url: https://www.documentcloud.org/documents/28990538-docket-24-12-01-direct-testimony-of-dr-asa-s-hopkins-and-dr-sol-deleon/
 short_url: https://pub.switch.box/hopkins_Docket241201Direct_2025
 md5: "0cf82eece1e48d4907c1a07ea495f797"
 validated: 2026-11-10

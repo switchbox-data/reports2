@@ -2,7 +2,7 @@
 source_file: clp_260103_rates_filing_att1_exhibits_1-13.pdf
 citekey: clp_Docket260103Rates_2026
 zotero_item: "EZBE2N49"
-public_url: https://drive.google.com/file/d/19WAJyyF8jkETZqCB3XFPopxxSRviK25i/view
+public_url: https://www.documentcloud.org/documents/28990462-docket-26-01-03-rates-testimony-attachment-1-exhibits-1-13/
 short_url: https://pub.switch.box/clp_Docket260103Rates_2026
 md5: "f5601ec2af3f9a56012a98a73d98d793"
 validated: 2026-11-16

@@ -2,7 +2,7 @@
 source_file: lbnl_2024_state_of_demand_flexibility_programs_rates.pdf
 citekey: murphy_StateDemandFlexibility_2024
 zotero_item: "UWDUPR3I"
-public_url: https://drive.google.com/file/d/1Pktn2MXFCqc6-kodY5-jH2jZkqpJ32NJ/view
+public_url: https://www.documentcloud.org/documents/28990577-the-state-of-demand-flexibility-programs-and-rates/
 short_url: https://pub.switch.box/murphy_StateDemandFlexibility_2024
 source_url: https://eta-publications.lbl.gov/sites/default/files/df_programs_and_rates_draft_final_20240814.pdf
 md5: "31b7b34c63f9ae4f7b4b3b8d3c05e808"

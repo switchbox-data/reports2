@@ -2,7 +2,7 @@
 source_file: eversource_250808_annual_filing_cover_and_directory.pdf
 citekey: clp_Docket250808NonWires_2025
 zotero_item: "XTKPCARQ"
-public_url: https://drive.google.com/file/d/1SVKHpC7iDp1LOu6ynhxQwQQpFnmC9idX/view
+public_url: https://www.documentcloud.org/documents/28990461-docket-25-08-08-non-wires-solutions-process-cycle-1-annual-data-filing-annual-grid-needs-filing-and-initial-quarterly-screening-results/
 short_url: https://pub.switch.box/clp_Docket250808NonWires_2025
 md5: "41a192c5a1ecd00645bcf094ba804cf1"
 validated: 2026-12-09

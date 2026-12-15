@@ -2,7 +2,7 @@
 source_file: energystar_v5_water_heaters_final_cover_memo.pdf
 citekey: epa_LetterAnnouncingFinal_2022
 zotero_item: "CZVCP8ZM"
-public_url: https://drive.google.com/file/d/1sP_vJbqE9BQq6xp565Em77_PeEgfeGgg/view
+public_url: https://www.documentcloud.org/documents/28990519-letter-announcing-the-final-version-50-energy-star-water-heater-specification/
 short_url: https://pub.switch.box/epa_LetterAnnouncingFinal_2022
 source_url: https://www.energystar.gov/sites/default/files/asset/document/ENERGY%20STAR%20Version%205.0%20Water%20Heaters%20Final%20Specification%20Cover%20Memo%20Final_0.pdf
 md5: "1aa3d651bd4809b00dd9944889c7183e"

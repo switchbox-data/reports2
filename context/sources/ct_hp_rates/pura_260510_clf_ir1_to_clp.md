@@ -2,7 +2,7 @@
 source_file: pura_260510_clf_ir1_to_clp.pdf
 citekey: clf_Docket260510Conservation_2026
 zotero_item: "CBP7BUPB"
-public_url: https://drive.google.com/file/d/1KObXzsW9XUKJ6lPbIVWKVy2smDlCialU/view
+public_url: https://www.documentcloud.org/documents/28990451-docket-26-05-10-conservation-law-foundations-first-set-of-interrogatories/
 short_url: https://pub.switch.box/clf_Docket260510Conservation_2026
 source_url: https://www.dpuc.state.ct.us/dockcurr.nsf/8e6fc37a54110e3e852576190052b64d/9355ca2fd357493085258e52007bbba6/$FILE/2026.08.13_PURA%20Docket%2026-05-10%20-%20CLF%20Interrogatories%20Set%201.pdf
 md5: "ff2dac4fb04eb868fb86de643575f7e8"

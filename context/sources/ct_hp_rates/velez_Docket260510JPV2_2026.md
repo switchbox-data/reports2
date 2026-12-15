@@ -2,7 +2,7 @@
 source_file: JPV-2.pdf
 citekey: velez_Docket260510JPV2_2026
 zotero_item: "7TKFRDEI"
-public_url: https://drive.google.com/file/d/1czW4uIE1dXGjuhz7SCTKGWJbdfKit_KJ/view
+public_url: https://www.documentcloud.org/documents/28990672-docket-26-05-10-jpv-2-data-sources-and-methodology/
 short_url: https://pub.switch.box/velez_Docket260510JPV2_2026
 source_url: https://www.dpuc.state.ct.us/DOCKCURR.NSF/5f3a36a996853741852588c600420c24/770ec45974af3d5a85258e97006011c7?OpenDocument
 md5: "ed0707f1764199f4ec76bacc4a126511"

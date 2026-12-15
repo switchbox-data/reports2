@@ -2,7 +2,7 @@
 source_file: njbpu_ER23030144_20230316_jcpl_2023_base_rate_verified_petition_with_direct_testimony_and_schedules.pdf
 citekey: jcpl_DocketER23030144Verified_2023
 zotero_item: "9I4RMHRH"
-public_url: https://drive.google.com/file/d/18jcI3mGEyYl2qX7LHzTldtezpDWuzVqx/view
+public_url: https://www.documentcloud.org/documents/28990543-docket-er23030144-verified-petition-with-direct-testimony-and-schedules-2023-base-rate-filing/
 short_url: https://pub.switch.box/jcpl_DocketER23030144Verified_2023
 docket: ER23030144
 utility: JCP&L

@@ -2,7 +2,7 @@
 source_file: pura_260510_clf_sc_ir2_to_clp.pdf
 citekey: clf_Docket260510Conservation_2026a
 zotero_item: "3PKT228E"
-public_url: https://drive.google.com/file/d/1OTUP1qwHw-Gan9RYFXTQnQifmJrYZgeI/view
+public_url: https://www.documentcloud.org/documents/28990452-docket-26-05-10-conservation-law-foundation-and-sierra-clubs-second-set-of-interrogatories/
 short_url: https://pub.switch.box/clf_Docket260510Conservation_2026a
 source_url: https://www.dpuc.state.ct.us/dockcurr.nsf/8e6fc37a54110e3e852576190052b64d/42f05f4ca117f6be85258e640042e874/$FILE/26-05-10%20CLF%20Sierra%20Club%20Interrogatories%20Set%202.pdf
 md5: "871aff176c7b5003d22097865304a0fb"

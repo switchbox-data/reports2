@@ -2,7 +2,7 @@
 source_file: appa_moving_ahead_tou_rates.pdf
 citekey: zummo_MovingAheadTime_2020
 zotero_item: "3UREVTRM"
-public_url: https://drive.google.com/file/d/107WDBLJcwUXSSI8ZRviqE_DT6aPE1dPs/view
+public_url: https://www.documentcloud.org/documents/28990678-moving-ahead-with-time-of-use-rates/
 short_url: https://pub.switch.box/zummo_MovingAheadTime_2020
 source_url: https://www.publicpower.org/system/files/documents/Moving-Ahead-Time-of-Use-Rates.pdf
 md5: "2341c8947832c2fb1b56b917ed6ea7e1"

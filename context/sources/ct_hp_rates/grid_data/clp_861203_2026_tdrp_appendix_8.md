@@ -2,7 +2,7 @@
 source_file: "CT_17-12-03RE08_2026-03-31_Eversource_Order2-Reliability__Attachment 2 2026 TDRP Appendix 8.pdf"
 citekey: clp_Docket8612032026_2026
 zotero_item: "5ZMAQ8ZF"
-public_url: https://drive.google.com/file/d/1wtsv_xzKR-pqM-SSK3haMom6vQU7Ec3-/view
+public_url: https://www.documentcloud.org/documents/28990476-docket-86-12-03-2026-tdrp-report-appendix-8/
 short_url: https://pub.switch.box/clp_Docket8612032026_2026
 md5: "a2de70571fa644e54bbd4942f08aafcb"
 validated: 2026-12-09

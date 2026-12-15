@@ -2,7 +2,7 @@
 source_file: eversource_250808_motion3_protective_order.pdf
 citekey: clp_Docket250808Motion_2025
 zotero_item: "T7G8C6JG"
-public_url: https://drive.google.com/file/d/1xMdlR524_yjH9rmL-RGKwUpTPfdkcDQR/view
+public_url: https://www.documentcloud.org/documents/28990460-docket-25-08-08-motion-for-protective-order/
 short_url: https://pub.switch.box/clp_Docket250808Motion_2025
 md5: "e26e9350d35f7befd1100acd88df738d"
 validated: 2026-12-09

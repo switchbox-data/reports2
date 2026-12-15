@@ -2,7 +2,7 @@
 source_file: njbpu_ER26080420_20260806_jcpl_2026_base_rate_verified_petition_with_direct_testimony_and_schedules.pdf
 citekey: jcpl_DocketER26080420Verified_2026
 zotero_item: "FGX8ZRZ8"
-public_url: https://drive.google.com/file/d/1Fj5VM6e5yv5iJBDYze9Pk09r7qlFS5LN/view
+public_url: https://www.documentcloud.org/documents/28990544-docket-er26080420-verified-petition-with-direct-testimony-and-schedules-2026-base-rate-filing/
 short_url: https://pub.switch.box/jcpl_DocketER26080420Verified_2026
 title: "JCP&L 2026 Base Rate Filing - Verified Petition with Direct Testimony, Exhibits JC-01..JC-13 and Schedules (BPU No. 15 proposed tariff)"
 docket: ER26080420

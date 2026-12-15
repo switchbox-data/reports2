@@ -2,7 +2,7 @@
 source_file: lbnl_2025_9_rate_design.pdf
 citekey: satchwell_ElectricVehicleRate_2025
 zotero_item: "B87W36XF"
-public_url: https://drive.google.com/file/d/1IoG-5-SSJsiUxCS5iHlcSTpY1kxSd-mc/view
+public_url: https://www.documentcloud.org/documents/28990650-electric-vehicle-rate-design/
 short_url: https://pub.switch.box/satchwell_ElectricVehicleRate_2025
 source_url: https://eta-publications.lbl.gov/sites/default/files/2025-04/9_rate_design.pdf
 md5: "555929e0c23bb10c0ce9a6fb4de8c94a"

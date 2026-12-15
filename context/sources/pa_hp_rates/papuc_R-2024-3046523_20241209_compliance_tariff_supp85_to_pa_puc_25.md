@@ -2,7 +2,7 @@
 source_file: papuc_R-2024-3046523_20241209_dlc_compliance_tariff_supp85_to_pa_puc_25.pdf
 citekey: dlc_DocketR20243046523Compliance_2024
 zotero_item: "CPSAZDU8"
-public_url: https://drive.google.com/file/d/1X_fFh9ABjp-k6OZkWjXDwF4P2v-PH1D3/view
+public_url: https://www.documentcloud.org/documents/28990492-docket-r-2024-3046523-compliance-tariff-supplement-no-85-to-electric-pa-puc-no-25/
 short_url: https://pub.switch.box/dlc_DocketR20243046523Compliance_2024
 docket: R-2024-3046523
 utility: Duquesne Light

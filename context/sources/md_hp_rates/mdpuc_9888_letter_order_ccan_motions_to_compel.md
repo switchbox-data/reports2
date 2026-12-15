@@ -2,7 +2,7 @@
 source_file: LO_CCANs_Motions_to_Compel__9888_.pdf
 citekey: mdpsc_Docket9888Letter_2026
 zotero_item: "GK7IBC8K"
-public_url: https://drive.google.com/file/d/1vQoA9i1vCWeVN-P1_Tdu5mi-scBIvyHH/view
+public_url: https://www.documentcloud.org/documents/28990562-docket-9888-letter-order-on-ccans-motions-to-compel/
 short_url: https://pub.switch.box/mdpsc_Docket9888Letter_2026
 md5: "a15b0b4588be03ab020871c6afd460e5"
 validated: 2026-10-28

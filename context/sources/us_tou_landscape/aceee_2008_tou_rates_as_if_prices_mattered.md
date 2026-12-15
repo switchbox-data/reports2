@@ -2,7 +2,7 @@
 source_file: aceee_2008_tou_rates_as_if_prices_mattered.pdf
 citekey: schare_TOURatesIf_2008
 zotero_item: "4D5I3WNM"
-public_url: https://drive.google.com/file/d/1_ymaXLotIcBEQVPogJvtL6-4cF4jL0py/view
+public_url: https://www.documentcloud.org/documents/28990654-tou-rates-as-if-prices-mattered-reviving-an-industry-standard-for-todays-utility-environment/
 short_url: https://pub.switch.box/schare_TOURatesIf_2008
 source_url: https://www.aceee.org/files/proceedings/2008/data/papers/5_528.pdf
 md5: "28d40cd843319cdf6966a43f83c397d6"

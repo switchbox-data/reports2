@@ -2,7 +2,7 @@
 source_file: madpu_25-08_20251114_ir_response_unitil_dpu_common_2-3_auto_enroll_vs_self_enroll_identification.pdf
 citekey: fge_Docket2508Response_2025
 zotero_item: "RSJBH4GE"
-public_url: https://drive.google.com/file/d/1kfMCZ53NXWwhh-Q3VGeWonLiT1eDn5EN/view
+public_url: https://www.documentcloud.org/documents/28990528-docket-25-08-response-to-dpu-common-2-3/
 short_url: https://pub.switch.box/fge_Docket2508Response_2025
 docket: 25-08
 utility: Unitil (Fitchburg G&E)

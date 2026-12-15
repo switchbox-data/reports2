@@ -2,7 +2,7 @@
 source_file: madpu_23-80_20230817_direct_testimony_jdt1_john_taylor_atrium_rate_design.pdf
 citekey: taylor_Docket2380Direct_2023
 zotero_item: "E7PM3G38"
-public_url: https://drive.google.com/file/d/1B8wRxzr9xcGusew4g0JVWtD-U50jKSA7/view
+public_url: https://www.documentcloud.org/documents/28990663-docket-23-80-direct-testimony-of-john-d-taylor-exhibit-unitil-jdt-1/
 short_url: https://pub.switch.box/taylor_Docket2380Direct_2023
 docket: 23-80
 utility: Unitil (Fitchburg G&E)

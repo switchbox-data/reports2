@@ -2,7 +2,7 @@
 source_file: ev-reg-fact-sheet.pdf
 citekey: ctdeep_EVRegistrationFactsheet_2026
 zotero_item: "SXZX5Q56"
-public_url: https://drive.google.com/file/d/1-c6nhWtwOnV8BN-MDPjUxXm4C2N-OAgP/view
+public_url: https://www.documentcloud.org/documents/28990485-ev-registration-factsheet/
 short_url: https://pub.switch.box/ctdeep_EVRegistrationFactsheet_2026
 source_url: https://portal.ct.gov/-/media/deep/air/mobile/cheapr/ev-reg-fact-sheet.pdf
 md5: "e42e3fe8c6ca2fb7b6b4550ebfce7751"

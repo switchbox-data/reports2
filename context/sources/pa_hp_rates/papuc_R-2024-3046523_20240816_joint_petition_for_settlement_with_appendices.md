@@ -2,7 +2,7 @@
 source_file: papuc_R-2024-3046523_20240816_joint_petition_for_settlement_with_appendices.pdf
 citekey: dlc_DocketR20243046523Joint_2024
 zotero_item: "637F4WMP"
-public_url: https://drive.google.com/file/d/1pJ0qwbH7z3hZ2f-7ils4cDPyhqMU3dOq/view
+public_url: https://www.documentcloud.org/documents/28990494-docket-r-2024-3046523-joint-petition-for-approval-of-settlement/
 short_url: https://pub.switch.box/dlc_DocketR20243046523Joint_2024
 docket: R-2024-3046523
 utility: Duquesne Light

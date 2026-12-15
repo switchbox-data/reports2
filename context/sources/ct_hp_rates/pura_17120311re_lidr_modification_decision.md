@@ -2,7 +2,7 @@
 source_file: 171203RE11-112024.pdf
 citekey: pura_Docket171203RE11Decision_2024
 zotero_item: "PIV8M7Q4"
-public_url: https://drive.google.com/file/d/1WGKM0A7qE2NgQYf5UtqNLheHk8X9djur/view
+public_url: https://www.documentcloud.org/documents/28990636-docket-17-12-03re11-decision-modifying-the-low-income-discount-rate/
 short_url: https://pub.switch.box/pura_Docket171203RE11Decision_2024
 source_url: https://www.dpuc.state.ct.us/2nddockcurr.nsf/8e6fc37a54110e3e852576190052b64d/3aa5538fced855fc85258bdb0052ea40/$FILE/171203RE11-112024.pdf
 md5: "11114d1f0ceb94ad7c9494c68ffd03b9"

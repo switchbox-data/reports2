@@ -2,7 +2,7 @@
 source_file: 9888_CCAN_Initial_Brief_2026-12-03.pdf
 citekey: ccan_Docket9888Initial_2026
 zotero_item: "8AIANRSI"
-public_url: https://drive.google.com/file/d/1oe_pFrbR6SjJdeZ7yVqcrG-VJZfu9BwD/view
+public_url: https://www.documentcloud.org/documents/28990437-docket-9888-initial-brief-of-chesapeake-climate-action-network/
 short_url: https://pub.switch.box/ccan_Docket9888Initial_2026
 source_url: https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/337065/0
 md5: "5bf717168b1ef8ca023261f5f3fdd243"

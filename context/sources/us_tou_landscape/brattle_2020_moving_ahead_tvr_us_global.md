@@ -2,7 +2,7 @@
 source_file: brattle_2020_moving_ahead_tvr_us_global.pdf
 citekey: faruqui_MovingAheadTimeVarying_2020
 zotero_item: "QF3TZ4U4"
-public_url: https://drive.google.com/file/d/10mLIlMc_p_p_huA-vz41Pc2AV8Zco3Z_/view
+public_url: https://www.documentcloud.org/documents/28990523-moving-ahead-with-time-varying-rates-tvr-us-and-global-perspectives/
 short_url: https://pub.switch.box/faruqui_MovingAheadTimeVarying_2020
 source_url: https://www.brattle.com/wp-content/uploads/2021/05/18500_moving_ahead_with_time-varying_rates_tvr_-_us_and_global_perspectives.pdf
 md5: "c13d1afc921245fcd17f6a4416284112"

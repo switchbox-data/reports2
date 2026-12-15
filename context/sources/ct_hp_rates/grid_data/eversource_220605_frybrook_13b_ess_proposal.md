@@ -2,7 +2,7 @@
 source_file: CT_22-06-05_2023-01-20_Eversource_Compliance-Ruling5-Substation-LCC-Forecasts__Attachment 1 - CT ESS Proposal - Frybrook 13B _REDACTED_.pdf
 citekey: clp_Docket220605Attachment_2023
 zotero_item: "RNIDBDR7"
-public_url: https://drive.google.com/file/d/182KdbXD4I4egzUZ4kaddLPLaBIwy4tz-/view
+public_url: https://www.documentcloud.org/documents/28990459-docket-22-06-05-attachment-1-ct-ess-proposal-frybrook-13b-redacted/
 short_url: https://pub.switch.box/clp_Docket220605Attachment_2023
 md5: "abfddbd6c824760c4ff9d557287b961c"
 validated: 2026-12-09

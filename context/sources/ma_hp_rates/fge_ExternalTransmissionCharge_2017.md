@@ -2,7 +2,7 @@
 source_file: unitil_etc_305.pdf
 citekey: fge_ExternalTransmissionCharge_2017
 zotero_item: "UZRCIPKB"
-public_url: https://drive.google.com/file/d/1lFOm_Pg0ZZuBdiuMWbSh5asos6yapHte/view
+public_url: https://www.documentcloud.org/documents/28990531-external-transmission-charge-schedule-etc-mdpu-no-305/
 short_url: https://pub.switch.box/fge_ExternalTransmissionCharge_2017
 source_url: https://unitil.com/sites/default/files/2021-05/E_dpu305_ETC.pdf
 md5: "f945c1dff1361cf82b1e030be6ec7750"

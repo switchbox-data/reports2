@@ -2,7 +2,7 @@
 source_file: BILLS-119s5338is.pdf
 citekey: ussenate_EnergyEfficiencyReform_2026
 zotero_item: "N2JCKUE3"
-public_url: https://drive.google.com/file/d/1eA4lvZ453njNhYfbWLdvIupCLVMaB-wh/view
+public_url: https://www.documentcloud.org/documents/28990667-energy-efficiency-reform-act-of-2026-s-5338-introduced-in-senate/
 short_url: https://pub.switch.box/ussenate_EnergyEfficiencyReform_2026
 source_url: https://www.govinfo.gov/content/pkg/BILLS-119s5338is/pdf/BILLS-119s5338is.pdf
 md5: "b1b4ac05e5e4d3971f83e07ce87c04ee"

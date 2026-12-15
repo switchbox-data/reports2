@@ -2,7 +2,7 @@
 source_file: njbpu_er23120924_stipulation.pdf
 citekey: pseg_DocketER23120924Stipulation_2024
 zotero_item: "MC2AMTTG"
-public_url: https://drive.google.com/file/d/1Ymvae7pW2T8v6o1wa9QPXOhnYokq_93c/view
+public_url: https://www.documentcloud.org/documents/28990626-docket-er23120924-stipulation-of-settlement/
 short_url: https://pub.switch.box/pseg_DocketER23120924Stipulation_2024
 source_url: https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1359450
 md5: "08c2873e3266b5ad83ff9414142c3976"

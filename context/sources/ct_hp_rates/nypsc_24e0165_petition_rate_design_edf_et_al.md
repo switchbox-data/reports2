@@ -2,7 +2,7 @@
 source_file: petition.pdf
 citekey: edf_Docket24E0165Petition_2026
 zotero_item: "7S9BVE3B"
-public_url: https://drive.google.com/file/d/1XjSa1-8ni60trCqyPsAZQ7vf-Yz_PLU7/view
+public_url: https://www.documentcloud.org/documents/28990514-docket-24-e-0165-petition-to-advance-rate-design-supportive-of-affordable-beneficial-electrification/
 short_url: https://pub.switch.box/edf_Docket24E0165Petition_2026
 source_url: https://documents.dps.ny.gov/public/Common/ViewDoc.aspx?DocRefId=%7B3065F99D-0000-C16D-84E0-D75E93702B83%7D
 md5: "10a703f6a4653adf308dbf65adf0f666"

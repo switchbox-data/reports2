@@ -2,7 +2,7 @@
 source_file: nreca_2025_ev_survey_results.pdf
 citekey: denney_SurveyResultsElectric_2025
 zotero_item: "AA89K8JR"
-public_url: https://drive.google.com/file/d/1gZg3hrHx6unkC7JfJ2Lwa8fHN2ZDtfX3/view
+public_url: https://www.documentcloud.org/documents/28990491-survey-results-electric-vehicles-impacts-and-opportunities/
 short_url: https://pub.switch.box/denney_SurveyResultsElectric_2025
 source_url: https://www.cooperative.com/programs-services/bts/Documents/Reports/Report-EV-Survey-Feb-2025.pdf
 md5: "fa64284c77397e3cac1d58faa41102e6"

@@ -2,7 +2,7 @@
 source_file: FR-2025-05-20_2025-09030_gas_instantaneous_withdrawal.pdf
 citekey: doe_EnergyConservationProgram_2025a
 zotero_item: "V9V3ZMH3"
-public_url: https://drive.google.com/file/d/1_5yzp5W5lx_P7DLj-dqoE0Q18mIvzMyy/view
+public_url: https://www.documentcloud.org/documents/28990500-energy-conservation-program-energy-conservation-standards-for-consumer-gas-fired-instantaneous-water-heaters/
 short_url: https://pub.switch.box/doe_EnergyConservationProgram_2025a
 source_url: https://www.govinfo.gov/content/pkg/FR-2025-05-20/pdf/2025-09030.pdf
 md5: "b548f2ff4ef6b6d2f76d356a4eba89e2"

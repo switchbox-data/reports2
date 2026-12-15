@@ -2,7 +2,7 @@
 source_file: ml333852_bge_2027_2029_empower_plan.pdf
 citekey: bge_Docket9890Baltimore_2026
 zotero_item: "QTFTHWQ5"
-public_url: https://drive.google.com/file/d/1ab972PT7Ie9bN894M2hTbFM__f_N6oQl/view
+public_url: https://www.documentcloud.org/documents/28990423-docket-9890-baltimore-gas-and-electric-company-empower-maryland-program-filing-for-2027-2029/
 short_url: https://pub.switch.box/bge_Docket9890Baltimore_2026
 source_url: https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/333852/0
 md5: "2f52257c6d65cf4daec176952b2a1373"

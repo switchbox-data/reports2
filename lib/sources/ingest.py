@@ -28,6 +28,7 @@ from lib.sources import (
     extra,
     frontmatter,
     indexes,
+    labels,
     metadata,
     projects,
     shortlinks,
@@ -39,8 +40,6 @@ from lib.sources import (
 CAPTURE_TITLE = "Web capture (PDF)"
 DOCUMENTCLOUD_TITLE = "Public copy (DocumentCloud)"
 DRIVE_TITLE = "Public copy (Google Drive)"
-WAYBACK_TITLE = "Wayback Machine capture"
-ORIGINAL_TITLE = "Original source"
 PAGE_TEXT_SUFFIXES = (".md", ".txt", ".html", ".htm")  # a web card's --path-source: the page as read in a browser
 PAGE_TEXT_NOTE = (
     "_Extractor note (not source text): our server could not capture this page (the site blocks it or shows a bot"
@@ -331,7 +330,7 @@ class Ingest:
             zotero.attach_file(self.item_key, self._local, title=title)
             parts.append("file")
         if self.meta.source_url:
-            zotero.attach_link(self.item_key, self.meta.source_url, ORIGINAL_TITLE)
+            zotero.attach_link(self.item_key, self.meta.source_url, labels.original_title(self.meta.source_url))
             parts.append("original-source link")
         return (DONE, " + ".join(parts)) if parts else (SKIPPED, "nothing to attach")
 
@@ -433,7 +432,7 @@ class Ingest:
         if not result.ok or not result.url:
             raise IngestError(f"Wayback save failed: {result.message}")
         zotero.set_extra_fields(self.item_key, {zotero.WAYBACK_URL: result.url})
-        zotero.attach_link(self.item_key, result.url, WAYBACK_TITLE)
+        zotero.attach_link(self.item_key, result.url, labels.backup_title(result.url))
         meta.wayback_url = result.url
         return DONE, result.url
 
@@ -450,7 +449,7 @@ class Ingest:
             self.report.notes.append(f"no Wayback snapshot of the PDF's source URL {meta.source_url}: {reason}")
             return SKIPPED, "Wayback could not capture the source URL"
         zotero.set_extra_fields(self.item_key, {zotero.WAYBACK_URL: result.url})
-        zotero.attach_link(self.item_key, result.url, WAYBACK_TITLE)
+        zotero.attach_link(self.item_key, result.url, labels.backup_title(result.url))
         meta.wayback_url = result.url
         return DONE, result.url
 

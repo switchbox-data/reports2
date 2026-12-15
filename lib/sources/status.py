@@ -71,14 +71,17 @@ def source_status(citekey: str, root: Path | None = None) -> list[Check]:
                 )
             )
         except Exception as e:
-            checks.append(Check("DocumentCloud copy public and processed", FAIL, f"{type(e).__name__}: {e}"[:200]))
+            hint = "the recorded document is gone: run just sources-rehost-pdfs --apply --citekey " + citekey
+            checks.append(
+                Check("DocumentCloud copy public and processed", FAIL, f"{type(e).__name__}: {e}"[:200], hint)
+            )
     else:
         checks.append(
             Check(
                 "DocumentCloud copy",
                 OK if doi else WARN,
                 "none (DOI item)" if doi else "none recorded",
-                "" if doi else "fine for web pages and workbooks",
+                "" if doi else "fine for web pages, workbooks and PDFs too large for DocumentCloud (kept on Drive)",
             )
         )
     if not doi:

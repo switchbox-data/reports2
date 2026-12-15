@@ -136,7 +136,7 @@ Run `sources-cite` for every pinpoint; a section or exhibit-sheet reference is n
 
 **External sources:** Go in footnotes, not body text, written out in full; the Word export drops `[@key]` tags, so a footnote must read completely without them.
 
-**Links:** Link each cited document's name to its short link, `https://pub.switch.box/<citekey>`, with the pinpoint outside the link: `[Karas Rebuttal](https://pub.switch.box/karas_Docket9888Prepared_2026) at 22:6–8.` A source with no short link gets ingested first. See "Links" in `citations.md`.
+**Links:** Link the pinpoint to its highlight, which `just sources-highlight` prints: `Karas Rebuttal at [22:6–8](https://pub.switch.box/karas_Docket9888Prepared_2026#p24/a2838703).` Link the document's name to its short link, `https://pub.switch.box/<citekey>`, only when there is no pinpoint. A source with no short link gets ingested first. See "Links" in `citations.md`.
 
 ### Exhibits
 

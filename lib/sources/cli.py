@@ -8,10 +8,12 @@ Read-only (never write to Zotero or any public host):
     check-card, find-doi, draft-cards, convert-frontmatter (dry run unless --apply),
     backfill-links (dry run unless --apply), backfill-catalog (dry run unless --apply),
     rehost-pdfs (dry run unless --apply),
-    page-skeleton, check-pages, cite
+    page-skeleton, check-pages, cite (also prints the page link for a DocumentCloud source)
 
 Writing (after the person approves the details card):
 
+    highlight PATH_MD|CITEKEY (--lines PAGE:L1-L2 | --quote TEXT) [--title T] [--dry-run]
+        (creates a public DocumentCloud note on the cited passage unless one is already there)
     ingest CARD... [--zotero-item KEY] [--extract] [--no-publish]
     republish-404 (pushes pub's 404.html after a change to its template in shortlinks.py)
 
@@ -28,7 +30,7 @@ from pathlib import Path
 
 import yaml
 
-from lib.sources import bib, checks, citations, env, extra, page_links, zotero
+from lib.sources import bib, checks, citations, env, extra, frontmatter, highlight, page_links, pagelines, zotero
 
 REPO_ROOT = env.REPO_ROOT
 DEFAULT_REFERENCES = env.REFERENCES_YAML
@@ -229,7 +231,6 @@ def cmd_key(args: argparse.Namespace) -> int:
 
 def cmd_fetch(args: argparse.Namespace) -> int:
     """Download a source's original file from Zotero next to its extract; print the path."""
-    from lib.sources import frontmatter
 
     item_key = zotero.pinned_keys().get(args.citekey)
     if item_key is None:
@@ -540,8 +541,6 @@ def cmd_page_skeleton(args: argparse.Namespace) -> int:
 
 def cmd_check_pages(args: argparse.Namespace) -> int:
     """Compare an extract's page markers and line numbers with its PDF."""
-    from lib.sources import frontmatter, pagelines
-
     path_md = Path(args.path_md)
     path_pdf = _extract_pdf(path_md, args.path_pdf)
     if path_pdf is None:
@@ -560,8 +559,6 @@ def cmd_check_pages(args: argparse.Namespace) -> int:
 
 def cmd_cite(args: argparse.Namespace) -> int:
     """Where a quote sits in an extract, by PDF page, printed page and line (or footnote)."""
-    from lib.sources import frontmatter, pagelines
-
     path_md = Path(args.path_md)
     text = path_md.read_text(encoding="utf-8")
     if not pagelines.parse_extract(text).markers:
@@ -578,8 +575,60 @@ def cmd_cite(args: argparse.Namespace) -> int:
         print("quote not found in the extract", file=sys.stderr)
         return 1
     key = frontmatter.read(path_md).get("citekey", "")
+    snapshot = highlight.load_snapshot() if highlight.page_links.SNAPSHOT.exists() else {}
     for h in hits:
         print(f"{key}\t{h}" if key else str(h))
+        if link := highlight.cite_page_link(text, h, key, snapshot):
+            print(f"  page link: {link}")
+    return 0
+
+
+def cmd_highlight(args: argparse.Namespace) -> int:
+    """Box the cited passage on DocumentCloud and print the pinpoint linked to that note."""
+    from lib.sources import documentcloud
+
+    path_md = None
+    key = ""
+    try:
+        path_md = highlight.find_extract(args.path_md)
+        text = path_md.read_text(encoding="utf-8")
+        key = str(frontmatter.parse(text).get("citekey") or "")
+        if not key:
+            raise highlight.Refused("the extract has no citekey in its front matter")
+        if not pagelines.parse_extract(text).markers:
+            raise highlight.Refused("the extract has no page markers; repair it first (extract-pdf skill)")
+        entry = highlight.snapshot_entry(key)
+        if entry is None:
+            raise highlight.Refused(f"{key} is not on DocumentCloud, so there is nothing to highlight")
+        target = (
+            highlight.resolve_lines(text, key, args.lines)
+            if args.lines
+            else highlight.resolve_quote(text, key, args.quote)
+        )
+        result = highlight.highlight(
+            documentcloud.client().documents.get(entry[1]), target, title=args.title, dry_run=args.dry_run
+        )
+    except highlight.Refused as e:
+        print(f"Not highlighted: {e.reason}", file=sys.stderr)
+        if e.page and key and highlight.snapshot_entry(key):
+            print(f"Page link instead: {highlight.plain_page_link(key, e.page, f'PDF p. {e.page}')}", file=sys.stderr)
+        return 1
+    box = json.dumps(result.box.as_kwargs())
+    detail = f"{result.words} words on the page" + (
+        f", {result.match:.0%} of the quote matched" if result.match else ""
+    )
+    if args.dry_run:
+        print(
+            f"dry run: would {'reuse note ' + str(result.note_id) if result.note_id else 'create a note'} at {box} ({detail})"
+        )
+        print(
+            highlight.markdown_link(
+                result.target.label, highlight.note_link(key, result.target.pdf_page, result.note_id)
+            )
+        )
+        return 0
+    print(f"{'created' if result.created else 'reused'} note {result.note_id} at {box} ({detail})", file=sys.stderr)
+    print(result.link)
     return 0
 
 
@@ -726,6 +775,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("path_md", metavar="PATH_MD")
     p.add_argument("--path-pdf", help="the original PDF (default: the front matter's source_file beside the extract)")
     p.set_defaults(func=cmd_check_pages)
+    p = sub.add_parser("highlight", help="highlight a cited passage on DocumentCloud and print the link")
+    p.add_argument("path_md", metavar="PATH_MD_OR_CITEKEY")
+    what = p.add_mutually_exclusive_group(required=True)
+    what.add_argument("--lines", help="printed page and lines, as sources-cite prints them: 12:12-15")
+    what.add_argument("--quote", help="the quoted words (for text that has no line numbers)")
+    p.add_argument("--title", help="the note's title (default: the pinpoint)")
+    p.add_argument("--dry-run", action="store_true", help="compute and print the box without writing")
+    p.set_defaults(func=cmd_highlight)
     p = sub.add_parser("cite", help="page and line citation of a quote in an extract")
     p.add_argument("path_md", metavar="PATH_MD")
     p.add_argument("quote")

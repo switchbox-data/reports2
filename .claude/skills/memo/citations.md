@@ -28,30 +28,35 @@ under "Where memos differ" below.
 2. **Pinpoint from the extract, never by counting.** For each cited passage, run
    `just sources-cite <extract.md> "<a few exact words from the passage>"`. It prints the printed page and, where the
    document has them, the lines (`39:17-19 (PDF p. 42)`). Write `at 39:17–19`, or `at 37781` for a page. If the command
-   cannot find the words, the passage is not in the document as you remember it: reread before citing.
-3. **Cite in a footnote**, written out in full the first time, short form after, with the document's name linked to
-   its short link and the citation key at the end:
+   cannot find the words, the passage is not in the document as you remember it: reread before citing. Then run
+   `just sources-highlight <extract.md> --lines 39:17-19` (or `--quote "<words>"`) for the linked pinpoint to paste into
+   the footnote.
+3. **Cite in a footnote**, written out in full the first time, short form after, with the pinpoint linked to its
+   highlight and the citation key at the end. The document's name links to its short link only when there is no
+   pinpoint:
 
    ```markdown
    DOE expects heat pumps to rise from 3% to 61% of electric tank sales.[^4]
 
-   [^4]: U.S. Department of Energy, [_Energy Conservation Program: Energy Conservation Standards for Consumer Water
-       Heaters_](https://pub.switch.box/<citekey>), final rule, 89 Fed. Reg. 37778, at 37898 (May 6, 2024)
-       [@<citekey>].
+   [^4]: U.S. Department of Energy, _Energy Conservation Program: Energy Conservation Standards for Consumer Water
+       Heaters_, final rule, 89 Fed. Reg. 37778, at [37898](https://pub.switch.box/<citekey>#p122/a2838700)
+       (May 6, 2024) [@<citekey>].
    ```
 
-   Later: `[^9]: [DOE Final Rule](https://pub.switch.box/<citekey>) at 37892 [@<citekey>].`
+   Later: `[^9]: DOE Final Rule at [37892](https://pub.switch.box/<citekey>#p116/a2838701) [@<citekey>].`
 4. **Check the keys:** `just check-citekeys reports/references.yaml context/memos` confirms every key in the memos
    exists in the bibliography. Run `just sync-bib` after ingest so new keys are there.
 
 The keys are for the tooling; `just drive-create-doc` removes them from the Google Doc, so every citation must read
 completely without its key.
 
-## Links to the page
+## Links to the passage
 
-Short links open the whole document today; the pinpoint tells the reader which page to turn to. When our public
-copies move to DocumentCloud and the pipeline can link to a page, citations will gain page links. Do not hand-build
-page URLs in the meantime.
+The link goes on the pinpoint: `sources-highlight` highlights the passage on DocumentCloud and prints the pinpoint as a
+link that opens the document at that page with the passage marked. For a general reference to a page, use the page link
+`sources-cite` prints. When highlighting refuses (a source not on DocumentCloud, a passage across a page break), use
+the page link, or link the document's name to its short link when the source is not on DocumentCloud, and say in
+"How this memo was made" which citations are not highlighted. Do not hand-build page URLs.
 
 ## When a source cannot be ingested yet
 

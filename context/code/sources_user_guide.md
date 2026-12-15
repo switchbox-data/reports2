@@ -207,13 +207,15 @@ Several documents at once work the same way: one card each, approved together, o
 
 You can also run ingest yourself (`just sources-ingest <card> --path-source <file>`, or `just sources-ingest-item <card> <zotero_item_key>` for a saved item), but the agent writes the card and checks it against the conventions for you, so let it.
 
-## Page links
+## Page and passage links
 
-In an HTML report, a cited page opens the source at that page. `[@madpu_Docket23150Order_2024, p. 55]` renders as "(MA DPU 2024, 55)", and the "55" links to `https://pub.switch.box/madpu_Docket23150Order_2024#document/p73`: printed page 55 is the order's 73rd PDF page. The short link passes `#document/p73` on to DocumentCloud, whose viewer opens at that page.
+A footnote can link straight to the cited page, or to the cited passage highlighted on the page. Both use the source's short link with a fragment that DocumentCloud's viewer reads: `https://pub.switch.box/<citekey>#p14` opens page 14 of the PDF, and `#p14/a2838700` opens it with note 2838700 highlighted. The short link rewrites `#p14` to `#document/p14`, so these links stay short.
 
-- **Only DocumentCloud sources.** Drive, DOI and Wayback copies can't open at a page, so their citations stay as they are. Which sources are on DocumentCloud comes from `reports/documentcloud_links.json`, a copy of the DocumentCloud entries in pub's `links.json`; `just sync-bib` refreshes it. Commit it with `references.yaml`.
-- **Printed page to PDF page.** Citations give the printed page; the link needs the PDF page. The filter reads them from the source's extract (`[PDF p. 17 | printed p. 14]`), so the extract must exist and carry page markers. A range or list links its first page, roman numerals work, and `PDF p. 3` is taken as a PDF page. If the page isn't in an extract, or two pages print the same number, there is no link and the render prints a warning. The filter never guesses an offset.
-- **Word and InDesign** (`just draft`, `just typeset`) are unchanged. To turn the links off for one document, set `page-links: false` in its front matter.
+- **`just sources-cite <extract> "<words>"`** prints the printed page and lines and, for a DocumentCloud source, the plain page link (`[p. 12](https://pub.switch.box/<citekey>#p14)`; testimony's link text is the page alone). It reads only the extract, with no network.
+- **`just sources-highlight <extract or citekey> --lines 12:12-15`** (or `--quote "<words>"`) creates a public DocumentCloud note around the passage and prints the pinpoint as a link, `[12:12–15](https://pub.switch.box/<citekey>#p14/a2838700)`. The lines are the printed page and lines `sources-cite` prints. The box comes from DocumentCloud's own word positions for the page, so it works for scans too; testimony line numbers are placed from the margin column's spacing, because OCR garbles some of them. An existing public note that overlaps the passage is reused rather than duplicated. `--title` names the note (default: the pinpoint); `--dry-run` prints the box and writes nothing.
+- **It refuses**, prints the reason and the plain page link, and exits nonzero when the source is not on DocumentCloud, a quote matches under 80% of its words, the passage crosses a page break, or a page has no margin line numbers. Then use the page link and say the passage is not highlighted.
+- **Which sources are on DocumentCloud** comes from `reports/documentcloud_links.json`, a copy of the DocumentCloud entries in pub's `links.json`; `just sync-bib` refreshes it. Commit it with `references.yaml`.
+- **Printed page to PDF page** comes from the extract's markers (`[PDF p. 17 | printed p. 14]`), so the extract must exist and carry them. If two PDF pages print the same number, the command refuses rather than guess.
 - After changing the forwarding page's template in `lib/sources/shortlinks.py`, publish it with `just sources-republish-404`.
 
 ## Getting an original file back

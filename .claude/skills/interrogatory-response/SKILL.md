@@ -80,7 +80,7 @@ Confirmed. The Company's count is in its response to CLF-SC-003(a).
   `expert-testimony/citations.md` before writing one). That includes the witness's own testimony,
   the Company's exhibits and its data responses, not only outside documents. The response text says
   what the source shows; the footnote says where. In each response, cite a source in full the first
-  time (with its date and its `pub.switch.box` short link) and in short form or `_Id._` after that,
+  time (with its date) and in short form or `_Id._` after that, the pinpoint linked to its `sources-highlight` link (the document's name links to its `pub.switch.box` short link only when there is no pinpoint),
   with `[@key]` once per footnote (Word drops the tags, so the footnote must read completely without
   them). Pinpoints are `at 14`, `at 14:5–7`, `at 14 n.8` or `at 20 ¶ 54`, never "p." or "PDF p.".
 - **Drafts get final citations too**, including a first pass written as bullet points. Never leave

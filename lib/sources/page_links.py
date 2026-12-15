@@ -1,10 +1,11 @@
-"""Which cited sources open at a page: the DocumentCloud snapshot that ``page_links.lua`` reads.
+"""Which sources are on DocumentCloud: the snapshot ``sources-highlight`` and ``sources-cite`` read.
 
-A citation's page becomes a link to ``https://pub.switch.box/<citekey>#document/p<N>`` only when the short link
-forwards to DocumentCloud, whose viewer opens a document at the page in that fragment. Where each short link
-forwards is ``links.json`` in the ``switchbox-data/pub`` repo, which reports2 does not have at render time. So
-``just sync-bib`` copies the DocumentCloud entries of ``links.json`` into ``reports/documentcloud_links.json``,
-next to ``references.yaml``: a committed file that every render, on every machine, reads the same way.
+A page link ``https://pub.switch.box/<citekey>#p<N>`` (or ``#p<N>/a<note id>`` for a highlighted passage) opens the
+source at that page only when the short link forwards to DocumentCloud, whose viewer reads the fragment. Where each
+short link forwards is ``links.json`` in the ``switchbox-data/pub`` repo, which reports2 does not have on every
+machine. So ``just sync-bib`` copies the DocumentCloud entries of ``links.json`` into
+``reports/documentcloud_links.json``, next to ``references.yaml``: a committed file (citekey to DocumentCloud
+URL, whose document id is the number after ``/documents/``) that every machine reads the same way.
 """
 
 from __future__ import annotations

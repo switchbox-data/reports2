@@ -117,6 +117,11 @@ sources-check-pages path_md path_pdf="":
 sources-cite path_md quote:
     uv run python -m lib.sources.cli cite {{ quote(path_md) }} {{ quote(quote) }}
 
+# Highlight a cited passage on DocumentCloud and print the link for a footnote, e.g. just sources-highlight velez_Docket260510Direct_2026 --lines 12:12-15 (or --quote "the words"; --dry-run only prints the box)
+[positional-arguments]
+sources-highlight *args:
+    uv run python -m lib.sources.cli highlight "$@"
+
 # Push pub.switch.box's 404.html (the page that forwards short links) after changing its template in lib/sources/shortlinks.py
 sources-republish-404:
     uv run python -m lib.sources.cli republish-404

@@ -59,7 +59,7 @@ Deeper background: `context/domain/` and `context/methods/`, and rate-design-pla
 | S3 `s3://data.sb/`              | All data                                         | polars; `just aws` refreshes credentials                                                                                 |
 | rate-design-platform            | CAIRO runs and outputs                           | `lib/rdp.py`, `lib/cairo.py`, pinned by `BATCH` and `RDP_REF`                                                            |
 | Zotero                          | The source library                               | Only through `ingest-source`; never create or edit items any other way                                                   |
-| DocumentCloud, `pub.switch.box` | Public copies and short links                    | Written only by ingest                                                                                                   |
+| DocumentCloud, `pub.switch.box` | Public copies and short links                    | Written by ingest; highlight notes by `sources-highlight`                                                                |
 | Google Drive and Docs           | Review drafts, partner-facing files              | `just drive-*` recipes and `lib/data/gdrive.py` (the `google-drive` skill); not a generic Drive connector or ad hoc code |
 | Linear (syncs to GitHub Issues) | Work tracking                                    | Linear MCP (the `linear-issue` skill)                                                                                    |
 | GitHub Pages                    | Published reports                                | `just publish` (the `report` skill)                                                                                      |

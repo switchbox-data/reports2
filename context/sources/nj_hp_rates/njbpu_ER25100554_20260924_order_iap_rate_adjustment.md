@@ -2,7 +2,7 @@
 source_file: njbpu_ER25100554_20260924_order_iap_rate_adjustment.pdf
 citekey: njbpu_DocketER25100554Order_2026
 zotero_item: "PPZ5ETT6"
-public_url: https://drive.google.com/file/d/1XaUigEOnHiTM5ILSTImvP9QW7lZL47ol/view
+public_url: https://www.documentcloud.org/documents/28996877-docket-er25100554-order-approving-stipulation-of-settlement-pseg-infrastructure-advancement-program-rate-adjustments/
 short_url: https://pub.switch.box/njbpu_DocketER25100554Order_2026
 source_url: https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1440987
 md5: "470d317ac5019645677a933690475f71"

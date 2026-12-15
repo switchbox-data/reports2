@@ -2,7 +2,7 @@
 source_file: electric-tariff-17-nitstec-effective-20250915.pdf
 citekey: pseg_ElectricTariffBPUNJ_2025b
 zotero_item: "QG5BV45A"
-public_url: https://drive.google.com/file/d/1EqpO7KmB31lI3d40LwDEAAvYfA_PpC8j/view
+public_url: https://www.documentcloud.org/documents/28996881-electric-tariff-bpunj-no-17-nits-tec-effective-september-15-2025/
 short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025b
 source_url: https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-nitstec-effective-20250915.ashx
 md5: "3714d183e71e6b522c7a4467d154667d"

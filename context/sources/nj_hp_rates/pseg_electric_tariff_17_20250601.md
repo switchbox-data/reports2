@@ -2,7 +2,7 @@
 source_file: electric-tariff-17-bgs-zec-ecip-gprc-covid-effective-20250601.pdf
 citekey: pseg_ElectricTariffBPUNJ_2025a
 zotero_item: "8MTRE93B"
-public_url: https://drive.google.com/file/d/1IG63yUj5jqBQpRn85vCiW_lVwqXDz_q_/view
+public_url: https://www.documentcloud.org/documents/28996880-electric-tariff-bpunj-no-17-bgs-zec-ecip-gprc-covid-effective-june-1-2025/
 short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
 source_url: https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-bgs-zec-ecip-gprc-covid-effective-20250601.ashx
 md5: "901e5111f4c079ccbc06bcb2a5432efc"

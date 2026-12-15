@@ -2,7 +2,7 @@
 source_file: electric-tariff-17-transmission-effective-20260715.pdf
 citekey: pseg_ElectricTariffBPUNJ_2026c
 zotero_item: "5597R76K"
-public_url: https://drive.google.com/file/d/1qdUwssx6lyuVShZUEc8KKC9w2XbHoQ_W/view
+public_url: https://www.documentcloud.org/documents/28996883-electric-tariff-bpunj-no-17-transmission-effective-july-15-2026/
 short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2026c
 source_url: https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-transmission-effective-20260715.ashx
 md5: "4c8bd9dd97e527ca439e49d761ba81f9"

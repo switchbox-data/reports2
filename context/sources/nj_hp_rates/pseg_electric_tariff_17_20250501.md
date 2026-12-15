@@ -2,7 +2,7 @@
 source_file: electric-tariff-17-sprc-iap-nits-effective-20250501.pdf
 citekey: pseg_ElectricTariffBPUNJ_2025
 zotero_item: "IUJIEVTQ"
-public_url: https://drive.google.com/file/d/13LN798bubaf1dsWQ31K3r7mSnEfJkQ9J/view
+public_url: https://www.documentcloud.org/documents/28996879-electric-tariff-bpunj-no-17-sprc-iap-nits-effective-may-1-2025/
 short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025
 source_url: https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-sprc-iap-nits-effective-20250501.ashx
 md5: "2fc8947bf3b88d0fbd308a00cf818f99"

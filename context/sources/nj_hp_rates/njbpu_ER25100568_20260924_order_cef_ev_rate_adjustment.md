@@ -2,7 +2,7 @@
 source_file: njbpu_ER25100568_20260924_order_cef_ev_rate_adjustment.pdf
 citekey: njbpu_DocketER25100568Decision_2026
 zotero_item: "7VA2JNGP"
-public_url: https://drive.google.com/file/d/1UKyuuAi6rhxz8axhoUbHOcMiKKtOdygE/view
+public_url: https://www.documentcloud.org/documents/28996878-docket-er25100568-decision-and-order-approving-stipulation-pseg-clean-energy-future-electric-vehicle-program-base-rate-adjustments/
 short_url: https://pub.switch.box/njbpu_DocketER25100568Decision_2026
 source_url: https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1440985
 md5: "ceb343d6a905f3f7077f62c9b89bd0ce"

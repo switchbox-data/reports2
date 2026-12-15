@@ -2,7 +2,7 @@
 source_file: electric-tariff-17-sbc-ngc-zec-covid-bgs-effective-20260601.pdf
 citekey: pseg_ElectricTariffBPUNJ_2026b
 zotero_item: "F4PQISJ7"
-public_url: https://drive.google.com/file/d/1V6NpHGOyrYfuGK0XPJYRjQ94W1VX9QSt/view
+public_url: https://www.documentcloud.org/documents/28996882-electric-tariff-bpunj-no-17-sbc-ngc-zec-covid-bgs-effective-june-1-2026/
 short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2026b
 source_url: https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-sbc-ngc-zec-covid-bgs-effective-20260601.ashx
 md5: "df76c8a4bc1e9094f8c7bdb85eb8a4dd"

@@ -100,7 +100,7 @@ citation:
 
 ### Citations that open at the page
 
-Cite the printed page as usual (`[@key, p. 14]`, from `just sources-cite`). In the HTML report, the page number becomes a link that opens the source at that page, when the source is on DocumentCloud and its extract has page markers: `page_links.lua` (wired in every report's `_quarto.yml`) maps the printed page to the PDF page and links `https://pub.switch.box/<key>#document/p<N>`. Nothing changes in Word or InDesign. The render warns `page_links: no page link for ...` when it can't find the PDF page (no extract, or the page isn't in it); the citation still renders, just without the link. A new report's `_quarto.yml` needs the same `filters:` line. Details: "Page links" in `context/code/sources_user_guide.md`.
+Cite the printed page as usual (`[@key, p. 14]`, from `just sources-cite`). In the HTML report, the page number becomes a link that opens the source at that page, when the source is on DocumentCloud and its extract has page markers: `page_links.lua` (wired in every report's `_quarto.yml`) maps the printed page to the PDF page and links `https://pub.switch.box/<key>#p<N>`. Nothing changes in Word or InDesign. The render warns `page_links: no page link for ...` when it can't find the PDF page (no extract, or the page isn't in it); the citation still renders, just without the link. A new report's `_quarto.yml` needs the same `filters:` line. Details: "Page links" in `context/code/sources_user_guide.md`.
 
 ### Embedding figures and tables
 

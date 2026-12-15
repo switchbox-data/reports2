@@ -1,6 +1,6 @@
 """Which cited sources open at a page: the DocumentCloud snapshot that ``page_links.lua`` reads.
 
-A citation's page becomes a link to ``https://pub.switch.box/<citekey>#document/p<N>`` only when the short link
+A citation's page becomes a link to ``https://pub.switch.box/<citekey>#p<N>`` only when the short link
 forwards to DocumentCloud, whose viewer opens a document at the page in that fragment. Where each short link
 forwards is ``links.json`` in the ``switchbox-data/pub`` repo, which reports2 does not have at render time. So
 ``just sync-bib`` copies the DocumentCloud entries of ``links.json`` into ``reports/documentcloud_links.json``,

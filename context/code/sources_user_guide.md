@@ -209,7 +209,7 @@ You can also run ingest yourself (`just sources-ingest <card> --path-source <fil
 
 ## Page links
 
-In an HTML report, a cited page opens the source at that page. `[@madpu_Docket23150Order_2024, p. 55]` renders as "(MA DPU 2024, 55)", and the "55" links to `https://pub.switch.box/madpu_Docket23150Order_2024#document/p73`: printed page 55 is the order's 73rd PDF page. The short link passes `#document/p73` on to DocumentCloud, whose viewer opens at that page.
+In an HTML report, a cited page opens the source at that page. `[@madpu_Docket23150Order_2024, p. 55]` renders as "(MA DPU 2024, 55)", and the "55" links to `https://pub.switch.box/madpu_Docket23150Order_2024#p73`: printed page 55 is the order's 73rd PDF page. The short link turns `#p73` into `#document/p73`, the form DocumentCloud's viewer reads, and forwards there, so the viewer opens at that page.
 
 - **Only DocumentCloud sources.** Drive, DOI and Wayback copies can't open at a page, so their citations stay as they are. Which sources are on DocumentCloud comes from `reports/documentcloud_links.json`, a copy of the DocumentCloud entries in pub's `links.json`; `just sync-bib` refreshes it. Commit it with `references.yaml`.
 - **Printed page to PDF page.** Citations give the printed page; the link needs the PDF page. The filter reads them from the source's extract (`[PDF p. 17 | printed p. 14]`), so the extract must exist and carry page markers. A range or list links its first page, roman numerals work, and `PDF p. 3` is taken as a PDF page. If the page isn't in an extract, or two pages print the same number, there is no link and the render prints a warning. The filter never guesses an offset.

@@ -2,10 +2,10 @@
 -- In HTML, makes a cited page a link that opens the source at that page.
 --
 --   [@isone_RSPProjectList_2026, p. 14]  renders as  (ISO-NE 2026, 14)
---   with "14" linked to https://pub.switch.box/isone_RSPProjectList_2026#document/p14
+--   with "14" linked to https://pub.switch.box/isone_RSPProjectList_2026#p14
 --
 -- Only for sources whose short link forwards to DocumentCloud, the one host that opens a document at a page
--- (the fragment #document/p<N>). The list of those sources is reports/documentcloud_links.json, a snapshot
+-- (the fragment #document/p<N>; the short link turns #p<N> into it). The list of those sources is reports/documentcloud_links.json, a snapshot
 -- of pub's links.json that `just sync-bib` refreshes.
 --
 -- Citations give the printed page; DocumentCloud wants the PDF page. The filter maps one to the other with
@@ -337,7 +337,7 @@ function Pandoc(doc)
         if text and text ~= "" then
           local link = pandoc.Link(
             pandoc.Inlines(text),
-            SHORT_LINK .. item.id .. "#document/p" .. item.page,
+            SHORT_LINK .. item.id .. "#p" .. item.page,
             "PDF page " .. item.page,
             pandoc.Attr("", { "page-link" })
           )

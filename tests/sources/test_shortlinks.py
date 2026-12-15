@@ -62,7 +62,9 @@ def test_404_keeps_the_fragment_of_the_short_link():
         {"dc_2026": "https://www.documentcloud.org/documents/1-x/", "anchored": "https://x.example.org/a#top"}
     )
     dc = "https://www.documentcloud.org/documents/1-x/"
+    assert forward(html, "/dc_2026", "#p14") == dc + "#document/p14"
     assert forward(html, "/dc_2026", "#document/p14") == dc + "#document/p14"
+    assert forward(html, "/dc_2026", "#p14x") == dc + "#p14x"
     assert forward(html, "/dc_2026/") == dc
     assert forward(html, "/anchored", "#document/p3") == "https://x.example.org/a#top"  # its own fragment wins
     assert forward(html, "/missing", "#document/p3") is None

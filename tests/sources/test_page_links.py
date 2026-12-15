@@ -119,7 +119,7 @@ def visible_text(out: str) -> str:
 
 
 def link(key: str, page: int) -> str:
-    return f"https://pub.switch.box/{key}#document/p{page}"
+    return f"https://pub.switch.box/{key}#p{page}"
 
 
 @needs_quarto

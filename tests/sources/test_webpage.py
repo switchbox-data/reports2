@@ -249,3 +249,27 @@ def test_a_real_article_passes_even_if_it_mentions_access_denied():
     long = ARTICLE.replace("</p>", " The utility said access denied claims were overstated. " * 40 + "</p>")
     assert webpage.blocked_reason(ARTICLE) is None
     assert webpage.blocked_reason(long) is None
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://www.pura.ct.gov/DOCKCURR.NSF/abc/def/$FILE/x.pdf",
+        "https://www.dpuc.state.ct.us/2nddockcurr.nsf/abc/$FILE/y.pdf",
+        "https://pura.ct.gov/",
+    ],
+)
+def test_wayback_never_captures_pura(url):
+    class Boom:
+        def post(self, *a, **k):
+            raise AssertionError("Save Page Now must not be called for PURA")
+
+        get = post
+
+    result = webpage.wayback_save(url, session=cast(requests.Session, Boom()))
+    assert not result.ok and result.blocked and result.url is None
+
+
+def test_no_capture_matches_hosts_only():
+    assert not webpage.no_capture("https://example.org/pura.ct.gov/report.pdf")
+    assert not webpage.no_capture("https://notpura.ct.gov.example.com/x")

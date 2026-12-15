@@ -144,8 +144,8 @@ of the Congressional Research Service and GAO. The history file explains each.
 1. **Answer first.** The bottom line opens the memo. Each section opens with its answer. Method, caveats and detail come
    after the point they support.
 2. **Every factual claim has a source you opened, cited so a reader can check it.** Cite in a footnote, in house
-   form ([`citations.md`](citations.md)): the document's name linked to its short link, a pinpoint (page, or page and
-   lines) taken from the library extract with `just sources-cite`, and the citation key. Prefer the primary document.
+   form ([`citations.md`](citations.md)): a pinpoint (page, or page and
+   lines) taken from the library extract with `just sources-cite` and linked to its highlight from `just sources-highlight` (the document's name links to its short link only when there is no pinpoint), and the citation key. Prefer the primary document.
    Never cite a document you did not open; never reconstruct a citation or a pinpoint from memory.
 3. **Facts and judgments look different.** State sourced facts plainly, with their citation. Mark judgments as ours
    ("We read this as…", "Our assessment:", "We think…") and give the reasoning. Judgments about what Switchbox should

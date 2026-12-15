@@ -98,9 +98,15 @@ citation:
 ---
 ```
 
-### Citations that open at the page
+### Citations in reports
 
-Cite the printed page as usual (`[@key, p. 14]`, from `just sources-cite`). In the HTML report, the page number becomes a link that opens the source at that page, when the source is on DocumentCloud and its extract has page markers: `page_links.lua` (wired in every report's `_quarto.yml`) maps the printed page to the PDF page and links `https://pub.switch.box/<key>#p<N>`. Nothing changes in Word or InDesign. The render warns `page_links: no page link for ...` when it can't find the PDF page (no extract, or the page isn't in it); the citation still renders, just without the link. A new report's `_quarto.yml` needs the same `filters:` line. Details: "Page links" in `context/code/sources_user_guide.md`.
+Cite in footnotes, never in the body, where nothing is linked. A footnote is a brief aside that names the source and says something about it, with the page or passage linked inside the footnote, plus a bare `[@key]` so the bibliography picks the source up. A bare key alone is never enough. Get the pinpoint and its link from `just sources-cite` and `just sources-highlight` (the `writing` skill's "Citations" says which to use):
+
+```markdown
+The study found headroom on most feeders.[^headroom]
+
+[^headroom]: Synapse's study is the only analysis of feeder headroom in the Northeast; see especially [p. 7](https://pub.switch.box/synapse_…#p9/a123) [@synapse_…].
+```
 
 ### Embedding figures and tables
 

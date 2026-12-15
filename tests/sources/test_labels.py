@@ -70,6 +70,7 @@ def docs() -> dict[int, Doc]:
 def setup(world: World, repo: Path, docs: dict[int, Doc], monkeypatch: pytest.MonkeyPatch) -> World:
     use_repo_env(monkeypatch, repo)
     monkeypatch.setattr(relabel, "fetch_doc", lambda i: docs.get(i))
+    monkeypatch.setattr(relabel, "fetch_docs", lambda ids: {i: docs[i] for i in ids if i in docs})
     monkeypatch.setattr(relabel, "our_ids", lambda: (7, 70))
     return world
 

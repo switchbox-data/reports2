@@ -115,6 +115,17 @@ def fetch_doc(doc_id: int) -> Any | None:
         raise
 
 
+def fetch_docs(doc_ids: Sequence[int], chunk: int = 50) -> dict[int, Any]:
+    """The documents that exist among ``doc_ids``, fetched ``chunk`` per API call (one call per document is slow)."""
+    found: dict[int, Any] = {}
+    ids = list(doc_ids)
+    for i in range(0, len(ids), chunk):
+        part = ids[i : i + chunk]
+        for doc in documentcloud.client().documents.list(id__in=",".join(map(str, part)), per_page=chunk):
+            found[int(doc.id)] = doc
+    return found
+
+
 def our_ids() -> tuple[int, int | None]:
     """``(user id, organization id)`` of the login that uploads our documents."""
     c = documentcloud.client()
@@ -124,9 +135,10 @@ def our_ids() -> tuple[int, int | None]:
 
 def _is_ours(doc: Any, citekey: str, ids: tuple[int, int | None]) -> bool:
     user, org = ids
-    uploaded_by_us = getattr(doc, "user", None) in (user, str(user)) or (
-        org is not None and getattr(doc, "organization", None) in (org, str(org))
-    )
+    # ``user_id`` / ``organization_id`` come with the document; ``doc.user`` would fetch the user from the API.
+    doc_user = getattr(doc, "user_id", None) or getattr(doc, "user", None)
+    doc_org = getattr(doc, "organization_id", None) or getattr(doc, "organization", None)
+    uploaded_by_us = doc_user in (user, str(user)) or (org is not None and doc_org in (org, str(org)))
     return uploaded_by_us and _has_citekey(doc, citekey)
 
 
@@ -173,15 +185,13 @@ def plan_descriptions(
     get_doc: Callable[[int], Any | None] | None = None,
     ids: tuple[int, int | None] | None = None,
 ) -> None:
-    get_doc = get_doc or fetch_doc
+    wanted: dict[str, int] = {}
     for citekey, url in sorted(page_links.documentcloud_links(dict(links)).items()):
-        if citekeys and citekey not in citekeys:
-            continue
-        m = _DOC_ID.search(url)
-        if not m:
-            continue
-        doc_id = int(m.group(1))
-        doc = get_doc(doc_id)
+        if (not citekeys or citekey in citekeys) and (m := _DOC_ID.search(url)):
+            wanted[citekey] = int(m.group(1))
+    batch = None if get_doc else fetch_docs(list(wanted.values()))
+    for citekey, doc_id in wanted.items():
+        doc = batch.get(doc_id) if batch is not None else get_doc(doc_id)  # ty: ignore[call-non-callable]
         if doc is None:
             continue
         ids = ids or our_ids()

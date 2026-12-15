@@ -2,7 +2,8 @@
 
 Read-only (never write to Zotero or any public host):
 
-    zotero-verify, sync-bib [--checks warn|strict] [--force], check-citekeys,
+    zotero-verify, sync-bib [--checks warn|strict] [--force] (also refreshes reports/documentcloud_links.json),
+    check-citekeys,
     pending [--brief], status, dedupe, org, person, doctor (read-only checks), fetch, projects, key,
     check-card, find-doi, draft-cards, convert-frontmatter (dry run unless --apply),
     backfill-links (dry run unless --apply), backfill-catalog (dry run unless --apply),
@@ -12,6 +13,7 @@ Read-only (never write to Zotero or any public host):
 Writing (after the person approves the details card):
 
     ingest CARD... [--zotero-item KEY] [--extract] [--no-publish]
+    republish-404 (pushes pub's 404.html after a change to its template in shortlinks.py)
 
 ``ingest`` prints one JSON object per document, so an agent formats the report instead of reconstructing links.
 """
@@ -26,7 +28,7 @@ from pathlib import Path
 
 import yaml
 
-from lib.sources import bib, checks, citations, env, extra, zotero
+from lib.sources import bib, checks, citations, env, extra, page_links, zotero
 
 REPO_ROOT = env.REPO_ROOT
 DEFAULT_REFERENCES = env.REFERENCES_YAML
@@ -84,8 +86,9 @@ def cmd_zotero_verify(_: argparse.Namespace) -> int:
 
 
 def cmd_sync_bib(args: argparse.Namespace) -> int:
-    """Regenerate references.yaml from Zotero."""
+    """Regenerate references.yaml from Zotero, and the DocumentCloud snapshot beside it from pub."""
     path = Path(args.path_output)
+    print(page_links.refresh_snapshot(path.parent / page_links.SNAPSHOT.name))
     version = zotero.library_version()
     if not args.force and bib.header_version(path) == version:
         print(f"{path} is up to date with library version {version}.")
@@ -580,6 +583,15 @@ def cmd_cite(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_republish_404(args: argparse.Namespace) -> int:
+    """Regenerate pub's 404.html from the template in shortlinks.py, then commit and push it."""
+    from lib.sources import shortlinks
+
+    batch = shortlinks.Batch(message="Regenerate 404.html from the template in reports2")
+    print("Pushed the new 404.html to pub." if batch.publish() else "404.html is already up to date.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="lib.sources.cli", description=(__doc__ or "").split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -590,6 +602,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--force", action="store_true", help="regenerate even if up to date; allow dropping cited keys")
     p.add_argument("--verbose", action="store_true", help="print every finding")
     p.set_defaults(func=cmd_sync_bib)
+    sub.add_parser("republish-404", help="push pub's 404.html after a template change").set_defaults(
+        func=cmd_republish_404
+    )
     p = sub.add_parser("check-citekeys", help="confirm every cited key exists in references.yaml")
     p.add_argument("--path-references", default=str(DEFAULT_REFERENCES))
     p.add_argument("--path-reports", default=str(REPORTS_DIR))

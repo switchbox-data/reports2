@@ -138,6 +138,14 @@ sources-backfill-catalog *flags:
 sources-rehost-pdfs *flags:
     uv run python -m lib.sources.cli rehost-pdfs {{ flags }}
 
+# One-time: reword old provenance link titles in Zotero and old DocumentCloud descriptions; dry run unless --apply, e.g. just sources-relabel-provenance --apply --citekey pjm_PJMManual27_2025
+sources-relabel-provenance *flags:
+    uv run python -m lib.sources.cli relabel-provenance {{ flags }}
+
+# Record an original URL found after ingest: link, Wayback snapshot, DocumentCloud data; dry run unless --apply, e.g. just sources-set-original <citekey> <url> (or --from-json FILE)
+sources-set-original *flags:
+    uv run python -m lib.sources.cli set-original {{ flags }}
+
 # One-time Google login (opens a browser) that caches the token ingest uses for Drive uploads; same login as the Sheets helpers
 google-login:
     uv run python -m lib.data.gsheets

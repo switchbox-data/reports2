@@ -25,8 +25,9 @@ from typing import Any
 import requests
 from documentcloud import DocumentCloud
 from documentcloud import documents as dc_documents
+from documentcloud.exceptions import APIError, DoesNotExistError
 
-from lib.sources import env
+from lib.sources import env, labels
 
 DEFAULT_TIMEOUT = 900.0  # large filings (hundreds of pages) take minutes to process
 IN_PROGRESS = frozenset({"pending", "readable", "nofile"})
@@ -82,15 +83,13 @@ def client() -> DocumentCloud:
 
 
 def provenance(source_url: str | None, wayback_url: str | None) -> tuple[str, dict[str, list[str]]]:
-    """Description lines and key-value data saying where a document came from."""
-    lines, data = [], {}
+    """Description (HTML, see :func:`labels.description_html`) and key-value data saying where a document came from."""
+    data = {}
     if source_url:
-        lines.append(f"Original: {source_url}")
         data["source_url"] = [source_url]
     if wayback_url:
-        lines.append(f"Archived: {wayback_url}")
         data["wayback_url"] = [wayback_url]
-    return "\n".join(lines), data
+    return labels.description_html(source_url, wayback_url), data
 
 
 def _data_values(doc: Any, key: str) -> list[str]:
@@ -132,7 +131,7 @@ def start_upload(
     kwargs: dict[str, Any] = {
         "title": title,
         "source": source,
-        "description": "\n\n".join(part for part in (description, where) if part),
+        "description": "".join(part for part in (description, where) if part),
         "access": access,
         "data": {"citekey": [citekey], **data},
     }
@@ -181,6 +180,19 @@ def upload(
     """Upload, wait for processing, and return ``(id, canonical_url)``."""
     doc_id = start_upload(path, title, source, description, project, citekey, access, source_url, wayback_url)
     return doc_id, wait_until_ready(doc_id)
+
+
+def exists(doc_id: int) -> bool:
+    """False when DocumentCloud answers 404 for the document (deleted, e.g. after failing to process)."""
+    try:
+        client().documents.get(doc_id)
+    except DoesNotExistError:
+        return False
+    except APIError as e:
+        if getattr(e, "status_code", None) == 404:
+            return False
+        raise
+    return True
 
 
 def delete(doc_id: int) -> None:

@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from lib.sources import backfill, extra
-from lib.sources.ingest import DOCUMENTCLOUD_TITLE, ORIGINAL_TITLE
+from lib.sources.ingest import DOCUMENTCLOUD_TITLE
 
 from .conftest import World, remote_commits, remote_links
 
@@ -73,7 +73,7 @@ def test_doi_item_gets_the_doi_link_and_keeps_its_old_url(world: World) -> None:
     assert failures == []
     assert [p.kind for p in plan.items] == ["doi"]
     assert data(world, item)["url"] == "https://doi.org/10.1/abc"
-    assert attachments(world, item) == [("https://publisher.org/p", ORIGINAL_TITLE)]
+    assert attachments(world, item) == [("https://publisher.org/p", "Downloaded from publisher.org")]
     assert extra.get(data(world, item)["extra"], extra.DOCUMENTCLOUD_ID) is None
 
 

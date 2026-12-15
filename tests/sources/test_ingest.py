@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from lib.sources import extra, frontmatter, ingest, metadata, shortlinks, zotero
+from lib.sources import extra, frontmatter, ingest, labels, metadata, shortlinks, zotero
 from tests.sources.conftest import World, make_card, remote_commits, remote_links, use_repo_env
 
 
@@ -42,7 +42,7 @@ def test_full_ingest(world, repo, pdf_file, extract_file, pub_remote, tmp_path):
     assert data["tags"] == [{"tag": "processed"}]
     kinds = {c["title"]: c["linkMode"] for c in world.attachments_of(item["key"])}
     assert kinds["order.pdf"] == "imported_file"
-    assert kinds[ingest.ORIGINAL_TITLE] == "linked_url"
+    assert kinds["Downloaded from example.org"] == "linked_url"
     assert kinds[ingest.DOCUMENTCLOUD_TITLE] == "linked_url"
     assert extra.get(data["extra"], zotero.DOCUMENTCLOUD_ID) == "101"
     # The short link forwards to the DocumentCloud copy and is on the remote.
@@ -416,7 +416,11 @@ def test_web_page_is_captured_archived_and_extracted(world, repo, pub_remote, tm
     item = only_item(world)
     assert world.calls["dc_start_upload"] == 0
     titles = {c["title"] for c in world.attachments_of(item["key"])}
-    assert {ingest.CAPTURE_TITLE, ingest.WAYBACK_TITLE, ingest.ORIGINAL_TITLE} <= titles
+    assert {
+        ingest.CAPTURE_TITLE,
+        "Backup copy (Internet Archive, October 28, 2026)",
+        "Downloaded from example.org",
+    } <= titles
     assert str(extra.get(item["data"]["extra"], zotero.WAYBACK_URL)).startswith("https://web.archive.org/")
     extract = repo / "context" / "sources" / "ma_hp_rates" / "example_heat_pump_rates.md"
     text = extract.read_text(encoding="utf-8")
@@ -466,7 +470,7 @@ def test_use_wayback_false_skips_the_snapshot_and_links_the_live_page(world, rep
     assert statuses(report)["wayback"] == "skipped"
     item = only_item(world)
     titles = {c["title"] for c in world.attachments_of(item["key"])}
-    assert ingest.CAPTURE_TITLE in titles and ingest.WAYBACK_TITLE not in titles
+    assert ingest.CAPTURE_TITLE in titles and not any(labels.is_backup_link(t) for t in titles)
     assert any("use_wayback" in n for n in report.notes)
     assert remote_links(pub_remote, tmp_path)[card.citekey] == "https://example.org/dashboard"
 
@@ -545,7 +549,7 @@ def test_page_text_read_in_a_browser_becomes_the_extract(world, repo, tmp_path, 
     assert world.calls["capture"] == 0 and statuses(report)["capture"] == "skipped"
     item = only_item(world)
     titles = {c["title"] for c in world.attachments_of(item["key"])}
-    assert ingest.CAPTURE_TITLE not in titles and ingest.WAYBACK_TITLE in titles
+    assert ingest.CAPTURE_TITLE not in titles and any(labels.is_backup_link(t) for t in titles)
     extract = (repo / "context" / "sources" / "ma_hp_rates" / "blocked_story.md").read_text(encoding="utf-8")
     assert "The commission approved the rate on Tuesday." in extract
     assert "Extractor note (not source text)" in extract

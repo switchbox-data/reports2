@@ -375,6 +375,11 @@ def attach_link(item_key: str, url: str, title: str) -> str:
     return key
 
 
+def set_title(item_key: str, title: str) -> None:
+    """Set an item's (or attachment's) ``title`` (a no-op when it already holds ``title``)."""
+    _patch(item_key, lambda _data: {"title": title})
+
+
 def set_url(item_key: str, url: str) -> None:
     """Set the item's ``url`` field (a no-op when it already holds ``url``)."""
     _patch(item_key, lambda _data: {"url": url})

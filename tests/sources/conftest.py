@@ -256,7 +256,23 @@ class World:
             w._call("set_url")
             w.items[item_key]["data"]["url"] = url
 
+        def set_title(key: str, title: str) -> None:
+            w._call("set_title")
+            for kids in w.children.values():
+                for kid in kids:
+                    if kid["key"] == key:
+                        kid["title"] = title
+                        return
+            w.items[key]["data"]["title"] = title
+
+        def children(item_key: str) -> list[dict[str, Any]]:
+            return [
+                {"key": k["key"], "data": {**copy.deepcopy(k), "parentItem": item_key}} for k in w.children[item_key]
+            ]
+
         patches = {
+            "children": children,
+            "set_title": set_title,
             "set_url": set_url,
             "all_items": lambda refresh=False: w.library(),
             "collection_tree": lambda name, cols=None: list(w.collections.values()),
@@ -316,6 +332,7 @@ class World:
                 raise documentcloud.UploadError(f"document {doc_id} failed")
             return f"https://www.documentcloud.org/documents/{doc_id}-{doc['citekey']}"
 
+        monkeypatch.setattr(documentcloud, "exists", lambda doc_id: doc_id in w.dc)
         monkeypatch.setattr(documentcloud, "find_by_citekey", dc_find)
         monkeypatch.setattr(documentcloud, "start_upload", dc_start)
         monkeypatch.setattr(documentcloud, "wait_until_ready", dc_wait)

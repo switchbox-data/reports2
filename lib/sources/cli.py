@@ -7,7 +7,7 @@ Read-only (never write to Zotero or any public host):
     pending [--brief], status, dedupe, org, person, doctor (read-only checks), fetch, projects, key,
     check-card, find-doi, draft-cards, convert-frontmatter (dry run unless --apply),
     backfill-links (dry run unless --apply), backfill-catalog (dry run unless --apply),
-    rehost-pdfs (dry run unless --apply),
+    rehost-pdfs (dry run unless --apply), relabel-provenance (dry run unless --apply), set-original (dry run unless --apply),
     page-skeleton, check-pages, cite (also prints the page link for a DocumentCloud source)
 
 Writing (after the person approves the details card):
@@ -497,6 +497,44 @@ def cmd_rehost_pdfs(args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def cmd_relabel_provenance(args: argparse.Namespace) -> int:
+    """Rename old provenance link titles and rewrite old DocumentCloud descriptions. Dry run unless ``--apply``."""
+    from lib.sources import relabel
+
+    plan = relabel.build_plan(citekeys=args.citekey)
+    print(relabel.report(plan, limit=args.limit))
+    if not args.apply:
+        print("\nDry run: nothing was written (pass --apply; --limit N writes only the first N citation keys).")
+        return 0
+    failures = relabel.apply(plan, limit=args.limit)
+    print(f"\nDone (log: {relabel.log_path()}); {len(failures)} failed.")
+    for f in failures:
+        print(f"FAILED: {f}")
+    return 1 if failures else 0
+
+
+def cmd_set_original(args: argparse.Namespace) -> int:
+    """Record an original URL found after ingest. Dry run unless ``--apply``."""
+    from lib.sources import set_original
+
+    pairs: list[tuple[str, str]] = []
+    if args.from_json:
+        pairs += [(row["citekey"], row["url"]) for row in json.loads(Path(args.from_json).read_text(encoding="utf-8"))]
+    if args.citekey or args.url:
+        if not (args.citekey and args.url):
+            print("Give both a citation key and a URL, or --from-json FILE.")
+            return 2
+        pairs.append((args.citekey, args.url))
+    if not pairs:
+        print("Give a citation key and a URL, or --from-json FILE.")
+        return 2
+    outcomes = [set_original.set_original(k, u, apply=args.apply) for k, u in pairs]
+    print(set_original.report(outcomes, args.apply))
+    if not args.apply:
+        print("\nDry run: nothing was written (pass --apply).")
+    return 1 if any(not o.ok for o in outcomes) else 0
+
+
 def cmd_backfill_catalog(args: argparse.Namespace) -> int:
     """Context / Contents / Why here in Zotero ``abstract``. Dry run unless ``--apply``."""
     from lib.sources import backfill_catalog
@@ -767,6 +805,19 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--sleep", type=float, default=5.0, help="seconds to pause between uploads")
     p.add_argument("--citekey", action="append", help="only this citation key (repeatable)")
     p.set_defaults(func=cmd_rehost_pdfs)
+    p = sub.add_parser(
+        "relabel-provenance", help="reword old 'Original source' / 'Wayback Machine capture' labels and descriptions"
+    )
+    p.add_argument("--apply", action="store_true", help="write to Zotero and DocumentCloud (default: dry run)")
+    p.add_argument("--limit", type=int, help="write at most this many citation keys")
+    p.add_argument("--citekey", action="append", help="only this citation key (repeatable)")
+    p.set_defaults(func=cmd_relabel_provenance)
+    p = sub.add_parser("set-original", help="record an original URL found after ingest (link, Wayback, DocumentCloud)")
+    p.add_argument("citekey", nargs="?")
+    p.add_argument("url", nargs="?")
+    p.add_argument("--from-json", help='a JSON list of {"citekey": ..., "url": ...} objects')
+    p.add_argument("--apply", action="store_true", help="write to Zotero, Wayback and DocumentCloud (default: dry run)")
+    p.set_defaults(func=cmd_set_original)
     p = sub.add_parser("page-skeleton", help="a PDF's text with page markers and line numbers, to extract into")
     p.add_argument("path_pdf", metavar="PATH_PDF")
     p.add_argument("--path-output", help="write here instead of stdout")

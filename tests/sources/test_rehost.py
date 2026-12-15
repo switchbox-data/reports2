@@ -7,20 +7,30 @@ from typing import Any
 
 import pytest
 
-from lib.sources import documentcloud, extra, frontmatter, ingest, rehost, shortlinks, zotero
+from lib.sources import documentcloud, extra, frontmatter, ingest, labels, rehost, shortlinks, zotero
 from tests.sources.conftest import World, remote_commits, remote_links, use_repo_env
 
 DRIVE = "https://drive.google.com/file/d/{}/view"
 WRITES = ("set_url", "attach_link", "set_extra_fields", "attach_file", "dc_start_upload")
 
 
+SIZES: dict[str, int] = {}  # Drive file id -> bytes
+
+
 @pytest.fixture(autouse=True)
 def _repo_env(monkeypatch: pytest.MonkeyPatch, repo: Path) -> None:
     use_repo_env(monkeypatch, repo)
+    SIZES.clear()
+    monkeypatch.setattr(rehost, "drive_size", lambda file_id: SIZES.get(file_id))
 
 
 def add_source(
-    world: World, citekey: str, filename: str = "order.pdf", content_type: str = "application/pdf", **extra_lines: str
+    world: World,
+    citekey: str,
+    filename: str = "order.pdf",
+    content_type: str = "application/pdf",
+    title: str = labels.LEGACY_ORIGINAL_TITLE,
+    **extra_lines: str,
 ) -> str:
     """A Zotero item as Drive-era ingest left it: stored file, original-source link, Drive link."""
     lines = [f"Citation Key: {citekey}", f"Google Drive ID: DRV-{citekey}"] + [
@@ -56,7 +66,7 @@ def add_source(
             "itemType": "attachment",
             "linkMode": "linked_url",
             "url": f"https://example.org/{citekey}.pdf",
-            "title": ingest.ORIGINAL_TITLE,
+            "title": title,
         }
     )
     return item
@@ -249,7 +259,7 @@ def test_extract_public_url_follows_the_move(library: World, repo: Path) -> None
 
 def test_a_pdf_without_a_source_url_is_still_moved(library: World, pub_remote: Path, tmp_path: Path) -> None:
     item = add_source(library, "madpu_NoUrl_2025")
-    library.children[item] = [c for c in library.children[item] if c["title"] != ingest.ORIGINAL_TITLE]
+    library.children[item] = [c for c in library.children[item] if not labels.is_original_link(c["title"])]
     point({"madpu_NoUrl_2025": DRIVE.format("h")})
     _, results = go(citekeys=["madpu_NoUrl_2025"])
     assert results[0].ok and library.dc[101]["source_url"] is None
@@ -259,3 +269,42 @@ def test_a_pdf_without_a_source_url_is_still_moved(library: World, pub_remote: P
 def test_documentcloud_client_is_not_touched_on_a_dry_run(library: World, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(documentcloud, "client", lambda: pytest.fail("dry run must not call DocumentCloud"))
     rehost.run(apply=False)
+
+
+def test_new_style_source_link_title_is_found_too(library: World) -> None:
+    add_source(library, "madpu_NewTitle_2025", title="Downloaded from example.org")
+    point({"madpu_NewTitle_2025": DRIVE.format("n")})
+    sel = rehost.select(library.library(), shortlinks.load_links(shortlinks.ensure_clone()))
+    cand = next(c for c in sel.candidates if c.citekey == "madpu_NewTitle_2025")
+    assert cand.source_url == "https://example.org/madpu_NewTitle_2025.pdf"
+
+
+def test_a_pdf_over_the_limit_stays_on_drive(library: World, pub_remote: Path, tmp_path: Path) -> None:
+    SIZES["a"] = rehost.MAX_PDF_BYTES + 1  # the Drive id in the madpu_Order_2025 link
+    sel, results = go()
+    assert sel.others[rehost.TOO_LARGE] == ["madpu_Order_2025"]
+    assert [r.citekey for r in results] == ["madpu_Second_2025"]
+    assert remote_links(pub_remote, tmp_path)["madpu_Order_2025"] == DRIVE.format("a")
+    assert "too large for DocumentCloud: 1  (stays on Drive)" in rehost.report(sel)
+
+
+def test_a_stale_documentcloud_id_is_cleared_and_the_pdf_uploaded_afresh(library: World) -> None:
+    item = next(k for k, v in library.items.items() if "madpu_Order_2025" in v["data"]["extra"])
+    zotero.set_extra_fields(item, {zotero.DOCUMENTCLOUD_ID: "999"})  # no such document in library.dc
+    sel, _ = rehost.run(apply=False)
+    assert "madpu_Order_2025" in sel.stale and not sel.candidates[0].resume
+    assert extra.get(library.items[item]["data"]["extra"], zotero.DOCUMENTCLOUD_ID) == "999"  # dry run: untouched
+    assert "would be cleared with --apply" in rehost.report(sel)
+    sel, results = go()
+    assert sel.cleared == ["madpu_Order_2025"] and all(r.ok for r in results)
+    assert extra.get(library.items[item]["data"]["extra"], zotero.DOCUMENTCLOUD_ID) != "999"
+
+
+def test_a_stale_id_on_a_too_large_pdf_is_cleared_and_it_stays_on_drive(library: World) -> None:
+    item = next(k for k, v in library.items.items() if "madpu_Order_2025" in v["data"]["extra"])
+    zotero.set_extra_fields(item, {zotero.DOCUMENTCLOUD_ID: "999"})
+    SIZES["a"] = rehost.MAX_PDF_BYTES + 1
+    sel, _ = go(citekeys=["madpu_Order_2025"])
+    assert sel.others[rehost.TOO_LARGE] == ["madpu_Order_2025"] and sel.cleared == ["madpu_Order_2025"]
+    assert extra.get(library.items[item]["data"]["extra"], zotero.DOCUMENTCLOUD_ID) is None
+    assert library.dc == {}

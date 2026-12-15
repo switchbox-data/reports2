@@ -131,7 +131,8 @@ def test_upload_records_where_the_document_came_from(client, tmp_path):
     kwargs = c.uploads[0][1]
     assert kwargs["source"] == "MA DPU"
     assert kwargs["description"] == (
-        "Original: https://example.org/order.pdf\nArchived: https://web.archive.org/web/2026/https://example.org/order.pdf"
+        '<p>Downloaded from: <a href="https://example.org/order.pdf">example.org</a></p>'
+        '<p>Backup copy: <a href="https://web.archive.org/web/2026/https://example.org/order.pdf">Internet Archive</a></p>'
     )
     assert kwargs["data"]["source_url"] == ["https://example.org/order.pdf"]
     assert kwargs["data"]["wayback_url"] == ["https://web.archive.org/web/2026/https://example.org/order.pdf"]

@@ -10,7 +10,7 @@ DocumentCloud), items with no stored file, other file types, and keys with no Zo
 alone.
 
 **Moving.** Each candidate is run through the same ingest steps a new PDF goes through, on the existing item:
-Wayback snapshot of the original URL (the "Original source" link attachment), upload to DocumentCloud with the
+Wayback snapshot of the original URL (the "Downloaded from" link attachment), upload to DocumentCloud with the
 provenance fields (``Ingest.documentcloud_start``), wait until public (``Ingest.documentcloud_ready``, which also
 attaches the DocumentCloud link), and repoint the short link (``Ingest.short_link``). Then the extract's
 ``public_url`` front matter is updated. Nothing on Drive is touched: the Drive copy, its Zotero attachment and
@@ -35,8 +35,9 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from lib.sources import env, extra, frontmatter, metadata, shortlinks, zotero
-from lib.sources.ingest import ALREADY, DONE, ORIGINAL_TITLE, PENDING, Ingest
+from lib.data import gdrive
+from lib.sources import documentcloud, env, extra, frontmatter, labels, metadata, shortlinks, zotero
+from lib.sources.ingest import ALREADY, DONE, PENDING, Ingest
 
 DRIVE_HOSTS = ("drive.google.com", "docs.google.com")
 DEFAULT_BATCH_SIZE = 25  # MuckRock: batches of 25 are supported
@@ -47,6 +48,10 @@ PDF, WORKBOOK, OTHER_FILE, NO_FILE, NO_ITEM = "pdf", "workbook", "other file", "
 # Ingest never puts a PDF with a DOI on DocumentCloud (mostly journal articles: copyrighted, and not the primary
 # sources DocumentCloud is for), so the move doesn't either.
 HAS_DOI = "has a DOI"
+# DocumentCloud takes PDFs up to 500 MB (MuckRock release notes, Nov 2020:
+# https://www.muckrock.com/news/archives/2020/nov/10/release-notes-beta-document-types/). Bigger ones stay on Drive.
+TOO_LARGE = "too large for DocumentCloud"
+MAX_PDF_BYTES = 500_000_000
 WORKBOOK_SUFFIXES = (".xlsx", ".xlsm", ".xls", ".csv")
 
 
@@ -69,12 +74,13 @@ class Candidate:
     title: str
     filename: str
     drive_url: str
-    source_url: str | None  # the "Original source" link attachment
+    source_url: str | None  # the "Downloaded from" link attachment
     wayback_url: str | None
     documentcloud_id: str | None  # already in Extra: an earlier run uploaded it but did not finish
     item_type: str
     creators: list[dict[str, Any]]
     projects: list[str]
+    size: int | None = None  # bytes of the Drive copy, when known
 
     @property
     def resume(self) -> bool:
@@ -87,6 +93,8 @@ class Selection:
     others: dict[str, list[str]] = field(default_factory=lambda: defaultdict(list))  # kind -> citekeys
     drive_links: int = 0
     on_documentcloud: int = 0  # short links already pointing at DocumentCloud (not counted as Drive)
+    stale: dict[str, tuple[str, str]] = field(default_factory=dict)  # citekey -> (item key, deleted DocumentCloud ID)
+    cleared: list[str] = field(default_factory=list)  # citekeys whose stale ID was removed from Extra
 
     def counts(self) -> Counter[str]:
         c: Counter[str] = Counter({PDF: len(self.candidates)})
@@ -125,12 +133,50 @@ def classify(stored: list[Mapping[str, Any]]) -> tuple[str, str]:
     return OTHER_FILE, name
 
 
-def _link_url(kids: list[Mapping[str, Any]], title: str) -> str | None:
+def _link_url(kids: list[Mapping[str, Any]], is_wanted: Callable[[str | None], bool]) -> str | None:
+    """URL of the first link attachment whose title ``is_wanted`` (old and new wordings, see ``labels``)."""
     for k in kids:
         d = k["data"]
-        if d.get("linkMode") == "linked_url" and d.get("title") == title and not d.get("deleted") and d.get("url"):
+        if d.get("linkMode") == "linked_url" and is_wanted(d.get("title")) and not d.get("deleted") and d.get("url"):
             return str(d["url"])
     return None
+
+
+def drive_size(file_id: str) -> int | None:
+    """Bytes of a Drive file, or None when Drive can't say."""
+    try:
+        return gdrive.get_metadata(file_id).size
+    except Exception:
+        return None
+
+
+def check_candidates(selection: Selection, size_of: Callable[[str], int | None] | None = None) -> None:
+    """Move PDFs over DocumentCloud's limit out of the candidates, and note recorded IDs whose document is gone.
+
+    A stale ID (the document was deleted, e.g. after failing to process) is not resumed: the candidate is treated as
+    not yet uploaded. It is only noted here; ``clear_stale`` removes the Extra line.
+    """
+    size_of = size_of or drive_size
+    keep = []
+    for c in selection.candidates:
+        if c.documentcloud_id and not documentcloud.exists(int(c.documentcloud_id)):
+            selection.stale[c.citekey] = (c.item_key, c.documentcloud_id)
+            c.documentcloud_id = None
+        c.size = size_of(gdrive.file_id_from(c.drive_url))
+        if c.size is not None and c.size > MAX_PDF_BYTES:
+            selection.others[TOO_LARGE].append(c.citekey)
+        else:
+            keep.append(c)
+    selection.candidates = keep
+
+
+def clear_stale(selection: Selection, citekeys: list[str] | None = None) -> None:
+    """Remove the ``DocumentCloud ID`` line from items whose recorded document no longer exists."""
+    for citekey, (item_key, _doc_id) in sorted(selection.stale.items()):
+        if citekeys and citekey not in citekeys:
+            continue
+        zotero.set_extra_fields(item_key, {zotero.DOCUMENTCLOUD_ID: None})
+        selection.cleared.append(citekey)
 
 
 def select(items: Sequence[Mapping[str, Any]], links: Mapping[str, str]) -> Selection:
@@ -175,7 +221,7 @@ def select(items: Sequence[Mapping[str, Any]], links: Mapping[str, str]) -> Sele
                 title=data.get("title", ""),
                 filename=filename,
                 drive_url=target,
-                source_url=_link_url(kids[item["key"]], ORIGINAL_TITLE),
+                source_url=_link_url(kids[item["key"]], labels.is_original_link),
                 wayback_url=extra.get(data.get("extra"), extra.WAYBACK_URL),
                 documentcloud_id=extra.get(data.get("extra"), extra.DOCUMENTCLOUD_ID),
                 item_type=data["itemType"],
@@ -330,12 +376,14 @@ def report(selection: Selection, show_all: bool = True) -> str:
         f" ({sum(c.resume for c in selection.candidates)} already uploaded, link not yet moved;"
         f" {sum(bool(c.source_url) for c in selection.candidates)} have an original source URL for Wayback)",
     ]
-    for kind in (WORKBOOK, HAS_DOI, OTHER_FILE, NO_FILE, NO_ITEM):
+    for kind in (WORKBOOK, HAS_DOI, TOO_LARGE, OTHER_FILE, NO_FILE, NO_ITEM):
         keys = selection.others.get(kind, [])
-        lines.append(
-            f"  {kind}: {len(keys)}" + ("  (stays on Drive)" if kind in (WORKBOOK, HAS_DOI) else "  (left alone)")
-        )
-    for kind in (HAS_DOI, OTHER_FILE, NO_FILE, NO_ITEM):
+        stays = kind in (WORKBOOK, HAS_DOI, TOO_LARGE)
+        lines.append(f"  {kind}: {len(keys)}" + ("  (stays on Drive)" if stays else "  (left alone)"))
+    for citekey, (_, doc_id) in sorted(selection.stale.items()):
+        done = "cleared" if citekey in selection.cleared else "would be cleared with --apply"
+        lines.append(f"  stale DocumentCloud ID {doc_id} (document deleted) on {citekey}: {done}")
+    for kind in (HAS_DOI, TOO_LARGE, OTHER_FILE, NO_FILE, NO_ITEM):
         for key in selection.others.get(kind, []):
             lines.append(f"    {kind}: {key}")
     if show_all and n:
@@ -354,11 +402,17 @@ def run(
     citekeys: list[str] | None = None,
     sleep: Callable[[float], None] = time.sleep,
     emit: Callable[[str], None] = print,
+    size_of: Callable[[str], int | None] | None = None,
 ) -> tuple[Selection, list[Result]]:
     """Select the PDFs to move and, with ``apply``, move up to ``limit`` of them in batches. Dry run by default."""
     items = zotero.all_items(refresh=True)
     repo = shortlinks.ensure_clone()
     selection = select(items, shortlinks.load_links(repo))
+    if citekeys:  # only look up Drive and DocumentCloud for the keys asked for
+        selection.candidates = [c for c in selection.candidates if c.citekey in citekeys]
+    check_candidates(selection, size_of=size_of)
+    if apply:
+        clear_stale(selection, citekeys)
     todo = [c for c in selection.candidates if not citekeys or c.citekey in citekeys]
     if limit is not None:
         todo = todo[:limit]

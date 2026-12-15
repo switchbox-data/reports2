@@ -38,9 +38,10 @@ _TEMPLATE = """<!doctype html>
   try { key = decodeURIComponent(location.pathname.replace(/^\\/+|\\/+$/g, "")); } catch (e) {}
   var target = Object.prototype.hasOwnProperty.call(LINKS, key) ? LINKS[key] : null;
   // A fragment on the short link goes along, unless the destination has its own. #p14 is short for
-  // #document/p14, which opens a DocumentCloud document at page 14.
+  // #document/p14, which opens a DocumentCloud document at page 14, and #p14/a123 for #document/p14/a123,
+  // which opens it at note 123 on that page.
   var hash = location.hash;
-  if (/^#p\\d+$/.test(hash)) { hash = "#document/" + hash.slice(1); }
+  if (/^#p\\d+(\\/a\\d+)?$/.test(hash)) { hash = "#document/" + hash.slice(1); }
   if (target && hash && target.indexOf("#") < 0) { target += hash; }
   if (target && /^https?:\\/\\//i.test(target)) { location.replace(target); }
 </script>

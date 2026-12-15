@@ -2,7 +2,7 @@
 source_file: 9888_Montgomery_County_Comments_in_Lieu_of_Brief_2026-12-03.pdf
 citekey: montgomerycounty_Docket9888Comments_2026
 zotero_item: "G4F8CM77"
-public_url: https://drive.google.com/file/d/1U_nZZ6GatPbBOPEOHyrfZID-Wh5mD2PZ/view
+public_url: https://www.documentcloud.org/documents/28990576-docket-9888-comments-of-montgomery-county-maryland-in-lieu-of-an-initial-brief/
 short_url: https://pub.switch.box/montgomerycounty_Docket9888Comments_2026
 source_url: https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/337066/0
 md5: "b2c3b739b703fa37d61c768f8103caa0"

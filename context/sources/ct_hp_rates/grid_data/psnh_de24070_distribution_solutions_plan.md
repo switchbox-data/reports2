@@ -2,7 +2,7 @@
 source_file: NH_DE24-070_T03_2024-06-11_Freeman-Schilling-Ntakou-Walker-Renaud-Attachments.pdf
 citekey: psnh_Docket24070Attachment_2024
 zotero_item: "F5QT3CKQ"
-public_url: https://drive.google.com/file/d/1UBO_U-7A2ayp4rSXJcd4Xd-O01EQjQm9/view
+public_url: https://www.documentcloud.org/documents/28990631-docket-de-24-070-attachment-es-dsp-1-new-hampshire-distribution-solutions-plan/
 short_url: https://pub.switch.box/psnh_Docket24070Attachment_2024
 md5: "1a1c97827cfb5a5301eadc7c6687b406"
 validated: 2026-12-09

@@ -2,7 +2,7 @@
 source_file: NH_DE26-049_T01_2026-09-01_Eversource-2026-Integrated-Distribution-Plan.pdf
 citekey: psnh_Docket26049New_2026
 zotero_item: "DHGEX9J3"
-public_url: https://drive.google.com/file/d/1XZVx69hkOZPF-CHv25wUIM3803RkrTG6/view
+public_url: https://www.documentcloud.org/documents/28990632-docket-de-26-049-new-hampshire-integrated-distribution-plan/
 short_url: https://pub.switch.box/psnh_Docket26049New_2026
 md5: "d6a1c96d52fbc4210c0e652a63cee038"
 validated: 2026-12-09

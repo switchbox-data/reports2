@@ -2,7 +2,7 @@
 source_file: brattle_2023_tvr_periphery_to_mainstream_handbook.pdf
 citekey: faruqui_TimeVaryingRates_2023
 zotero_item: "4MAVCM5W"
-public_url: https://drive.google.com/file/d/1-E_fIlFOjznwhJgy5AOa8YHTbHaFxkfw/view
+public_url: https://www.documentcloud.org/documents/28990525-time-varying-rates-tvrs-are-moving-from-the-periphery-to-the-mainstream-of-electricity-pricing-for-residential-customers-in-the-united-states/
 short_url: https://pub.switch.box/faruqui_TimeVaryingRates_2023
 source_url: https://www.brattle.com/wp-content/uploads/2023/07/Time-Varying-Rates-TVRs-Are-Moving-from-the-Periphery-to-the-Mainstream-of-Electricity-Pricing-for-Residential-Customers-in-the-United-States-1.pdf
 md5: "117e6fe37cd1048b8a55469be701f61a"

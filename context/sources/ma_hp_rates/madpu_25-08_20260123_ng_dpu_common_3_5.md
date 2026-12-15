@@ -2,7 +2,7 @@
 source_file: madpu_25-08_20260123_ng_dpu_common_3_5.pdf
 citekey: meco_Docket2508Information_2026
 zotero_item: "XJ2DZ7KN"
-public_url: https://drive.google.com/file/d/12iPskcOU_LTToZGzrLsO8NefilMXUKWq/view
+public_url: https://www.documentcloud.org/documents/28990568-docket-25-08-information-request-dpu-common-3-5-ng/
 short_url: https://pub.switch.box/meco_Docket2508Information_2026
 docket: 25-08
 utility: National Grid

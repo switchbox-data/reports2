@@ -2,7 +2,7 @@
 source_file: heco_igp_appxE.pdf
 citekey: hawaiianelectric_IntegratedGridPlanning_2023
 zotero_item: "7CU5NQ55"
-public_url: https://drive.google.com/file/d/1d-KKRiiEgZLbNpPD8WI7GW0H4UM5l_bD/view
+public_url: https://www.documentcloud.org/documents/28990537-integrated-grid-planning-report-appendix-e-location-based-distribution-grid-needs-draft/
 short_url: https://pub.switch.box/hawaiianelectric_IntegratedGridPlanning_2023
 source_url: https://hawaiipowered.com/igpreport/08_IGP-DRAFT_AppendixE_Location-BasedDistributionGridNeeds.pdf
 md5: "6ca3bc0b316db940cc510865c17b1fce"

@@ -2,7 +2,7 @@
 source_file: r1617.pdf
 citekey: dnvgl_R1617ConnecticutResidential_2019
 zotero_item: "GNCJF462"
-public_url: https://drive.google.com/file/d/1PslhwjrK8uY5Ui_tfwG3EDMc6RZY1CaX/view
+public_url: https://www.documentcloud.org/documents/28990497-r1617-connecticut-residential-ductless-heat-pumps-market-characterization-study-final-report/
 short_url: https://pub.switch.box/dnvgl_R1617ConnecticutResidential_2019
 source_url: https://www.energizect.com/sites/default/files/documents/R1617_CT%20Residential%20DHP%20Market%20Characterization%20Study_Final%20Report_6.20.19_1.pdf
 md5: "26b0da6dfe770222b00d585daabf8471"

@@ -2,7 +2,7 @@
 source_file: pura_260510_clf_sc_resp_ciec_001_019.pdf
 citekey: clf_Docket260510Responses_2026
 zotero_item: "A5XQBWSH"
-public_url: https://drive.google.com/file/d/1PUsF5p60IiikjtUooDsR7oli0B_84OmV/view
+public_url: https://www.documentcloud.org/documents/28990455-docket-26-05-10-responses-to-ciec-02-ciec-001-to-ciec-019/
 short_url: https://pub.switch.box/clf_Docket260510Responses_2026
 md5: "603c086d6a9ce5410989bf88c95c9bc4"
 validated: 2026-11-23

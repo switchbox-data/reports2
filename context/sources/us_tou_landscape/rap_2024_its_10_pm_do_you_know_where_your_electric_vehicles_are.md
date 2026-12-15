@@ -2,7 +2,7 @@
 source_file: rap_2024_its_10pm_where_are_your_evs.pdf
 citekey: farnsworth_Its10PM_2024
 zotero_item: "C9IXJ9VB"
-public_url: https://drive.google.com/file/d/1016HVj6qUgTzaN2viuDmUc818yi8ybQE/view
+public_url: https://www.documentcloud.org/documents/28990520-its-10-pm-do-you-know-where-your-electric-vehicles-are-encouraging-ev-owner-participation-in-utility-managed-charging-programs/
 short_url: https://pub.switch.box/farnsworth_Its10PM_2024
 source_url: https://www.raponline.org/wp-content/uploads/2024/10/rap-farnsworth-kadoch-enterline-wang-valainis-its-10-p.m.-do-you-know-where-your-electric-vehicles-are-2024-october.pdf
 md5: "42526cd34e3010a65bcc42ff3be45452"

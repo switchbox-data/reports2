@@ -2,7 +2,7 @@
 source_file: madpu_23-150_20250110_ng_responses_to_dpu_questions_hp_rate.pdf
 citekey: meco_Docket23150Responses_2025
 zotero_item: "EESZMH7Q"
-public_url: https://drive.google.com/file/d/1slAJUQPtyowYqdemJYSGH-XyFimjDl1D/view
+public_url: https://www.documentcloud.org/documents/28990566-docket-23-150-responses-to-questions-of-the-department-of-public-utilities-regarding-residential-heat-pump-rate-filing/
 short_url: https://pub.switch.box/meco_Docket23150Responses_2025
 docket: 23-150
 utility: National Grid

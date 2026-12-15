@@ -7,6 +7,7 @@ Read-only (never write to Zotero or any public host):
     pending [--brief], status, dedupe, org, person, doctor (read-only checks), fetch, projects, key,
     check-card, find-doi, draft-cards, convert-frontmatter (dry run unless --apply),
     backfill-links (dry run unless --apply), backfill-catalog (dry run unless --apply),
+    rehost-pdfs (dry run unless --apply),
     page-skeleton, check-pages, cite
 
 Writing (after the person approves the details card):
@@ -473,6 +474,28 @@ def cmd_backfill_links(args: argparse.Namespace) -> int:
     return 1 if failures else 0
 
 
+def cmd_rehost_pdfs(args: argparse.Namespace) -> int:
+    """Move PDFs hosted on Drive to DocumentCloud. Dry run unless ``--apply``."""
+    from lib.sources import rehost
+
+    selection, results = rehost.run(
+        apply=args.apply,
+        limit=args.limit,
+        batch_size=args.batch_size,
+        pause_seconds=args.sleep,
+        citekeys=args.citekey,
+    )
+    print(rehost.report(selection, show_all=not args.apply))
+    if not args.apply:
+        print("\nDry run: nothing was written (pass --apply; --limit N moves only the first N).")
+        return 0
+    failed = [r for r in results if not r.ok]
+    print(f"\n{len(results) - len(failed)} moved, {len(failed)} failed (log: {rehost.log_path()})")
+    for r in failed:
+        print(f"FAILED: {r.citekey}: {r.error}")
+    return 1 if failed else 0
+
+
 def cmd_backfill_catalog(args: argparse.Namespace) -> int:
     """Context / Contents / Why here in Zotero ``abstract``. Dry run unless ``--apply``."""
     from lib.sources import backfill_catalog
@@ -688,6 +711,13 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("backfill-catalog", help="library catalog text in Zotero abstract for Reports items")
     p.add_argument("--apply", action="store_true", help="write to Zotero (default: dry run)")
     p.set_defaults(func=cmd_backfill_catalog)
+    p = sub.add_parser("rehost-pdfs", help="move PDFs hosted on Drive to DocumentCloud and repoint their short links")
+    p.add_argument("--apply", action="store_true", help="upload and repoint (default: dry run)")
+    p.add_argument("--limit", type=int, help="move at most this many documents")
+    p.add_argument("--batch-size", type=int, default=25, help="documents per batch and per short-link push")
+    p.add_argument("--sleep", type=float, default=5.0, help="seconds to pause between uploads")
+    p.add_argument("--citekey", action="append", help="only this citation key (repeatable)")
+    p.set_defaults(func=cmd_rehost_pdfs)
     p = sub.add_parser("page-skeleton", help="a PDF's text with page markers and line numbers, to extract into")
     p.add_argument("path_pdf", metavar="PATH_PDF")
     p.add_argument("--path-output", help="write here instead of stdout")

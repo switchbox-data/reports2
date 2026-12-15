@@ -2,7 +2,7 @@
 source_file: heatfx2026final.pdf
 citekey: isone_Final2026Heat_2026
 zotero_item: "ZR7KUNF3"
-public_url: https://drive.google.com/file/d/1UXx_NjDWlhs4MIHJGfHQ_vOw9u5wlFwn/view
+public_url: https://www.documentcloud.org/documents/28990540-final-2026-heat-pump-forecast/
 short_url: https://pub.switch.box/isone_Final2026Heat_2026
 source_url: https://www.iso-ne.com/static-assets/documents/100034/heatfx2026final.pdf
 md5: "d4c0f403666141b52589f19ee150a228"

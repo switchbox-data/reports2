@@ -2,7 +2,7 @@
 source_file: CN9888_BGE_Initial_Brief_ML337075.pdf
 citekey: bge_Docket9888Initial_2026
 zotero_item: "P5RV3RDV"
-public_url: https://drive.google.com/file/d/1j97tI1ZtxCdDHkMDYIju1qXS-ruVDefT/view
+public_url: https://www.documentcloud.org/documents/28990416-docket-9888-initial-brief-of-baltimore-gas-and-electric-company/
 short_url: https://pub.switch.box/bge_Docket9888Initial_2026
 source_url: https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/337075/0
 md5: "32174eeae67e012536f49389afff889f"

@@ -2,7 +2,7 @@
 source_file: madpu_23-80_20231227_ir_response_doer_2-02_mass_save_ashp_tracking_and_pre_post_usage.pdf
 citekey: fge_Docket2380Response_2023a
 zotero_item: "SQW3B82K"
-public_url: https://drive.google.com/file/d/1ULaeCjJC56AwDdi4mK3gn3Gq-sNi2MjU/view
+public_url: https://www.documentcloud.org/documents/28990527-docket-23-80-response-to-doer-2-02/
 short_url: https://pub.switch.box/fge_Docket2380Response_2023a
 docket: 23-80
 utility: Unitil (Fitchburg G&E)

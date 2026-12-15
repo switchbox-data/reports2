@@ -2,7 +2,7 @@
 source_file: CRS_R49321_reforming_EPCA.pdf
 citekey: offutt_ReformingEnergyPolicy_2026
 zotero_item: "S8TRKZG4"
-public_url: https://drive.google.com/file/d/1G29MYV8GmqnF9yG_yjeXKjc7lfv55Iuo/view
+public_url: https://www.documentcloud.org/documents/28990605-reforming-the-energy-policy-and-conservation-act-balancing-costs-and-benefits-and-curating-the-laws-energy-standards/
 short_url: https://pub.switch.box/offutt_ReformingEnergyPolicy_2026
 source_url: https://www.congress.gov/crs_external_products/R/PDF/R49321/R49321.1.pdf
 md5: "469832e3296f8926c4487c10d8408514"

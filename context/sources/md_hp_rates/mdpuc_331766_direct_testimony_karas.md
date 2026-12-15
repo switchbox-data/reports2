@@ -2,7 +2,7 @@
 source_file: Karas - PREPARED DIRECT TESTIMONY.pdf
 citekey: karas_Docket9888Direct_2026
 zotero_item: "NA2M9BKE"
-public_url: https://drive.google.com/file/d/1iup8ig3upib90K3kFCGU1_M861hsmcxm/view
+public_url: https://www.documentcloud.org/documents/28990546-docket-9888-direct-testimony-of-jennifer-a-karas/
 short_url: https://pub.switch.box/karas_Docket9888Direct_2026
 source_url: https://webpscxb.psc.state.md.us/DMS/maillogpdfview/MailLog/0/0/331766/0
 md5: "534b5fef079bbbb941b6aa7b7518e1c0"

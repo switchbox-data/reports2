@@ -2,7 +2,7 @@
 source_file: "Eversource - 2026 - Docket 26-05-10 Exhibit CLP-MCOS-1.pdf"
 citekey: clp_Docket260510Exhibit_2026d
 zotero_item: "3PP4RRUY"
-public_url: https://drive.google.com/file/d/1cVPNhcurGpgrTcOoM3oNazi6fZsIFlpq/view
+public_url: https://www.documentcloud.org/documents/28990463-docket-26-05-10-exhibit-clp-mcos-1/
 short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026d
 md5: "ef0e6e589a8f42e497c8f9eba090a927"
 validated: 2026-11-16

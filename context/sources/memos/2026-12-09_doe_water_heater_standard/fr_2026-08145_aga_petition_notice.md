@@ -2,7 +2,7 @@
 source_file: FR-2026-04-27_2026-08145_aga_petition.pdf
 citekey: doe_EnergyConservationProgram_2026
 zotero_item: "6MVSME6S"
-public_url: https://drive.google.com/file/d/1Og4lPqI7uHa_m6hn5fJRUn-ZuMHsRY6I/view
+public_url: https://www.documentcloud.org/documents/28990502-energy-conservation-program-notification-of-petition-for-rulemaking/
 short_url: https://pub.switch.box/doe_EnergyConservationProgram_2026
 source_url: https://www.govinfo.gov/content/pkg/FR-2026-04-27/pdf/2026-08145.pdf
 md5: "3108e3a637fbe80523db54ad8f2e6d4c"

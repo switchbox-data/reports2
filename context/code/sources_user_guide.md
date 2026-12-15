@@ -230,6 +230,11 @@ Original files are not stored in git. `just fetch-source <citation_key>` downloa
 | Is this person already in the library, and how is their name spelled? | `just sources-person "Walsh, Michael"`                                   |
 | Check credentials, access and tools                                   | `just sources-doctor`                                                    |
 | What is waiting to be ingested?                                       | `just sources-pending`                                                   |
+| Which PDFs still sit on Drive, and move them to DocumentCloud?        | `just sources-rehost-pdfs` (dry run), then `--apply [--limit N]`         |
+
+### Moving Drive-hosted PDFs to DocumentCloud
+
+While DocumentCloud blocked our servers, PDFs were uploaded to Drive and their short links pointed there. `just sources-rehost-pdfs` lists them (a dry run; it writes nothing) and, with `--apply`, moves them: Wayback snapshot of the original URL, upload to DocumentCloud with the same provenance ingest records, the DocumentCloud link and ID on the Zotero item, the short link repointed (one push per batch of 25), and the extract's `public_url` updated (commit that file change). Workbooks stay on Drive, and the Drive copy of a moved PDF is left in place. It is safe to rerun: a document already on DocumentCloud is not uploaded again. Flags: `--limit N`, `--batch-size`, `--sleep` (seconds between uploads), `--citekey KEY`. Progress is logged in `~/.cache/switchbox_sources/logs/rehost_pdfs.jsonl`. Tell MuckRock before a large run.
 
 ## When something goes wrong
 

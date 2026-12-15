@@ -2,7 +2,7 @@
 source_file: CRS_LSB11372_efficiency_standards_recent_developments.pdf
 citekey: vann_FederalEnergyEfficiency_2025
 zotero_item: "C6KNT5W8"
-public_url: https://drive.google.com/file/d/1oF4Fxbgmk9cJQxMOhfp5kSRvjjqZTNUt/view
+public_url: https://www.documentcloud.org/documents/28990668-federal-energy-efficiency-standards-program-background-and-recent-developments/
 short_url: https://pub.switch.box/vann_FederalEnergyEfficiency_2025
 source_url: https://www.congress.gov/crs_external_products/LSB/PDF/LSB11372/LSB11372.1.pdf
 md5: "f9666a4f43987219b9cc3c596e67c328"

@@ -2,7 +2,7 @@
 source_file: ml301364_bge_2022_yearend_empower_errata.pdf
 citekey: bge_Docket9648Errata_2023
 zotero_item: "JPD2TSC6"
-public_url: https://drive.google.com/file/d/1pvioVuXLnmyyoGUqkHPc5MeilI8dxTIa/view
+public_url: https://www.documentcloud.org/documents/28990412-docket-9648-errata-to-year-end-empower-maryland-report-2022-corrected-2022-year-end-empower-maryland-report/
 short_url: https://pub.switch.box/bge_Docket9648Errata_2023
 source_url: https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/301364/0
 md5: "a8e2bbdfa7ccf32fbc6086114a33535d"

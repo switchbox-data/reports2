@@ -2,7 +2,7 @@
 source_file: CT_24-08-08_2025-01-17_NWS-Program-Manual__Appendix 5- NWS Developer NDA w Data Security Requirements.pdf
 citekey: ui_Docket240808Appendix_2025
 zotero_item: "NVHMCA9W"
-public_url: https://drive.google.com/file/d/1P88CrdKRJMhQPvMbOKuLwEEhbHPN0bFE/view
+public_url: https://www.documentcloud.org/documents/28990665-docket-24-08-08-appendix-5-nws-developer-nondisclosure-agreement-with-data-security-requirements/
 short_url: https://pub.switch.box/ui_Docket240808Appendix_2025
 md5: "fe31f552823b5795e43066f3881ae4f4"
 validated: 2026-12-09

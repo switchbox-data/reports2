@@ -2,7 +2,7 @@
 source_file: book2.pdf
 citekey: rie_Docket2554ELResponses_2025
 zotero_item: "GU4988BR"
-public_url: https://drive.google.com/file/d/13fvUqUvMRC44eD0XA_C9OhdLJgL_8NdG/view
+public_url: https://www.documentcloud.org/documents/28990648-docket-25-54-el-responses-to-division-data-requests-set-1-book-2-of-3/
 short_url: https://pub.switch.box/rie_Docket2554ELResponses_2025
 source_url: https://ripuc.ri.gov/sites/g/files/xkgbur841/files/2025-12/Book%202%20-%2025-54-EL%20-%20Responses%20to%20Division%20Set%201%20%28Public%29%20%28PUC%2012-22-2025%29.pdf
 md5: "742697619ade326e0005411c5e999e2d"

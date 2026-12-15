@@ -129,6 +129,10 @@ sources-backfill-links *flags:
 sources-backfill-catalog *flags:
     uv run python -m lib.sources.cli backfill-catalog {{ flags }}
 
+# Move PDFs hosted on Drive to DocumentCloud and repoint their short links; dry run unless --apply, e.g. just sources-rehost-pdfs --apply --limit 25
+sources-rehost-pdfs *flags:
+    uv run python -m lib.sources.cli rehost-pdfs {{ flags }}
+
 # One-time Google login (opens a browser) that caches the token ingest uses for Drive uploads; same login as the Sheets helpers
 google-login:
     uv run python -m lib.data.gsheets

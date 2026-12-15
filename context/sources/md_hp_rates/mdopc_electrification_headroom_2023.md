@@ -2,7 +2,7 @@
 source_file: opc_headroom_2023.pdf
 citekey: mdopc_ElectrificationMarylandUnderstanding_2023
 zotero_item: "J6GFAS6D"
-public_url: https://drive.google.com/file/d/1cqagwAYYw9QUG4ToKDDyRdv_IPO8esgr/view
+public_url: https://www.documentcloud.org/documents/28990558-electrification-in-maryland-understanding-headroom/
 short_url: https://pub.switch.box/mdopc_ElectrificationMarylandUnderstanding_2023
 source_url: https://opc.maryland.gov/Portals/0/Files/Publications/Reports/Electrifciation%20Headroom%201.23.23%20final.pdf?ver=9_IJ5mudTjZcWEMkOTrJeg%3d%3d
 md5: "c7c27fa5adbb0e6e56403475e5c914dd"

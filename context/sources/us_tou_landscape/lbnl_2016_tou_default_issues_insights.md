@@ -2,7 +2,7 @@
 source_file: lbnl_2016_tou_default_issues_insights.pdf
 citekey: cappers_TimeofUseDefaultRate_2016
 zotero_item: "RD6QX42Z"
-public_url: https://drive.google.com/file/d/1TXt2TAGD-voPpZZaFZ6_F-fYZ1D0cJbY/view
+public_url: https://www.documentcloud.org/documents/28990436-time-of-use-as-a-default-rate-for-residential-customers-issues-and-insights/
 short_url: https://pub.switch.box/cappers_TimeofUseDefaultRate_2016
 source_url: https://www.energy.gov/sites/prod/files/2016/12/f34/Time%20of%20Use%20as%20Default%20Rate%20for%20Residential%20Customers%20Iss.pdf
 md5: "54a47445bafa3863c17e272f5b8bd8df"

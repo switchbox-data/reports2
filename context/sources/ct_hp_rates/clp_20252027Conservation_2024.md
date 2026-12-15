@@ -2,7 +2,7 @@
 source_file: ct_clm_plan_2025_2027.pdf
 citekey: clp_20252027Conservation_2024
 zotero_item: "6SI9QNAC"
-public_url: https://drive.google.com/file/d/1Jtr9Bc4XYh_wBaZsz2LLMqq8l-joQllc/view
+public_url: https://www.documentcloud.org/documents/28990458-2025-2027-conservation-load-management-plan/
 short_url: https://pub.switch.box/clp_20252027Conservation_2024
 source_url: https://www.dpuc.state.ct.us/DEEPEnergy.nsf/c6c6d525f7cdd1168525797d0047c5bf/6b31d3583406937085258bce00697bcf/$FILE/2025%202027%20CT%20Plan%20(11-01-24).pdf
 md5: "3e219b4af42527069b72a9571bd594d3"

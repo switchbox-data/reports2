@@ -2,7 +2,7 @@
 source_file: forrester_2024_lbnl_retail_price_cost_trends_2024.pdf
 citekey: forrester_RetailElectricityPrice_2024
 zotero_item: "HC7NI6QZ"
-public_url: https://drive.google.com/file/d/14Zu0zycdIThtyLY_QZ-duwNYQOXOwQ1w/view
+public_url: https://www.documentcloud.org/documents/28990535-retail-electricity-price-and-cost-trends-2024-update/
 short_url: https://pub.switch.box/forrester_RetailElectricityPrice_2024
 source_url: https://eta-publications.lbl.gov/sites/default/files/2025-01/retail_price_and_cost_trends_2024_update_final_v3.pdf
 md5: "bef86fd70309b0a8c9dadf6e899d691b"

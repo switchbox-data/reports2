@@ -2,7 +2,7 @@
 source_file: nstar_mdpu_60N_rdam_stamp_approved_dpu26-14_20260130.pdf
 citekey: nstarelectric_RevenueDecouplingAdjustment_2026
 zotero_item: "AFNNFRDU"
-public_url: https://drive.google.com/file/d/1aNTtcBy43XrMxoKngUvesBXVlSlqewtI/view
+public_url: https://www.documentcloud.org/documents/28990602-revenue-decoupling-adjustment-mechanism-mdpu-no-60n/
 short_url: https://pub.switch.box/nstarelectric_RevenueDecouplingAdjustment_2026
 source_url: https://fileservice.eea.comacloud.net/V3.1.0/FileService.Api/file//aeifbbcge?AW9UuoXsLEP8JyZ9qf4EzP45mQ6G9rCiwfXCroPLr8uPcSxI+blU344Khxm+qpOeg0hKFj9M9l/xQR8+/8GqPvdGgrFe6XR6ngIfa80wd3rxFD8G4j981M2Rna9aVTXA
 md5: "b2cb4fa71e64e0a25a84764af75c1cdb"

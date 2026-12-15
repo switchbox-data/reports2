@@ -2,7 +2,7 @@
 source_file: madpu_23-150_20240426_ng_customer_panel_rebuttal_testimony_exh_ng_cp_rebuttal_1.pdf
 citekey: steacy_Docket23150Exhibit_2024
 zotero_item: "ZJVECXE5"
-public_url: https://drive.google.com/file/d/1ZqyuD8lEkRJ4Gd57NF0KaCmSIMVfbR-4/view
+public_url: https://www.documentcloud.org/documents/28990656-docket-23-150-exhibit-ng-cp-rebuttal-1-rebuttal-testimony-of-the-customer-panel/
 short_url: https://pub.switch.box/steacy_Docket23150Exhibit_2024
 docket: 23-150
 utility: National Grid

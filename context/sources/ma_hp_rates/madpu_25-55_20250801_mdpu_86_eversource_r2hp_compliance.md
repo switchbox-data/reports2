@@ -2,7 +2,7 @@
 source_file: madpu_25-55_20250801_nstar_electric_compa_mdpu_86_eversource_r2hp_compliance.pdf
 citekey: nstarelectric_Docket2555Compliance_2025
 zotero_item: "QMW6W4W2"
-public_url: https://drive.google.com/file/d/1hx5A_YPb9FpFizyB7isR4NFonrS3jsY7/view
+public_url: https://www.documentcloud.org/documents/28990595-docket-25-55-compliance-tariff-residential-assistance-heat-pump-service-rate-r-2hp-mdpu-no-86/
 short_url: https://pub.switch.box/nstarelectric_Docket2555Compliance_2025
 docket: 25-55
 utility: Eversource (NSTAR Electric)

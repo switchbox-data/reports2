@@ -2,7 +2,7 @@
 source_file: CT_24-08-08_2024-12-18_PURA_Final-Decision-NWS-Program-Manual__240808-121824.pdf
 citekey: pura_Docket240808Decision_2024
 zotero_item: "BZKGNGWH"
-public_url: https://drive.google.com/file/d/1NZ27vSyAGaPwRjPQT4ER3u9ouC-sEnwS/view
+public_url: https://www.documentcloud.org/documents/28990639-docket-24-08-08-decision/
 short_url: https://pub.switch.box/pura_Docket240808Decision_2024
 md5: "2c289c523a6385e810b4b80066c1725d"
 validated: 2026-12-09

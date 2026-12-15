@@ -2,7 +2,7 @@
 source_file: Exhibit_CLP-TSP-3.pdf
 citekey: clp_Docket260510Exhibit_2026k
 zotero_item: "JHMUNDMZ"
-public_url: https://drive.google.com/file/d/12NWXXXS9ZHVLz4a6ngzSel4MviA3uC64/view
+public_url: https://www.documentcloud.org/documents/28990468-docket-26-05-10-exhibit-clp-tsp-3-five-year-targeted-system-performance-plan/
 short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026k
 md5: "89be4c96433fe0606da3f310cec77267"
 validated: 2026-12-11

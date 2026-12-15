@@ -2,7 +2,7 @@
 source_file: action_plan.pdf
 citekey: nescaum_MultistateActionPlan_2025
 zotero_item: "VIJFWM5V"
-public_url: https://drive.google.com/file/d/1Hc609ZOEMq_Sfst03IqsM3PKb6LcL76E/view
+public_url: https://www.documentcloud.org/documents/28990585-multistate-action-plan-accelerating-the-transition-to-zero-emission-residential-buildings/
 short_url: https://pub.switch.box/nescaum_MultistateActionPlan_2025
 source_url: https://www.nescaum.org/documents/Residential-Buildings-Multistate-Action-Plan.pdf
 md5: "d449df3f97e7f53cfec5274769adf6b8"

@@ -2,7 +2,7 @@
 source_file: FR-2025-05-16_2025-08587_eps_nopr.pdf
 citekey: doe_EnergyConservationProgram_2025
 zotero_item: "597R4C5B"
-public_url: https://drive.google.com/file/d/1dgTanTBA9d19oWWmVnuqjItAr1VE-_mi/view
+public_url: https://www.documentcloud.org/documents/28990499-energy-conservation-program-energy-conservation-standards-for-external-power-supplies/
 short_url: https://pub.switch.box/doe_EnergyConservationProgram_2025
 source_url: https://www.govinfo.gov/content/pkg/FR-2025-05-16/pdf/2025-08587.pdf
 md5: "dbc637d6d99353c205dfa373150c45e4"

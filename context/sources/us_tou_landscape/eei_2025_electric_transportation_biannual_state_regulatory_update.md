@@ -2,7 +2,7 @@
 source_file: eei_2025_et_biannual_state_regulatory_update.pdf
 citekey: eei_ElectricTransportationBiannual_2025
 zotero_item: "MQJ27Z6W"
-public_url: https://drive.google.com/file/d/1f99BLtkhNOxtv4YtFYQkxeW4FXeU_RZ-/view
+public_url: https://www.documentcloud.org/documents/28990515-electric-transportation-biannual-state-regulatory-update/
 short_url: https://pub.switch.box/eei_ElectricTransportationBiannual_2025
 source_url: https://www.eei.org/-/media/Project/EEI/Documents/Issues-and-Policy/Electric-Transportation/ET-Biannual-State-Regulatory-Update.pdf
 md5: "634ed077c5eb8fb9d9002aa35559243f"

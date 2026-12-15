@@ -2,7 +2,7 @@
 source_file: fr_2026-13875_zero_based_regulating_withdrawal.pdf
 citekey: doe_ZeroBasedRegulatingWithdrawal_2026
 zotero_item: "AMHHSV2J"
-public_url: https://drive.google.com/file/d/13hg43RI_YzOH4GASUf0IQseQ29Lx6D_J/view
+public_url: https://www.documentcloud.org/documents/28990505-zero-based-regulating-withdrawal-of-direct-final-rule/
 short_url: https://pub.switch.box/doe_ZeroBasedRegulatingWithdrawal_2026
 source_url: https://www.govinfo.gov/content/pkg/FR-2026-07-09/pdf/2026-13875.pdf
 md5: "4c91874adf02f97b6c684f6f670c45ae"

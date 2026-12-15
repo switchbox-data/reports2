@@ -2,7 +2,7 @@
 source_file: fge_26arr4_b1_items_8_14.pdf
 citekey: fge_Docket26ARR4Appendix_2026
 zotero_item: "HEG4QBGH"
-public_url: https://drive.google.com/file/d/19MFJztPkusq5DEM04v76GeRuwv0nxvGJ/view
+public_url: https://www.documentcloud.org/documents/28990530-docket-26-arr-4-appendix-b1-items-8-and-14-summer-peak-loads-and-list-of-distribution-circuits/
 short_url: https://pub.switch.box/fge_Docket26ARR4Appendix_2026
 source_url: https://eeaonline.eea.state.ma.us/dpu/fileroom/#/dockets/docket/26-ARR-04
 md5: "db8d3bc185eea9a808140963ef5e20f7"

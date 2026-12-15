@@ -2,7 +2,7 @@
 source_file: mepuc_2021-00325_20221213_versant_rate_design_order_no_2021_00325.pdf
 citekey: mepuc_Docket202100325Order_2022b
 zotero_item: "UEMSFQI7"
-public_url: https://drive.google.com/file/d/10OZX9VmpxYndG3zBVbufCJyUhoN_TlKO/view
+public_url: https://www.documentcloud.org/documents/28990575-docket-2021-00325-order-approving-rate-design-compliance-filing/
 short_url: https://pub.switch.box/mepuc_Docket202100325Order_2022b
 docket: "2021-00325"
 utility: Versant Power

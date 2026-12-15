@@ -2,7 +2,7 @@
 source_file: njbpu_er23120924_final_order.pdf
 citekey: njbpu_DocketER23120924Order_2024
 zotero_item: "FWEMKMKE"
-public_url: https://drive.google.com/file/d/1RdB2Jyyt3cA0-yNJNod2PSyT7iXIi134/view
+public_url: https://www.documentcloud.org/documents/28990587-docket-er23120924-order-adopting-initial-decision-and-stipulation-of-settlement/
 short_url: https://pub.switch.box/njbpu_DocketER23120924Order_2024
 source_url: https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1359943
 md5: "5c692a826ac9fefe0f94898c902df926"

@@ -2,7 +2,7 @@
 source_file: alj_2018_12_17.pdf
 citekey: cpuc_DocketR1408013Administrative_2018
 zotero_item: "82PTHGIE"
-public_url: https://drive.google.com/file/d/1fLyTGi1u1Dem_wJBRqiu0Gx8HPJlsAiv/view
+public_url: https://www.documentcloud.org/documents/28990484-docket-r14-08-013-administrative-law-judges-ruling-resolving-confidentiality-claims-raised-by-pacific-gas-and-electric-company-southern-california-edison-company-and-san-diego-gas-electric-company-as-to-distribution-system-planning-data-ordered-by-decisio/
 short_url: https://pub.switch.box/cpuc_DocketR1408013Administrative_2018
 source_url: https://docs.cpuc.ca.gov/PublishedDocs/Efile/G000/M251/K163/251163640.PDF
 md5: "af669977f2e35b58056a3cae6abf5d35"

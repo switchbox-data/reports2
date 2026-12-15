@@ -2,7 +2,7 @@
 source_file: ml333370_bge_2026_midyear_empower.pdf
 citekey: bge_Docket97052026_2026
 zotero_item: "N34MH8GB"
-public_url: https://drive.google.com/file/d/1tOGXFc6cSe4KReZoARKPPDOZ2uv7Ctqi/view
+public_url: https://www.documentcloud.org/documents/28990415-docket-9705-2026-mid-year-empower-maryland-report-of-baltimore-gas-and-electric-company/
 short_url: https://pub.switch.box/bge_Docket97052026_2026
 source_url: https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/333370/0
 md5: "263ddb84aa85712f780290d6845b4078"

@@ -2,7 +2,7 @@
 source_file: njbpu_ER23030144_20230807_jcpl_supplemental_testimony_12_plus_0_update_with_schedules.pdf
 citekey: jcpl_DocketER23030144Supplemental_2023
 zotero_item: "FAG27N9V"
-public_url: https://drive.google.com/file/d/1LTAoxM5j6amaGu2DfBcXUhKa0c3Lqz3_/view
+public_url: https://www.documentcloud.org/documents/28990542-docket-er23030144-supplemental-testimony-and-schedules-120-update-2023-base-rate-filing/
 short_url: https://pub.switch.box/jcpl_DocketER23030144Supplemental_2023
 docket: ER23030144
 utility: JCP&L

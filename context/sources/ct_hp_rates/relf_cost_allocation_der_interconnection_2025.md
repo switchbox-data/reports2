@@ -2,7 +2,7 @@
 source_file: relf_2025_der_cost_allocation.pdf
 citekey: relf_CostAllocationDistributed_2025
 zotero_item: "BHKQC29Z"
-public_url: https://drive.google.com/file/d/1evmjfbP75s1G8h1AVpDxkat_kvOG1X_9/view
+public_url: https://www.documentcloud.org/documents/28990644-cost-allocation-for-distributed-energy-resource-interconnection/
 short_url: https://pub.switch.box/relf_CostAllocationDistributed_2025
 source_url: https://eta-publications.lbl.gov/sites/default/files/2025-10/i2x_webinar_lbnl_introductory_slides_10.22.25.pdf
 md5: "b601a0144556ca1125f46dc41b8960ca"

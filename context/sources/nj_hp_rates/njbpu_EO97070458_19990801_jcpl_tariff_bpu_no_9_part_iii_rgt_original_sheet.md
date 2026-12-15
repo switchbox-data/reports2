@@ -2,7 +2,7 @@
 source_file: njbpu_EO97070458_19990801_jcpl_tariff_bpu_no_9_part_iii_rgt_original_sheet.pdf
 citekey: jcpl_DocketEO97070458Tariff_1999
 zotero_item: "IEE5JCJB"
-public_url: https://drive.google.com/file/d/1sBAHqZAe5SWZikmtl1z3PmvB4w1B2dLL/view
+public_url: https://www.documentcloud.org/documents/28990541-docket-eo97070458-tariff-for-service-bpu-no-9-electric-part-iii-service-classifications-and-riders/
 short_url: https://pub.switch.box/jcpl_DocketEO97070458Tariff_1999
 docket: EO97070458
 utility: JCP&L

@@ -2,7 +2,7 @@
 source_file: calmta_residential_hpwh_appendix_b_2026-06-23.pdf
 citekey: horkitz_ResidentialHeatPump_2026
 zotero_item: "5T5XEXBJ"
-public_url: https://drive.google.com/file/d/1hl4CmTmUbvdowTxzYL2HZTSknFBAr_l2/view
+public_url: https://www.documentcloud.org/documents/28990539-residential-heat-pump-water-heating-market-transformation-initiative-appendix-b-market-forecasting-cost-effectiveness-modeling-approach/
 short_url: https://pub.switch.box/horkitz_ResidentialHeatPump_2026
 source_url: https://calmta.org/wp-content/uploads/2025/09/Residential-HPWH-Appendix-B-062326.pdf
 md5: "9874318fe78649d0f790cf3e216ca47d"

@@ -2,7 +2,7 @@
 source_file: verdant_md_residential_baseline_survey.pdf
 citekey: aeg_EmPOWERMarylandResidential_2023
 zotero_item: "HQRV8W32"
-public_url: https://drive.google.com/file/d/1dNcWdKy9Jy-REvyBG51omUnGKXsowzvS/view
+public_url: https://www.documentcloud.org/documents/28990401-empower-maryland-residential-baseline-study-final-report/
 short_url: https://pub.switch.box/aeg_EmPOWERMarylandResidential_2023
 source_url: https://docs.google.com/document/d/1G2NVIDhlIr2E66pj68-b30lT4PRtxGbQ/edit
 md5: "92ee311d20cbc9209c80a13634b44007"

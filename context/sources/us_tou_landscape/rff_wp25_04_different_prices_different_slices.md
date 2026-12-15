@@ -2,7 +2,7 @@
 source_file: rff_wp25-04_different_prices_different_slices.pdf
 citekey: kahnlang_DifferentPricesDifferent_2025
 zotero_item: "3WIP5H8T"
-public_url: https://drive.google.com/file/d/1LCFkdMjE8XYSG4WIYQmzKzj5rROIW1ee/view
+public_url: https://www.documentcloud.org/documents/28990545-different-prices-for-different-slices-a-meta-analysis-of-time-based-electricity-rates/
 short_url: https://pub.switch.box/kahnlang_DifferentPricesDifferent_2025
 source_url: https://media.rff.org/documents/WP_25-04_vSszGzz.pdf
 md5: "705b9c55b2498a38b093e820346baff6"

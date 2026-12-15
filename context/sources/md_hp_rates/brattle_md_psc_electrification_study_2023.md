@@ -2,7 +2,7 @@
 source_file: Corrected-MDPSC-Electrification-Study-Report-2.pdf
 citekey: brattle_AssessmentElectrificationImpacts_2023
 zotero_item: "BR5KD5IN"
-public_url: https://drive.google.com/file/d/1XKb4lyJlxGC_4E0gH1Q1zxIn_pcV1iCy/view
+public_url: https://www.documentcloud.org/documents/28990431-an-assessment-of-electrification-impacts-on-the-maryland-electric-grid/
 short_url: https://pub.switch.box/brattle_AssessmentElectrificationImpacts_2023
 source_url: https://psc.maryland.gov/wp-content/uploads/Corrected-MDPSC-Electrification-Study-Report-2.pdf
 md5: "6fe5a90afd121caba633541107fd731e"

@@ -2,7 +2,7 @@
 source_file: "2026-11-02 9888_CCAN Surrebuttal Testimony.pdf"
 citekey: velez_Docket9888Surrebuttal_2026
 zotero_item: "7KPTQQJG"
-public_url: https://drive.google.com/file/d/1sroCv42HcqpKfIQ35B2_iB4RRR4f9qhr/view
+public_url: https://www.documentcloud.org/documents/28990674-docket-9888-surrebuttal-testimony-of-juan-pablo-velez/
 short_url: https://pub.switch.box/velez_Docket9888Surrebuttal_2026
 md5: "5f2626853ccd313050acf24d29bae386"
 validated: 2026-11-04

@@ -2,7 +2,7 @@
 source_file: senate_enr_fitzsimmons_testimony_2026-09-16.pdf
 citekey: fitzsimmons_TestimonyAlexFitzsimmons_2026
 zotero_item: "I9WRB2XN"
-public_url: https://drive.google.com/file/d/1ZOshoRJays8b-vBBwtT68Qr9bNELfAIL/view
+public_url: https://www.documentcloud.org/documents/28990534-testimony-of-alex-fitzsimmons-associate-deputy-secretary-of-energy-us-department-of-energy-before-the-committee-on-energy-and-natural-resources-united-states-senate/
 short_url: https://pub.switch.box/fitzsimmons_TestimonyAlexFitzsimmons_2026
 source_url: https://www.energy.senate.gov/wp-content/uploads/meetings/47fe9093-0cbb-0aaf-66cb-9f012448e071/Fitzsimmons-Testimony-9.16.26-SENR-Cmte-Hrg_3422f360-a018-42bc-86ab-f7660aa50d7e.pdf
 md5: "5fe4265546842400c948efeb6e847eb8"

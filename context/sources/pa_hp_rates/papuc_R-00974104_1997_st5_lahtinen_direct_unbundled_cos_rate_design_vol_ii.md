@@ -2,7 +2,7 @@
 source_file: papuc_R-00974104_1997_dlc_st5_lahtinen_direct_unbundled_cos_rate_design_vol_ii.pdf
 citekey: lahtinen_DocketR00974104Direct_1997
 zotero_item: "BA72XED3"
-public_url: https://drive.google.com/file/d/1qCEhPCOm7IutKfVIIYsoJ84zCpexRXKR/view
+public_url: https://www.documentcloud.org/documents/28990549-docket-r-00974104-direct-testimony-of-james-a-lahtinen-unbundled-cost-of-service-rate-design-and-calculation-of-ctcs-duquesne-statement-no-5-vol-ii/
 short_url: https://pub.switch.box/lahtinen_DocketR00974104Direct_1997
 docket: R-00974104
 utility: Duquesne Light

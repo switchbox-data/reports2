@@ -2,7 +2,7 @@
 source_file: rheem_dr_regulations_flyer_2025-12.pdf
 citekey: rheem_DemandResponseRegulations_2025
 zotero_item: "25MS5FWC"
-public_url: https://drive.google.com/file/d/1c8Pf1xQWbXSEujs6hNtJcl9nGNBAK1ZG/view
+public_url: https://www.documentcloud.org/documents/28990646-demand-response-regulations/
 short_url: https://pub.switch.box/rheem_DemandResponseRegulations_2025
 source_url: https://files.rheem.com/blobazrheem/wp-content/uploads/sites/2/RH-DR-Reg-FL-12.25_Rheem-DR-Regulations.pdf
 md5: "59a58245eeee09c26335bf300e9bf800"

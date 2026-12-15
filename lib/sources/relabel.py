@@ -24,7 +24,7 @@ from __future__ import annotations
 import json
 import re
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -126,20 +126,27 @@ def fetch_docs(doc_ids: Sequence[int], chunk: int = 50) -> dict[int, Any]:
     return found
 
 
-def our_ids() -> tuple[int, int | None]:
-    """``(user id, organization id)`` of the login that uploads our documents."""
-    c = documentcloud.client()
-    org = c.users.get(c.user_id).organization
-    return int(c.user_id), int(getattr(org, "id", org)) if org is not None else None
+def _owner(doc: Any) -> tuple[Any, Any]:
+    """``(user, organization)`` ids that come with the document (``doc.user`` would fetch the user from the API)."""
+    return (
+        getattr(doc, "user_id", None) or getattr(doc, "user", None),
+        getattr(doc, "organization_id", None) or getattr(doc, "organization", None),
+    )
 
 
-def _is_ours(doc: Any, citekey: str, ids: tuple[int, int | None]) -> bool:
-    user, org = ids
-    # ``user_id`` / ``organization_id`` come with the document; ``doc.user`` would fetch the user from the API.
-    doc_user = getattr(doc, "user_id", None) or getattr(doc, "user", None)
-    doc_org = getattr(doc, "organization_id", None) or getattr(doc, "organization", None)
-    uploaded_by_us = doc_user in (user, str(user)) or (org is not None and doc_org in (org, str(org)))
-    return uploaded_by_us and _has_citekey(doc, citekey)
+def our_owner(docs: Mapping[str, Any]) -> tuple[Any, Any]:
+    """The ``(user, organization)`` that uploaded most of our documents: our login.
+
+    Asking DocumentCloud who we are goes through its users and organizations endpoints, which Cloudflare
+    rate-limits (HTTP 429) from our servers, so the uploader is read off the documents themselves. A document
+    that carries our citekey but was uploaded by someone else is then reported as "not ours".
+    """
+    counts = Counter(_owner(d) for k, d in docs.items() if _has_citekey(d, k))
+    return counts.most_common(1)[0][0] if counts else (None, None)
+
+
+def _is_ours(doc: Any, citekey: str, owner: tuple[Any, Any]) -> bool:
+    return _owner(doc) == owner and _has_citekey(doc, citekey)
 
 
 def plan_titles(items: Sequence[Mapping[str, Any]], plan: Plan, citekeys: list[str] | None = None) -> None:
@@ -183,19 +190,21 @@ def plan_descriptions(
     plan: Plan,
     citekeys: list[str] | None = None,
     get_doc: Callable[[int], Any | None] | None = None,
-    ids: tuple[int, int | None] | None = None,
-) -> None:
+) -> tuple[Any, Any]:
+    """Plan the description rewrites; returns the ``(user, organization)`` treated as ours."""
     wanted: dict[str, int] = {}
     for citekey, url in sorted(page_links.documentcloud_links(dict(links)).items()):
         if (not citekeys or citekey in citekeys) and (m := _DOC_ID.search(url)):
             wanted[citekey] = int(m.group(1))
-    batch = None if get_doc else fetch_docs(list(wanted.values()))
-    for citekey, doc_id in wanted.items():
-        doc = batch.get(doc_id) if batch is not None else get_doc(doc_id)  # ty: ignore[call-non-callable]
-        if doc is None:
-            continue
-        ids = ids or our_ids()
-        if not _is_ours(doc, citekey, ids):
+    if get_doc:
+        found = {i: d for i in wanted.values() if (d := get_doc(i)) is not None}
+    else:
+        found = fetch_docs(list(wanted.values()))
+    docs = {k: found[i] for k, i in wanted.items() if i in found}
+    owner = our_owner(docs)
+    for citekey, doc in docs.items():
+        doc_id = wanted[citekey]
+        if not _is_ours(doc, citekey, owner):
             plan.not_ours.append((citekey, doc_id))
             continue
         old = getattr(doc, "description", None) or ""
@@ -209,16 +218,16 @@ def plan_descriptions(
         new = labels.description_html(source_url, wayback_url)
         if new != old:
             plan.entry(citekey).description = DescriptionChange(doc_id, old, new)
+    return owner
 
 
 def build_plan(
     citekeys: list[str] | None = None,
     get_doc: Callable[[int], Any | None] | None = None,
-    ids: tuple[int, int | None] | None = None,
 ) -> Plan:
     plan = Plan()
     plan_titles(zotero.all_items(refresh=True), plan, citekeys)
-    plan_descriptions(shortlinks.load_links(shortlinks.ensure_clone()), plan, citekeys, get_doc, ids)
+    plan_descriptions(shortlinks.load_links(shortlinks.ensure_clone()), plan, citekeys, get_doc)
     return plan
 
 

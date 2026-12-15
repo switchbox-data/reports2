@@ -71,7 +71,6 @@ def setup(world: World, repo: Path, docs: dict[int, Doc], monkeypatch: pytest.Mo
     use_repo_env(monkeypatch, repo)
     monkeypatch.setattr(relabel, "fetch_doc", lambda i: docs.get(i))
     monkeypatch.setattr(relabel, "fetch_docs", lambda ids: {i: docs[i] for i in ids if i in docs})
-    monkeypatch.setattr(relabel, "our_ids", lambda: (7, 70))
     return world
 
 
@@ -138,15 +137,17 @@ def test_the_one_off_test_form_is_rewritten(setup: World, docs: dict[int, Doc]) 
 
 
 def test_other_descriptions_and_other_owners_are_left_alone(setup: World, docs: dict[int, Doc]) -> None:
-    for i, key in enumerate(("pjm_B_2025", "pjm_C_2025", "pjm_D_2025"), start=2):
+    for i, key in enumerate(("pjm_B_2025", "pjm_C_2025", "pjm_D_2025", "pjm_F_2025", "pjm_G_2025"), start=2):
         source(setup, key, i)
+    add_doc(docs, 5, "pjm_F_2025", "")  # the majority uploader is "us"
+    add_doc(docs, 6, "pjm_G_2025", "")
     add_doc(docs, 2, "pjm_B_2025", "A hand-written note.\n\n" + OLD_TEXT)
     add_doc(docs, 3, "pjm_C_2025", OLD_TEXT, user=99).organization = 99  # someone else's upload
     add_doc(docs, 4, "pjm_D_2025", OLD_TEXT).data["citekey"] = ["other_Key_2025"]
     plan = relabel.build_plan()
     assert plan.descriptions == []
     assert {c for c, _ in plan.not_ours} == {"pjm_C_2025", "pjm_D_2025"}
-    assert [s[0] for s in plan.skipped] == ["pjm_B_2025"]
+    assert "pjm_B_2025" in [s[0] for s in plan.skipped]
     assert relabel.apply(plan, sleep=lambda _: None, emit=lambda _: None) == []
     assert docs[2].description.startswith("A hand-written")
 

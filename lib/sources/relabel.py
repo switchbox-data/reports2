@@ -194,15 +194,17 @@ def plan_descriptions(
     """Plan the description rewrites; returns the ``(user, organization)`` treated as ours."""
     wanted: dict[str, int] = {}
     for citekey, url in sorted(page_links.documentcloud_links(dict(links)).items()):
-        if (not citekeys or citekey in citekeys) and (m := _DOC_ID.search(url)):
+        if m := _DOC_ID.search(url):
             wanted[citekey] = int(m.group(1))
     if get_doc:
         found = {i: d for i in wanted.values() if (d := get_doc(i)) is not None}
     else:
         found = fetch_docs(list(wanted.values()))
     docs = {k: found[i] for k, i in wanted.items() if i in found}
-    owner = our_owner(docs)
+    owner = our_owner(docs)  # from every document, so a --citekey run judges ownership the same way
     for citekey, doc in docs.items():
+        if citekeys and citekey not in citekeys:
+            continue
         doc_id = wanted[citekey]
         if not _is_ours(doc, citekey, owner):
             plan.not_ours.append((citekey, doc_id))

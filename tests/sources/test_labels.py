@@ -175,3 +175,12 @@ def test_titles_other_than_the_old_ones_are_untouched(setup: World, docs: dict[i
     plan = relabel.build_plan()
     assert not plan.work  # nothing to rename
     assert titles(setup, item) == {"Downloaded from pjm.com"}
+
+
+def test_a_citekey_run_still_judges_ownership_against_everyone(setup: World, docs: dict[int, Doc]) -> None:
+    for i, key in enumerate(("pjm_A_2025", "pjm_B_2025", "pjm_C_2025"), start=1):
+        source(setup, key, i)
+        add_doc(docs, i, key, OLD_TEXT)
+    docs[3].user = docs[3].organization = 99
+    plan = relabel.build_plan(citekeys=["pjm_C_2025"])
+    assert plan.not_ours == [("pjm_C_2025", 3)] and plan.descriptions == []

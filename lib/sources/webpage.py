@@ -164,6 +164,17 @@ class WaybackResult:
     message: str
 
 
+# Sites we never ask Save Page Now to capture. Connecticut PURA blocks the Internet Archive (it answers 503) and the
+# user has decided against capturing it; see .claude/skills/ctpura-documents/SKILL.md.
+NO_CAPTURE_HOSTS = ("pura.ct.gov", "dpuc.state.ct.us")
+
+
+def no_capture(url: str) -> bool:
+    """True when ``url`` is on a site we never send to Save Page Now (the host or any subdomain)."""
+    host = (urlsplit(url).hostname or "").lower()
+    return any(host == h or host.endswith("." + h) for h in NO_CAPTURE_HOSTS)
+
+
 def _spn_headers() -> dict[str, str]:
     headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
     access, secret = env.get("IA_ACCESS_KEY"), env.get("IA_SECRET_KEY")
@@ -232,6 +243,8 @@ def wayback_save(
     block, and keeps the snapshot in ``url`` for reference. Polling faster than ~10 s risks archive.org's per-IP rate
     limit, which shows up as refused connections for several minutes.
     """
+    if no_capture(url):
+        return WaybackResult(False, None, True, "not sent to Save Page Now: we don't capture this site")
     http = session or requests
     headers = _spn_headers()
     try:

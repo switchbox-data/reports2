@@ -1,0 +1,269 @@
+---
+title: "Delivery marginal costs by hour: BGE and Pepco"
+reference-location: margin
+fig-cap-location: bottom
+execute:
+  warning: false
+  message: false
+---
+
+This notebook loads the hourly delivery marginal costs that the CAIRO batch behind this report was run with, for
+BGE and Pepco in 2025, and shows when in the year they fall. A marginal cost here is the cost of the delivery
+capacity that one more kWh of use in a given hour would trigger. It has two parts:
+
+- **Bulk transmission** (`mc_bulk_tx`): PJM network transmission service costs, spread over the 150 hours of
+  2025 with the highest load in the utility's PJM zone.
+- **Distribution and sub-transmission** (`mc_dist_sub_tx`): the utility's marginal distribution and
+  sub-transmission capacity cost, spread over the 100 hours of 2025 with the highest load in its Maryland
+  service territory.
+
+In every other hour, both are zero. The notebook exports the hour counts and seasonal shares the report
+uses, and one heatmap per utility and component.
+
+## Setup
+
+```{python}
+#| label: setup
+
+from __future__ import annotations
+
+import pickle
+from pathlib import Path
+
+import polars as pl
+import yaml
+
+from lib.data.s3 import list_s3_subdirs, run_dir
+from lib.plotnine import SB_COLORS
+from lib.quarto import display_figure
+from lib.rates_analysis.rate_case_funcs import S3_BASE, load_delivery_mc_heatmap, plot_mc_heatmap, segment_name
+from lib.rdp import read_s3_json
+
+report_vars: dict = {}
+```
+
+All inputs come from `batch_config.yaml`, shared by every notebook in this report. To rerun against another
+batch, change that file.
+
+```{python}
+#| label: params
+
+_cfg = yaml.safe_load(Path("../batch_config.yaml").read_text())
+
+STATE = _cfg["STATE"]
+BATCH = _cfg["BATCH"]
+UTILITIES = _cfg["UTILITIES"]
+YEAR = _cfg["YEAR"]
+MC_SOURCE = _cfg["MC_SOURCE"]
+DEFAULT_SCENARIO = _cfg["DEFAULT_SCENARIO"]
+
+UTILITY_LABELS = {"bge": "BGE", "pepco": "Pepco"}
+SUMMER_MONTHS = [6, 7, 8, 9]  # June-September
+WINTER_MONTHS = [12, 1, 2]  # December-February
+
+print(f"state={STATE}  batch={BATCH}  utilities={UTILITIES}  year={YEAR}  mc_source={MC_SOURCE}")
+```
+
+## Load the marginal costs
+
+`load_delivery_mc_heatmap` reads the two hourly files for one utility and joins them on the hour. The
+`marginal_costs_v2` files carry their time zone: each timestamp is the start of an hour in Eastern Standard
+Time, the clock CAIRO bills on, all year (no daylight saving shift).
+
+```{python}
+#| label: load-mc
+
+mc = {u: load_delivery_mc_heatmap(STATE, u, YEAR, source=MC_SOURCE) for u in UTILITIES}
+mc["bge"].head()
+```
+
+Each row is one hour of 2025. The columns are:
+
+| Column | Description |
+|---|---|
+| `timestamp` | Start of the hour, Eastern Standard Time |
+| `mc_bulk_tx` | Marginal bulk transmission cost, $/kWh |
+| `mc_dist_sub_tx` | Marginal distribution and sub-transmission cost, $/kWh |
+| `day_of_year`, `hour` | Day of the year and hour of the day, for the heatmaps |
+
+```{python}
+#| label: check-hours
+
+for u, df in mc.items():
+    assert df.height == 8760, f"{u}: {df.height} hours"
+    assert df["timestamp"].dtype == pl.Datetime("us", "EST"), f"{u}: {df['timestamp'].dtype}"
+    assert df["timestamp"].is_unique().all(), f"{u}: duplicate hours"
+print("8,760 unique EST hours for each utility")
+```
+
+## Check these are the files the batch used
+
+Each CAIRO run writes `marginal_costs_used.json`, recording which marginal-cost files it read and a summary of
+each (its annual total and its number of nonzero hours). Let's confirm the files we just loaded match what the
+batch's default-rate run used, so the charts below show the costs behind the bills.
+
+```{python}
+#| label: check-provenance
+
+_COLS = {"bulk_tx": "mc_bulk_tx", "dist_and_sub_tx": "mc_dist_sub_tx"}
+provenance = {}
+for u in UTILITIES:
+    _run = run_dir(
+        list_s3_subdirs(f"{S3_BASE}/{STATE.lower()}/{u}/{BATCH}/"),
+        name_ends_with=f"{u}_{segment_name(DEFAULT_SCENARIO, 'precalc')}_delivery",
+    )
+    used = read_s3_json(f"{_run}/marginal_costs_used.json")["marginal_costs"]
+    for component, col in _COLS.items():
+        entry = used[component]
+        summary = entry["manifest_entry"]["summary"]
+        assert f"/{MC_SOURCE}/" in entry["path"], entry["path"]
+        assert abs(mc[u][col].sum() - summary["sum"]) < 1e-9, (u, component)
+        assert int((mc[u][col] > 0).sum()) == summary["nonzero_hours"], (u, component)
+        provenance[(u, component)] = {
+            "path": entry["path"],
+            "method": entry["method"],
+            "annual_per_kw": summary["sum"],
+            "nonzero_hours": summary["nonzero_hours"],
+        }
+pl.DataFrame([{"utility": u, "component": c, **v} for (u, c), v in provenance.items()])
+```
+
+The `annual_per_kw` column is the sum of the hourly costs: a kW of load present in every one of those hours
+would cost this much a year, in 2025 dollars.
+
+```{python}
+#| label: vars-provenance
+
+for (u, component), v in provenance.items():
+    report_vars[f"mc_{component}_annual_per_kw_{u}"] = v["annual_per_kw"]
+    report_vars[f"mc_{component}_nonzero_hours_{u}"] = v["nonzero_hours"]
+```
+
+## When the costs fall
+
+For each utility and component, we count the hours with a nonzero marginal cost, and the share of those hours,
+and of the cost, that falls in summer (June-September) and in winter (December-February).
+
+```{python}
+#| label: seasonal-shares
+
+
+def seasonal_shares(df: pl.DataFrame, col: str) -> dict[str, float]:
+    """Hours with a nonzero cost, and the share of those hours and of the cost in summer and winter."""
+    nonzero = df.filter(pl.col(col) > 0).with_columns(pl.col("timestamp").dt.month().alias("month"))
+    total_cost = nonzero[col].sum()
+    out: dict[str, float] = {"hours": nonzero.height}
+    for season, months in {"summer": SUMMER_MONTHS, "winter": WINTER_MONTHS}.items():
+        in_season = nonzero.filter(pl.col("month").is_in(months))
+        out[f"share_hours_{season}"] = in_season.height / nonzero.height
+        out[f"share_cost_{season}"] = in_season[col].sum() / total_cost
+    return out
+
+
+shares = {(u, c): seasonal_shares(mc[u], col) for u in UTILITIES for c, col in _COLS.items()}
+pl.DataFrame([{"utility": u, "component": c, **v} for (u, c), v in shares.items()])
+```
+
+```{python}
+#| label: vars-seasonal-shares
+
+for (u, component), v in shares.items():
+    for k, x in v.items():
+        if k != "hours":  # already exported as mc_{component}_nonzero_hours_{u}
+            report_vars[f"mc_{component}_{k}_{u}"] = x
+```
+
+Let's also see which months have any nonzero hours at all.
+
+```{python}
+#| label: hours-by-month
+
+(
+    pl.concat(
+        [
+            mc[u]
+            .with_columns(pl.col("timestamp").dt.month().alias("month"))
+            .group_by("month")
+            .agg(
+                (pl.col("mc_bulk_tx") > 0).sum().alias("bulk_tx_hours"),
+                (pl.col("mc_dist_sub_tx") > 0).sum().alias("dist_sub_tx_hours"),
+            )
+            .with_columns(pl.lit(u).alias("utility"))
+            for u in UTILITIES
+        ]
+    )
+    .filter((pl.col("bulk_tx_hours") > 0) | (pl.col("dist_sub_tx_hours") > 0))
+    .sort("utility", "month")
+)
+```
+
+## Heatmaps
+
+Each heatmap shows every hour of 2025: day of the year across, hour of the day (Eastern Standard Time) up. Hours
+with no marginal cost are blank.
+
+```{python}
+#| label: fig-mc-heatmap-bulk-tx-bge
+#| fig-cap: "Marginal bulk transmission capacity cost by hour, BGE, 2025 ($/kWh). PJM network transmission service cost for the BGE zone, spread over the zone's 150 highest-load hours of 2025; blank hours have no cost. Hours are Eastern Standard Time."
+
+display_figure(
+    plot_mc_heatmap(
+        mc["bge"],
+        "mc_bulk_tx",
+        title="Marginal bulk transmission cost by hour, BGE, 2025",
+        high_color=SB_COLORS["midnight"],
+    )
+)
+```
+
+```{python}
+#| label: fig-mc-heatmap-dist-sub-tx-bge
+#| fig-cap: "Marginal distribution and sub-transmission capacity cost by hour, BGE, 2025 ($/kWh). BGE's marginal cost spread over the 100 highest-load hours of 2025 in its Maryland territory; blank hours have no cost. Hours are Eastern Standard Time."
+
+display_figure(
+    plot_mc_heatmap(
+        mc["bge"],
+        "mc_dist_sub_tx",
+        title="Marginal distribution and sub-transmission cost by hour, BGE, 2025",
+        high_color=SB_COLORS["carrot"],
+    )
+)
+```
+
+```{python}
+#| label: fig-mc-heatmap-bulk-tx-pepco
+#| fig-cap: "Marginal bulk transmission capacity cost by hour, Pepco, 2025 ($/kWh). PJM network transmission service cost for the Pepco zone, spread over the zone's 150 highest-load hours of 2025; blank hours have no cost. Hours are Eastern Standard Time."
+
+display_figure(
+    plot_mc_heatmap(
+        mc["pepco"],
+        "mc_bulk_tx",
+        title="Marginal bulk transmission cost by hour, Pepco, 2025",
+        high_color=SB_COLORS["midnight"],
+    )
+)
+```
+
+```{python}
+#| label: fig-mc-heatmap-dist-sub-tx-pepco
+#| fig-cap: "Marginal distribution and sub-transmission capacity cost by hour, Pepco, 2025 ($/kWh). Pepco's marginal cost spread over the 100 highest-load hours of 2025 in its Maryland territory; blank hours have no cost. Hours are Eastern Standard Time."
+
+display_figure(
+    plot_mc_heatmap(
+        mc["pepco"],
+        "mc_dist_sub_tx",
+        title="Marginal distribution and sub-transmission cost by hour, Pepco, 2025",
+        high_color=SB_COLORS["carrot"],
+    )
+)
+```
+
+## Export report variables
+
+```{python}
+#| label: export-vars
+
+Path("../cache").mkdir(exist_ok=True)
+Path("../cache/marginal_costs_report_variables.pkl").write_bytes(pickle.dumps(report_vars))
+print(f"Exported {len(report_vars)} report variables")
+```

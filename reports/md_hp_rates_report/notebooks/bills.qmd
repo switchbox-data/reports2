@@ -1,0 +1,401 @@
+---
+title: "Energy bills before and after switching to a heat pump: BGE and Pepco"
+reference-location: margin
+fig-cap-location: bottom
+execute:
+  warning: false
+  message: false
+---
+
+This notebook asks what happens to a household's total annual energy bill (electricity plus gas, oil or
+propane) when a home that does not have a heat pump today installs one, under two electric rates: today's
+default residential rate, and the fair seasonal heat pump rate (see the `fair_rate` notebook). It covers homes
+heated today by natural gas, by delivered fuels (oil or propane), and by electric resistance, separately for
+BGE and Pepco.
+
+Bills are net of Maryland's Office of Home Energy Programs (OHEP) bill credits: the Maryland Energy Assistance
+Program (MEAP, heating fuel) and the Electric Universal Service Program (EUSP, electricity), applied to 28% of
+income-eligible households, the share that participates today. "Before" is always the home's bill today, at
+the default rate. "After" is the same home with a heat pump, billed at either rate.
+
+## Setup
+
+```{python}
+#| label: setup
+
+from __future__ import annotations
+
+import pickle
+from pathlib import Path
+
+import polars as pl
+import yaml
+from plotnine import aes, element_blank, geom_col, geom_text, ggplot, labs, position_stack, scale_fill_manual, scale_y_continuous, theme
+
+from lib.plotnine import SB_COLORS, theme_switchbox
+from lib.quarto import display_figure
+from lib.rates_analysis.rate_case_funcs import (
+    HEATING_TYPE_LABELS,
+    bill_change_incidence,
+    bill_delta_between_segments,
+    load_master_bills,
+    plot_bill_change_quadrant_comparison,
+    quadrant_pcts,
+    segment_name,
+    segment_upgrade,
+    weighted_pct,
+    weighted_quantile,
+)
+
+report_vars: dict = {}
+```
+
+```{python}
+#| label: params
+
+_cfg = yaml.safe_load(Path("../batch_config.yaml").read_text())
+
+STATE = _cfg["STATE"]
+BATCH = _cfg["BATCH"]
+UTILITIES = _cfg["UTILITIES"]
+BILL_COL = _cfg["LMI_COL_CURRENT"]  # total energy bill net of OHEP credits at today's participation
+
+SEG_BEFORE = segment_name(_cfg["DEFAULT_SCENARIO"], "precalc")  # today's home, default rate
+SEG_AFTER = {
+    "default": segment_name(_cfg["DEFAULT_SCENARIO"], "calibrated"),  # heat pump, default rate
+    "fair": segment_name(_cfg["FAIR_SCENARIO"], "calibrated"),  # heat pump, fair seasonal rate
+}
+RATE_LABELS = {"default": "Default rate", "fair": "Fair seasonal rate"}
+HEATING_TYPES = ["natgas", "delivered_fuels", "electrical_resistance"]
+UTILITY_LABELS = {"bge": "BGE", "pepco": "Pepco"}
+
+print(f"batch={BATCH}  bill={BILL_COL}  before={SEG_BEFORE}  after={SEG_AFTER}")
+```
+
+The `precalc` and `calibrated` segment names come from CAIRO's pipeline. Here they only mean before and after
+the heat pump. Let's confirm which ResStock upgrade each segment holds rather than assume it.
+
+```{python}
+#| label: check-upgrades
+
+upgrades = {seg: segment_upgrade(STATE, BATCH, seg) for seg in [SEG_BEFORE, *SEG_AFTER.values()]}
+assert upgrades[SEG_BEFORE] == 0, upgrades
+assert upgrades[SEG_AFTER["default"]] == upgrades[SEG_AFTER["fair"]] != 0, upgrades
+upgrades
+```
+
+## Bill changes, home by home
+
+`bill_delta_between_segments` joins two segments of the master bills table on `bldg_id` and returns each home's
+annual bill before (`bill_before`), after (`bill_after`) and the change (`delta`, after minus before; positive
+means the bill goes up). Heating type comes from the home as it is today.
+
+```{python}
+#| label: load-deltas
+
+deltas = {
+    (u, rate): bill_delta_between_segments(
+        STATE, BATCH, SEG_BEFORE, seg_after, bill_col=BILL_COL, electric_utility=u
+    ).filter(pl.col("heating_type_v2").is_in(HEATING_TYPES) & ~pl.col("has_hp"))
+    for u in UTILITIES
+    for rate, seg_after in SEG_AFTER.items()
+}
+deltas[("bge", "default")].head()
+```
+
+Let's check that each utility's two comparisons cover the same homes with the same "before" bill, and that
+`delta` is after minus before.
+
+```{python}
+#| label: check-deltas
+
+for u in UTILITIES:
+    a, b = deltas[(u, "default")].sort("bldg_id"), deltas[(u, "fair")].sort("bldg_id")
+    assert a["bldg_id"].equals(b["bldg_id"]), f"{u}: different homes"
+    assert (a["bill_before"] - b["bill_before"]).abs().max() < 1e-9, f"{u}: different before bills"
+    for df in (a, b):
+        assert (df["delta"] - (df["bill_after"] - df["bill_before"])).abs().max() < 1e-9
+pl.DataFrame(
+    [
+        {"utility": u, "heating_type": h, "homes": deltas[(u, "default")].filter(pl.col("heating_type_v2") == h).height}
+        for u in UTILITIES
+        for h in HEATING_TYPES
+    ]
+)
+```
+
+The `homes` column counts ResStock sample buildings. Every statistic below is weighted by `weight`, the number
+of real households each sample building stands for.
+
+## How many households save
+
+For each utility, heating type and rate, we compute the weighted share of households whose bill goes down
+after switching, the shares in four bins of bill change (losing or saving more or less than $1,000 a year),
+and the median change.
+
+```{python}
+#| label: incidence
+
+rows = []
+for (u, rate), df in deltas.items():
+    for h in HEATING_TYPES:
+        sub = df.filter(pl.col("heating_type_v2") == h)
+        inc = bill_change_incidence(sub)
+        rows.append(
+            {
+                "utility": u,
+                "heating_type": h,
+                "rate": rate,
+                "homes": sub.height,
+                "households": inc["n_weighted"],
+                "share_save": inc["pct_decrease"],
+                "median_change": inc["median_delta"],
+                "mean_change": inc["mean_delta"],
+                **{f"share_{k}": v for k, v in quadrant_pcts(sub).items()},
+            }
+        )
+incidence = pl.DataFrame(rows)
+with pl.Config(tbl_cols=-1, float_precision=3, tbl_width_chars=220):
+    print(incidence)
+```
+
+`quadrant_pcts` returns percentages (0–100) while `share_save` is a fraction; let's make them all fractions,
+and check the four bins add up to everyone.
+
+```{python}
+#| label: incidence-fractions
+
+_bins = [c for c in incidence.columns if c.startswith("share_") and c != "share_save"]
+incidence = incidence.with_columns([pl.col(c) / 100 for c in _bins])
+assert (incidence.select(pl.sum_horizontal(_bins)).to_series() - 1).abs().max() < 1e-9
+incidence.select("utility", "heating_type", "rate", "share_save", *_bins)
+```
+
+```{python}
+#| label: vars-incidence
+
+_short = {"natgas": "gas", "delivered_fuels": "delivered_fuels", "electrical_resistance": "resistance"}
+for r in incidence.iter_rows(named=True):
+    key = f"{_short[r['heating_type']]}_{r['rate']}_{r['utility']}"
+    report_vars[f"share_save_{key}"] = r["share_save"]
+    report_vars[f"share_lose_over_1k_{key}"] = r["share_losses > $1k"]
+    report_vars[f"share_save_over_1k_{key}"] = r["share_savings > $1k"]
+    report_vars[f"median_bill_change_{key}"] = r["median_change"]
+    report_vars[f"mean_bill_change_{key}"] = r["mean_change"]
+    report_vars[f"households_{_short[r['heating_type']]}_{r['utility']}"] = r["households"]
+    report_vars[f"sample_homes_{_short[r['heating_type']]}_{r['utility']}"] = r["homes"]
+```
+
+## Bill-change charts
+
+One chart per utility and heating type, with a bar for each rate. Each bar splits households into the four
+bins above.
+
+```{python}
+#| label: quadrant-fn
+
+
+def quadrant_chart(utility: str, heating_type: str):
+    """Bill-change bins for one utility and heating type, default vs. fair seasonal rate."""
+    rows = [
+        (RATE_LABELS[rate], deltas[(utility, rate)].filter(pl.col("heating_type_v2") == heating_type))
+        for rate in ("default", "fair")
+    ]
+    label = HEATING_TYPE_LABELS[heating_type].lower()
+    chart = plot_bill_change_quadrant_comparison(
+        rows,
+        title=f"How annual energy bills change when {label}-heated homes switch to heat pumps, {UTILITY_LABELS[utility]}",
+    )
+    # A plain title returns a plotnine ggplot; display_figure needs the drawn matplotlib Figure.
+    return chart.draw() if isinstance(chart, ggplot) else chart
+```
+
+```{python}
+#| label: fig-bill-change-gas-bge
+#| fig-cap: "Change in annual energy bills when BGE homes heated with natural gas today switch to a heat pump, at the default rate and at the fair seasonal rate (share of households). Bills include electricity and gas, net of OHEP credits at 28% participation; before = today's home at the default rate. CAIRO batch md_20261217_report_a, ResStock 2024.2."
+
+display_figure(quadrant_chart("bge", "natgas"))
+```
+
+```{python}
+#| label: fig-bill-change-gas-pepco
+#| fig-cap: "Change in annual energy bills when Pepco homes heated with natural gas today switch to a heat pump, at the default rate and at the fair seasonal rate (share of households). Bills include electricity and gas, net of OHEP credits at 28% participation; before = today's home at the default rate. CAIRO batch md_20261217_report_a, ResStock 2024.2."
+
+display_figure(quadrant_chart("pepco", "natgas"))
+```
+
+```{python}
+#| label: fig-bill-change-delivered-fuels-bge
+#| fig-cap: "Change in annual energy bills when BGE homes heated with oil or propane today switch to a heat pump, at the default rate and at the fair seasonal rate (share of households). Bills include electricity, oil and propane, net of OHEP credits at 28% participation; oil and propane at 2024 prices. CAIRO batch md_20261217_report_a, ResStock 2024.2."
+
+display_figure(quadrant_chart("bge", "delivered_fuels"))
+```
+
+```{python}
+#| label: fig-bill-change-delivered-fuels-pepco
+#| fig-cap: "Change in annual energy bills when Pepco homes heated with oil or propane today switch to a heat pump, at the default rate and at the fair seasonal rate (share of households). Based on 70 ResStock sample homes, so shares are less precise than for other groups. Bills include electricity, oil and propane, net of OHEP credits at 28% participation; oil and propane at 2024 prices. CAIRO batch md_20261217_report_a, ResStock 2024.2."
+
+display_figure(quadrant_chart("pepco", "delivered_fuels"))
+```
+
+```{python}
+#| label: fig-bill-change-resistance-bge
+#| fig-cap: "Change in annual energy bills when BGE homes heated with electric resistance today switch to a heat pump, at the default rate and at the fair seasonal rate (share of households). The fair seasonal rate was designed on gas- and oil/propane-heated homes, not these. Bills net of OHEP credits at 28% participation. CAIRO batch md_20261217_report_a, ResStock 2024.2."
+
+display_figure(quadrant_chart("bge", "electrical_resistance"))
+```
+
+```{python}
+#| label: fig-bill-change-resistance-pepco
+#| fig-cap: "Change in annual energy bills when Pepco homes heated with electric resistance today switch to a heat pump, at the default rate and at the fair seasonal rate (share of households). The fair seasonal rate was designed on gas- and oil/propane-heated homes, not these. Bills net of OHEP credits at 28% participation. CAIRO batch md_20261217_report_a, ResStock 2024.2."
+
+display_figure(quadrant_chart("pepco", "electrical_resistance"))
+```
+
+## The average gas-heated home
+
+Instead of picking one building, the representative home is the weighted average of all homes in the utility
+that heat with natural gas today. For each bill component, we take the weighted mean over those homes in three
+situations: today, after switching at the default rate, and after switching at the fair seasonal rate. Every
+component comes straight from the master bills table:
+
+| Component | Columns |
+|---|---|
+| Electric fixed charge | `elec_fixed_charge` |
+| Electric delivery | `elec_delivery_bill` (kWh × delivery rate) |
+| Electric supply | `elec_supply_bill` |
+| Gas | `gas_total_bill` |
+| Oil and propane | `oil_total_bill` + `propane_total_bill` (a few gas-heated homes use propane for other appliances) |
+Unlike the bill-change charts above, the representative home's bills leave out OHEP credits: their sum is
+`energy_total_bill`, the bill before any assistance.
+
+```{python}
+#| label: load-components
+
+_COMPONENTS = {
+    "Electric fixed charge": "elec_fixed_charge",
+    "Electric delivery": "elec_delivery_bill",
+    "Electric supply": "elec_supply_bill",
+    "Gas": "gas_total_bill",
+}
+_SITUATIONS = {"Today": SEG_BEFORE, "Heat pump, default rate": SEG_AFTER["default"], "Heat pump, fair seasonal rate": SEG_AFTER["fair"]}
+
+
+def average_components(utility: str, segment: str, bldg_ids: list[int], weights: pl.DataFrame) -> dict[str, float]:
+    """Weighted mean annual bill by component over *bldg_ids* in one segment."""
+    df = (
+        load_master_bills(STATE, BATCH, segment)
+        .filter((pl.col("month") == "Annual") & (pl.col("sb.electric_utility") == utility) & pl.col("bldg_id").is_in(bldg_ids))
+        .select("bldg_id", *_COMPONENTS.values(), "oil_total_bill", "propane_total_bill", "energy_total_bill")
+        .collect()
+        .join(weights, on="bldg_id")
+    )
+    assert df.height == len(bldg_ids), f"{utility} {segment}: {df.height} of {len(bldg_ids)} homes"
+    w = df["weight"] / df["weight"].sum()
+    out = {name: float((df[col] * w).sum()) for name, col in _COMPONENTS.items()}
+    out["Oil and propane"] = float(((df["oil_total_bill"] + df["propane_total_bill"]) * w).sum())
+    out["_total"] = float((df["energy_total_bill"] * w).sum())
+    return out
+
+
+rep = []
+for u in UTILITIES:
+    gas = deltas[(u, "default")].filter(pl.col("heating_type_v2") == "natgas")
+    for situation, seg in _SITUATIONS.items():
+        rep.append({"utility": u, "situation": situation, **average_components(u, seg, gas["bldg_id"].to_list(), gas.select("bldg_id", "weight"))})
+rep_df = pl.DataFrame(rep)
+rep_df
+```
+
+Let's check that the components add up to the total bill before OHEP credits.
+
+```{python}
+#| label: check-components
+
+_sum = rep_df.select(pl.sum_horizontal([*_COMPONENTS, "Oil and propane"])).to_series()
+assert (_sum - rep_df["_total"]).abs().max() < 1e-6
+print("Components add up to energy_total_bill")
+```
+
+```{python}
+#| label: vars-rep-home
+
+_sit_key = {"Today": "today", "Heat pump, default rate": "hp_default", "Heat pump, fair seasonal rate": "hp_fair"}
+for r in rep_df.iter_rows(named=True):
+    key = f"{_sit_key[r['situation']]}_{r['utility']}"
+    report_vars[f"rep_gas_total_bill_{key}"] = r["_total"]
+    for name in [*_COMPONENTS, "Oil and propane"]:
+        report_vars[f"rep_gas_{name.lower().replace(' ', '_')}_{key}"] = r[name]
+for u in UTILITIES:
+    report_vars[f"rep_gas_change_hp_default_{u}"] = report_vars[f"rep_gas_total_bill_hp_default_{u}"] - report_vars[f"rep_gas_total_bill_today_{u}"]
+    report_vars[f"rep_gas_change_hp_fair_{u}"] = report_vars[f"rep_gas_total_bill_hp_fair_{u}"] - report_vars[f"rep_gas_total_bill_today_{u}"]
+{k: round(v) for k, v in report_vars.items() if k.startswith("rep_gas_change") or k.startswith("rep_gas_total")}
+```
+
+```{python}
+#| label: rep-home-fn
+
+_COMPONENT_COLORS = {
+    "Electric fixed charge": SB_COLORS["sky"],
+    "Electric delivery": SB_COLORS["midnight"],
+    "Electric supply": SB_COLORS["carrot"],
+    "Gas": SB_COLORS["pistachio"],
+    "Oil and propane": SB_COLORS["saffron"],
+}
+
+
+def rep_home_chart(utility: str):
+    """Average annual bill by component for gas-heated homes: today, heat pump at default, heat pump at fair."""
+    axis_labels = {s: s.replace(", ", ",\n") for s in _SITUATIONS}
+    df = rep_df.filter(pl.col("utility") == utility).with_columns(
+        pl.col("situation").replace_strict(axis_labels).cast(pl.Enum(list(axis_labels.values())))
+    )
+    long = df.unpivot(index="situation", on=list(_COMPONENT_COLORS), variable_name="component", value_name="dollars").with_columns(
+        pl.col("component").cast(pl.Enum(list(_COMPONENT_COLORS))),
+    )
+    # Label each bar with its total, placed above the stack.
+    totals = df.select(
+        "situation",
+        pl.col("_total").alias("dollars"),
+        pl.col("_total").map_elements(lambda x: f"${x:,.0f}", return_dtype=pl.String).alias("label"),
+    )
+    return (
+        ggplot(long, aes("situation", "dollars", fill="component"))
+        + geom_col(position=position_stack(reverse=True), width=0.6)
+        + geom_text(aes("situation", "dollars", label="label"), data=totals, inherit_aes=False, va="bottom", nudge_y=60, size=10)
+        + scale_fill_manual(values=_COMPONENT_COLORS)
+        + scale_y_continuous(labels=lambda xs: [f"${x:,.0f}" for x in xs])
+        + labs(
+            x="",
+            y="Average annual bill",
+            fill="",
+            title=f"Annual energy bill of the average gas-heated home, {UTILITY_LABELS[utility]}",
+        )
+        + theme_switchbox()
+        + theme(figure_size=(10.5, 5), panel_grid_major_x=element_blank())
+    )
+```
+
+```{python}
+#| label: fig-rep-home-bge
+#| fig-cap: "Annual energy bill of the average BGE home heated with natural gas today: as it is, after switching to a heat pump at the default rate, and at the fair seasonal rate. Weighted average over all gas-heated BGE homes; bills before OHEP credits. CAIRO batch md_20261217_report_a, ResStock 2024.2."
+
+display_figure(rep_home_chart("bge").draw())
+```
+
+```{python}
+#| label: fig-rep-home-pepco
+#| fig-cap: "Annual energy bill of the average Pepco home heated with natural gas today: as it is, after switching to a heat pump at the default rate, and at the fair seasonal rate. Weighted average over all gas-heated Pepco homes; bills before OHEP credits. CAIRO batch md_20261217_report_a, ResStock 2024.2."
+
+display_figure(rep_home_chart("pepco").draw())
+```
+
+## Export report variables
+
+```{python}
+#| label: export-vars
+
+Path("../cache").mkdir(exist_ok=True)
+Path("../cache/bills_report_variables.pkl").write_bytes(pickle.dumps(report_vars))
+print(f"Exported {len(report_vars)} report variables")
+```

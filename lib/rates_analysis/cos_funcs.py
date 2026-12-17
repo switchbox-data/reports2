@@ -408,9 +408,15 @@ def compute_building_seasonal_mc(
     mc_8760: pl.DataFrame,
     winter_months: list[int],
     *,
-    utc_offset_hours: int = -5,
+    utc_offset_hours: int | None = None,
 ) -> pl.DataFrame:
     """Per-building seasonal + annual delivery MC from hourly load * hourly MC.
+
+    Naive (legacy) inputs: *kwh_8760* is shifted by *utc_offset_hours*
+    (``None`` means ``-5``, CAIRO's naive UTC to EST). Zone-aware inputs
+    (RDP-290 batches with ``marginal_costs_v2``): *kwh_8760* is converted to
+    *mc_8760*'s zone, and seasons are its months. See
+    :func:`lib.rates_analysis.rate_case_funcs._align_load_to_mc`.
 
     Pre-filters to hours with non-zero MC (peak hours) before joining, since
     off-peak hours contribute zero to the sum. Returns a DataFrame with one row
@@ -425,7 +431,9 @@ def compute_building_seasonal_mc(
     peak_timestamps = mc_nonzero["timestamp"]
     n_peak = len(peak_timestamps)
 
-    kwh_local = kwh_8760.with_columns((pl.col("timestamp") + pl.duration(hours=utc_offset_hours)).alias("timestamp"))
+    from lib.rates_analysis.rate_case_funcs import _align_load_to_mc
+
+    kwh_local = _align_load_to_mc(kwh_8760, mc_8760, utc_offset_hours)
     kwh_peak = cast(
         "pl.DataFrame",
         kwh_local.join(mc_nonzero.lazy().select("timestamp"), on="timestamp").collect(),

@@ -2,7 +2,7 @@
 source_file: madpu_25-55_20250417_nstar_electric_compa_exh_es_hp_1_testimony_final.pdf
 citekey: chin_Docket2555Direct_2025
 zotero_item: "QUWILWCV"
-public_url: https://drive.google.com/file/d/1nB2ETItmwwmDbmUh_ddF9H7gFmEq5PxY/view
+public_url: https://www.documentcloud.org/documents/28990442-docket-25-55-direct-testimony-of-richard-d-chin-exhibit-es-hp-1/
 short_url: https://pub.switch.box/chin_Docket2555Direct_2025
 docket: 25-55
 utility: Eversource (NSTAR Electric)

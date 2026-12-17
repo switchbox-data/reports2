@@ -2,7 +2,7 @@
 source_file: madpu_25-08_20251114_ng_dpu_common_2_3.pdf
 citekey: meco_Docket2508Information_2025
 zotero_item: "CINSFKVS"
-public_url: https://drive.google.com/file/d/1G4qHlz4TIscP9T3AsUFhola7Iq4m2ozw/view
+public_url: https://www.documentcloud.org/documents/28990567-docket-25-08-information-request-dpu-common-2-3-ng/
 short_url: https://pub.switch.box/meco_Docket2508Information_2025
 docket: 25-08
 utility: National Grid

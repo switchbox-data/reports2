@@ -2,7 +2,7 @@
 source_file: unitil_fge_mdpu_rdac_revenue_decoupling_adjustment_clause_electric.pdf
 citekey: fge_RevenueDecouplingAdjustment_2026
 zotero_item: "6UTE39Z2"
-public_url: https://drive.google.com/file/d/1aOUXN08hekg9CeAWkA7RQmZTMR7JYpLP/view
+public_url: https://www.documentcloud.org/documents/28990533-revenue-decoupling-adjustment-clause-schedule-rdac-mdpu-no-500/
 short_url: https://pub.switch.box/fge_RevenueDecouplingAdjustment_2026
 source_url: https://unitil.com/sites/default/files/2024-07/e_MA_rdac.pdf
 md5: "bee9480c697cb625e8efac8c862ff355"

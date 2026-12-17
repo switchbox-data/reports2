@@ -2,7 +2,7 @@
 source_file: papuc_R-2024-3046523_20241107_commission_opinion_and_order.pdf
 citekey: papuc_DocketR20243046523Order_2024
 zotero_item: "PVFTW6A4"
-public_url: https://drive.google.com/file/d/1ZYnmXpIxLwRthn5Tl-_VDvIF7gPv6jv9/view
+public_url: https://www.documentcloud.org/documents/28990607-docket-r-2024-3046523-order-adopting-recommended-decision-and-approving-settlement/
 short_url: https://pub.switch.box/papuc_DocketR20243046523Order_2024
 docket: R-2024-3046523
 utility: Duquesne Light

@@ -2,7 +2,7 @@
 source_file: "26-05-10_CIEC_Rebuttal_Testimony_and_Exhibit_of_James_R._Dauphinais.pdf"
 citekey: dauphinais_Docket260510Rebuttal_2026
 zotero_item: "PZC9HDAN"
-public_url: https://drive.google.com/file/d/1cLEdq9HXI-WU96hjiJovj5sBlO-XQDmR/view
+public_url: https://www.documentcloud.org/documents/28990486-docket-26-05-10-rebuttal-testimony-and-exhibit-of-james-r-dauphinais/
 short_url: https://pub.switch.box/dauphinais_Docket260510Rebuttal_2026
 md5: "ca062a42d9ab2b68f31045bb8290e4cc"
 validated: 2026-11-19

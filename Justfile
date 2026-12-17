@@ -46,7 +46,7 @@ path_reports := "reports"
 zotero-verify:
     uv run python -m lib.sources.cli zotero-verify
 
-# Regenerate reports/references.yaml from Zotero (checks: warn or strict)
+# Regenerate reports/references.yaml from Zotero (checks: warn or strict), and reports/documentcloud_links.json from pub
 sync-bib checks="warn" path_output=path_references *flags="":
     uv run python -m lib.sources.cli sync-bib --checks {{ checks }} --path-output {{ path_output }} {{ flags }}
 
@@ -72,6 +72,18 @@ sources-ingest-item path_card zotero_item:
 # Download a source's original file from Zotero next to its extract (prints the path)
 fetch-source citekey:
     uv run python -m lib.sources.cli fetch {{ citekey }}
+
+# Move a file Claude in Chrome downloaded into Drive's sources_inbox to a local folder (prints the path)
+sources-pull-download name path_dest_dir:
+    uv run python -m lib.sources.cli pull-download "{{ name }}" "{{ path_dest_dir }}"
+
+# Positron Viewer traffic from the laptop (gets past site blocks), through this server (default), or default
+sources-viewer-route route:
+    uv run python -m lib.sources.cli viewer-route {{ route }}
+
+# Receive files the Positron Viewer posts to localhost:8765 into a local folder; one JSON line per file
+sources-viewer-receive path_dest_dir:
+    uv run python -m lib.sources.cli viewer-receive "{{ path_dest_dir }}"
 
 # List Zotero items waiting for ingest (add --brief for one line)
 sources-pending *flags="":
@@ -105,6 +117,15 @@ sources-check-pages path_md path_pdf="":
 sources-cite path_md quote:
     uv run python -m lib.sources.cli cite {{ quote(path_md) }} {{ quote(quote) }}
 
+# Highlight a cited passage on DocumentCloud and print the link for a footnote, e.g. just sources-highlight velez_Docket260510Direct_2026 --lines 12:12-15 (or --quote "the words"; --dry-run only prints the box)
+[positional-arguments]
+sources-highlight *args:
+    uv run python -m lib.sources.cli highlight "$@"
+
+# Push pub.switch.box's 404.html (the page that forwards short links) after changing its template in lib/sources/shortlinks.py
+sources-republish-404:
+    uv run python -m lib.sources.cli republish-404
+
 # Give old items doi.org urls (DOI) or pub.switch.box short links (DocumentCloud); dry run unless --apply
 sources-backfill-links *flags:
     uv run python -m lib.sources.cli backfill-links {{ flags }}
@@ -112,6 +133,18 @@ sources-backfill-links *flags:
 # Copy extract catalog triples (or pending sentinels) into Zotero abstract; dry run unless --apply
 sources-backfill-catalog *flags:
     uv run python -m lib.sources.cli backfill-catalog {{ flags }}
+
+# Move PDFs hosted on Drive to DocumentCloud and repoint their short links; dry run unless --apply, e.g. just sources-rehost-pdfs --apply --limit 25
+sources-rehost-pdfs *flags:
+    uv run python -m lib.sources.cli rehost-pdfs {{ flags }}
+
+# One-time: reword old provenance link titles in Zotero and old DocumentCloud descriptions; dry run unless --apply, e.g. just sources-relabel-provenance --apply --citekey pjm_PJMManual27_2025
+sources-relabel-provenance *flags:
+    uv run python -m lib.sources.cli relabel-provenance {{ flags }}
+
+# Record an original URL found after ingest: link, Wayback snapshot, DocumentCloud data; dry run unless --apply, e.g. just sources-set-original <citekey> <url> (or --from-json FILE)
+sources-set-original *flags:
+    uv run python -m lib.sources.cli set-original {{ flags }}
 
 # One-time Google login (opens a browser) that caches the token ingest uses for Drive uploads; same login as the Sheets helpers
 google-login:
@@ -145,10 +178,24 @@ drive-sheet *args:
 doc-edit *args:
     uv run python -m lib.data.gdoc "$@"
 
-# Write a new Google Doc from a Markdown file (private; refuses if a Doc of that name is there; --update keeps the same URL, --trash makes a new one)
+# Write a new Google Doc from a Markdown file in Switchbox house style (private; refuses if a Doc of that name is there; --update keeps the same URL, --trash makes a new one; --no-house-style for plain pandoc styles)
 [positional-arguments]
 drive-create-doc *args:
     uv run python -m lib.data.gdrive create-doc "$@"
+
+# e.g. just doc-style <doc url> --dry-run
+# Bring an existing Google Doc into Switchbox house style: template fonts, tables, captions, Source lines, links (formatting only; keeps text and comments)
+[positional-arguments]
+doc-style *args:
+    uv run python -m lib.data.house_style apply "$@"
+
+# Put a Word file into Switchbox house style by a round trip through Google Docs (drafts only: tracked changes and comments are lost)
+doc-style-docx path_in path_out:
+    uv run python -m lib.data.house_style docx "{{ path_in }}" "{{ path_out }}"
+
+# Rebuild lib/just/templates/switchbox_doc.docx (the house-style Word reference doc) from the Switchbox Document Template; commit the result
+doc-style-build:
+    uv run python -m lib.just.templates.build_switchbox_doc
 
 # Check credentials, Zotero write access, collections, tools and push access to the short-link repo
 sources-doctor:

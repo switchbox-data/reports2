@@ -7,9 +7,10 @@ often return 0 bytes — do not bypass this two-step lookup.
 Cloudflare challenges every https request, and the maillogpdfview viewer page
 over http too, from datacenter IPs (EC2). Over http with a browser User-Agent,
 the search page and the final pdfview download still pass. If the viewer step
-is challenged, open the viewer URL in a real browser (e.g. the Cursor IDE
-browser), copy the `data-pdf` of the `btnOpenPdfFile` button, and pass it as
---pdf-path.
+is challenged, fetch the file in the Positron Viewer on the laptop route and
+post it to `just sources-viewer-receive` (SKILL.md; the ladder in
+.claude/skills/discover-sources/browser-handoff.md). --pdf-path still accepts a path, but one read in another
+browser is bound to that browser's session and fails here.
 
 Usage:
     uv run python scripts/fetch_maillog_pdf.py 218934 -o /tmp/ml218934.pdf
@@ -96,8 +97,8 @@ def resolve_maillog_pdf_url(session: requests.Session, maillog: str) -> str:
     if viewer_page.status_code == 403 and viewer_page.headers.get("cf-mitigated"):
         msg = (
             f"Cloudflare challenged the MailLog viewer for ML {maillog}. Open "
-            f"{viewer_url.replace('http://', 'https://')} in a real browser, copy the "
-            "data-pdf of the btnOpenPdfFile button, and rerun with --pdf-path."
+            f"{viewer_url.replace('http://', 'https://')} in the Positron Viewer on the laptop route, "
+            "fetch the PDF there and post it to `just sources-viewer-receive` (see SKILL.md)."
         )
         raise RuntimeError(msg)
     viewer_page.raise_for_status()

@@ -2,7 +2,7 @@
 source_file: ml216312_bge_2017_q1q2_empower.pdf
 citekey: bge_Docket9154BGEs_2017
 zotero_item: "BPS3UHXG"
-public_url: https://drive.google.com/file/d/11OJa7HjUE1SGWFHrQfEqRdd5DwQ9ULtI/view
+public_url: https://www.documentcloud.org/documents/28990404-docket-9154-bges-semi-annual-report-for-first-and-second-quarters-january-1-through-june-30-2017/
 short_url: https://pub.switch.box/bge_Docket9154BGEs_2017
 source_url: https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/216312/0
 md5: "f5d7febb78ae70e89dc399d27b3ac132"

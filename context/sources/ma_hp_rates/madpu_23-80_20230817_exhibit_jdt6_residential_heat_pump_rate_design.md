@@ -2,7 +2,7 @@
 source_file: madpu_23-80_20230817_exhibit_jdt6_residential_heat_pump_rate_design.pdf
 citekey: taylor_Docket2380Exhibit_2023
 zotero_item: "R55KJ3UE"
-public_url: https://drive.google.com/file/d/1ttaZa8kyuMCCusqy0ULvIrkED2iXzpkV/view
+public_url: https://www.documentcloud.org/documents/28990664-docket-23-80-exhibit-unitil-jdt-6-residential-heat-pump-rate-design/
 short_url: https://pub.switch.box/taylor_Docket2380Exhibit_2023
 docket: 23-80
 utility: Unitil (Fitchburg G&E)

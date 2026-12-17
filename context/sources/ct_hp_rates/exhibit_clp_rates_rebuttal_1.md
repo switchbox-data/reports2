@@ -2,7 +2,7 @@
 source_file: Exhibit_CLP-RATES-REBUTTAL-1.pdf
 citekey: davis_Docket260510Exhibit_2026
 zotero_item: "GCWUDVMJ"
-public_url: https://drive.google.com/file/d/1YEEWdyyNp2eLJ3iVSccbVSndFmvTPUW8/view
+public_url: https://www.documentcloud.org/documents/28990487-docket-26-05-10-exhibit-clp-rates-rebuttal-1-joint-rebuttal-testimony-of-edward-davis-kimberly-r-parsons-and-amparo-nieto/
 short_url: https://pub.switch.box/davis_Docket260510Exhibit_2026
 md5: "90c221059a959e225cef5f6cb7faee1c"
 validated: 2026-11-19

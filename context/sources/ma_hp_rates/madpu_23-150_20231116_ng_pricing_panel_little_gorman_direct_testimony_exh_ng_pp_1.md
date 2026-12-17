@@ -2,7 +2,7 @@
 source_file: madpu_23-150_20231116_ng_pricing_panel_little_gorman_direct_testimony_exh_ng_pp_1.pdf
 citekey: little_Docket23150Exhibit_2023
 zotero_item: "JV7MBE74"
-public_url: https://drive.google.com/file/d/17AZaV52rdyrYX3oxfNs8_mctzY6Cv1Rd/view
+public_url: https://www.documentcloud.org/documents/28990550-docket-23-150-exhibit-ng-pp-1-pre-filed-direct-testimony-of-the-pricing-panel/
 short_url: https://pub.switch.box/little_Docket23150Exhibit_2023
 docket: 23-150
 utility: National Grid

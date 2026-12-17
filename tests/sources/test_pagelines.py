@@ -157,3 +157,13 @@ def test_cli_cite_points_an_unmarked_extract_at_the_repair_steps(tmp_path: Path,
     err = capsys.readouterr().err
     assert "just fetch-source karas_Docket9888Prepared_2026" in err
     assert "Adding markers to an older extract" in err
+
+
+def test_a_short_run_of_table_labels_is_not_line_numbering() -> None:
+    def page(i: int, numbers: list[int]) -> pagelines.PdfPage:
+        lines = [pagelines.PdfLine(top=10.0 * n, text=f"{n}-{n + 4}.9 gallons", number=n) for n in numbers]
+        return pagelines.PdfPage(index=i, lines=lines, printed_label=None)
+
+    shipments = [page(1, []), page(2, []), page(3, []), page(4, [3, 4, 5, 6]), page(5, [])]
+    assert not pagelines.has_line_numbers(shipments)
+    assert pagelines.has_line_numbers([page(1, [1, 2, 3]), page(2, list(range(26, 40)))])

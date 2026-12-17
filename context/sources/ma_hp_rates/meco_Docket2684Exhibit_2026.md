@@ -2,7 +2,7 @@
 source_file: meco_mdpu_1635_rdm_provision_10.01.26_from_dpu26-84_exh_ng8_pdfpp110-113.pdf
 citekey: meco_Docket2684Exhibit_2026
 zotero_item: "2IVGQZUD"
-public_url: https://drive.google.com/file/d/1xwsZDSwA3y1CbTxJDJEtNXE_bBjrI771/view
+public_url: https://www.documentcloud.org/documents/28990571-docket-26-84-exhibit-ng-8-revenue-decoupling-mechanism-provision-mdpu-no-1635/
 short_url: https://pub.switch.box/meco_Docket2684Exhibit_2026
 source_url: https://fileservice.eea.comacloud.net/V3.1.0/FileService.Api/file//afccgfhdj?BKKxUf52Y9d6BSKGe0Q5JR/+ge7L0A5cJEdwI+jN9ziPcSxI+blU344Khxm+qpOeg0hKFj9M9l/xQR8+/8GqPvdGgrFe6XR6ngIfa80wd3rxFD8G4j981M2Rna9aVTXA
 md5: "8f2e123b8d2174e5ffcacbc5b8db20ae"

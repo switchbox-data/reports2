@@ -2,7 +2,7 @@
 source_file: mepuc_2026-00248_20260825_2026_08_25_cmp_request_to_reinstate_a_seasonal_rate_2026.pdf
 citekey: cmp_Docket202600248Request_2026
 zotero_item: "EXBZHN37"
-public_url: https://drive.google.com/file/d/1Ej69U20eqbSQ_lk4s0RwdvtE6NQ6CuU1/view
+public_url: https://www.documentcloud.org/documents/28990480-docket-2026-00248-request-to-reinstate-a-seasonal-heat-pump-rate/
 short_url: https://pub.switch.box/cmp_Docket202600248Request_2026
 docket: 2026-00248
 utility: Central Maine Power

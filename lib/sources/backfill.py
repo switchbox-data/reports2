@@ -4,7 +4,7 @@ Ingest sets an item's Zotero ``url`` to the DOI link (``https://doi.org/<doi>``)
 copy, to the short link ``https://pub.switch.box/<citation key>``. Items added before ingest existed carry
 whatever URL they were saved with. This module brings them in line, for every item under ``Reports``:
 
-- **DOI:** ``url`` becomes ``https://doi.org/<doi>``; the old ``url`` is kept as an "Original source" link attachment.
+- **DOI:** ``url`` becomes ``https://doi.org/<doi>``; the old ``url`` is kept as a "Downloaded from <domain>" link attachment.
 - **DocumentCloud link** (in ``url`` or in a link attachment): the document is added to ``links.json`` in
   ``switchbox-data/pub`` (one commit, one push for the whole run), ``url`` becomes the short link, the old
   ``url`` is kept as a link attachment, and the ``DocumentCloud ID`` line is written to Extra.
@@ -28,8 +28,8 @@ from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urlsplit
 
-from lib.sources import extra, metadata, shortlinks, zotero
-from lib.sources.ingest import DOCUMENTCLOUD_TITLE, ORIGINAL_TITLE
+from lib.sources import extra, labels, metadata, shortlinks, zotero
+from lib.sources.ingest import DOCUMENTCLOUD_TITLE
 
 DOCUMENTCLOUD_HOST = "documentcloud.org"
 PUBLIC_HOST = "www.documentcloud.org"
@@ -215,7 +215,7 @@ def plan_item(
             doi and _same_doi_link(old_url, want_url)
         ):  # an http/dx variant of the DOI link adds nothing
             old_ref = parse_documentcloud(old_url)
-            p.keep_url = (old_url, DOCUMENTCLOUD_TITLE if old_ref else ORIGINAL_TITLE)
+            p.keep_url = (old_url, DOCUMENTCLOUD_TITLE if old_ref else labels.original_title(old_url))
             if not _has_link(kids, old_url):
                 p.actions[KEEP_OLD_URL] = old_url
 
@@ -328,7 +328,7 @@ def report(plan: Plan, apply: bool) -> str:
 def run(apply: bool = False) -> tuple[Plan, list[str]]:
     """Plan (and with ``apply``, write) the backfill for the whole library. Returns the plan and failures."""
     items = zotero.all_items(refresh=True)
-    reports = set(zotero.collection_tree(zotero.REPORTS))
+    reports = set(zotero.bibliography_tree())
     repo = shortlinks.ensure_clone()
     links = shortlinks.load_links(repo)
     plan = make_plan(items, reports, links)

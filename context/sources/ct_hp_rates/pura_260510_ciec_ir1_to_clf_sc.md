@@ -2,7 +2,7 @@
 source_file: ciec_ir1_clf_sc.pdf
 citekey: ciec_Docket260510First_2026
 zotero_item: "X6R93M69"
-public_url: https://drive.google.com/file/d/1LoZ9U5c1aN_OE41-M9HUFYpF2iuaZ9YZ/view
+public_url: https://www.documentcloud.org/documents/28990449-docket-26-05-10-first-set-of-interrogatories-to-conservation-law-foundation-and-sierra-club/
 short_url: https://pub.switch.box/ciec_Docket260510First_2026
 source_url: https://www.dpuc.state.ct.us/dockcurr.nsf/4b3c728dd1c0d642852586db0069aa70/342fb8efd580d1b085258e9f00669a2b/$FILE/CIEC%20First%20Set%20of%20Requests%20to%20CLF-SC.pdf
 md5: "d638912f56e52e80a0b79600cb9cf795"

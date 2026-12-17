@@ -26,8 +26,11 @@ moment..." page with a Turnstile checkbox). A non-browser User-Agent gets 403
 on http too. Headless Playwright Chrome (system `google-chrome`) gets the
 checkbox and is re-challenged after clicking. Path case, trailing slashes,
 query strings, POST, and Referer/Sec-Fetch headers do not avoid it. The Cursor
-IDE browser passes immediately, so read the viewer's `btnOpenPdfFile`
-`data-pdf` there and download over http with `--pdf-path` (see SKILL.md).
+IDE browser, the Positron Viewer and Claude in Chrome pass, but the `data-pdf`
+path they read is bound to that browser's session: from the server it returns
+"File Not Found". Fetch the file inside the Positron Viewer and post it to the
+server's receiver (see SKILL.md). From the server's address the Viewer gets the
+Turnstile checkbox too; on the laptop route the check clears by itself.
 
 ## Technique 1: MailLog search (step by step)
 
@@ -193,7 +196,7 @@ Discovery tips:
 ## Extraction notes (fetch companion)
 
 See `SKILL.md` Phase 2 and
-`rate-design-platform/.cursor/commands/extract-pdf-to-markdown.md`.
+the `extract-pdf` skill (`.claude/skills/extract-pdf/SKILL.md`).
 
 **PyMuPDF footnote pitfall:** In dict/text mode, footnote superscripts often
 appear as a small-font span appended to the last word of the sentence

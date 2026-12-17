@@ -36,6 +36,7 @@ import argparse
 import hashlib
 import json
 import mimetypes
+import os
 import re
 import subprocess
 import sys
@@ -257,6 +258,11 @@ def share_anyone(file_id: str) -> None:
     service().permissions().create(fileId=file_id, body=body, supportsAllDrives=True).execute()
 
 
+def trash_file(file_id: str) -> None:
+    """Move a file to the Drive trash (it can be restored from there for 30 days)."""
+    service().files().update(fileId=file_id, body={"trashed": True}, supportsAllDrives=True).execute()
+
+
 def upload_file(
     path: str | Path,
     folder: str,
@@ -431,27 +437,49 @@ def create_doc(
     reference_doc: str | Path | None = None,
     on_exists: OnExists = "fail",
     share: bool = False,
+    house_style: bool = True,
 ) -> DriveFile:
     """Write a new native Google Doc from a Markdown file: pandoc (bundled with Quarto) makes a ``.docx``, which
-    Drive converts. Headings, lists, tables, footnotes and links carry over. ``name`` defaults to the file stem;
-    ``reference_doc`` is an optional ``.docx`` whose styles pandoc applies. The existing-file rules are those of
-    :func:`upload_file`.
+    Drive converts. Headings, lists, tables, footnotes and links carry over. ``name`` defaults to the file stem.
+
+    With ``house_style`` (the default) the Doc is in Switchbox house style: pandoc uses the house reference doc and
+    filter (``lib/just/templates/switchbox_doc.*``), then :func:`lib.data.house_style.apply_house_style` sets the
+    template's named styles and formats tables, captions, Source lines, links and footnote numbers. ``reference_doc``
+    replaces the house reference doc (the Google-side formatting still runs unless ``house_style=False``). Column
+    widths follow pandoc's rule: in a table with a line over 72 characters, the dashes under each header set its
+    relative width. The existing-file rules are those of :func:`upload_file`.
     """
+    from lib.data import house_style as hs
+
     source = Path(path_markdown)
     if not source.is_file():
         raise FileNotFoundError(source)
+    if house_style and reference_doc is None:
+        reference_doc = hs.REFERENCE_DOCX
     with tempfile.TemporaryDirectory() as tmp:
         docx = Path(tmp) / f"{source.stem}.docx"
-        cmd = ["quarto", "pandoc", "-f", "markdown", "-t", "docx", "-o", str(docx), str(source)]
+        # Images are resolved relative to the Markdown file, not the working directory, so a memo's
+        # `![...](<memo>/fig-1.png)` embeds wherever `just drive-create-doc` is run from.
+        resource_path = os.pathsep.join([str(source.resolve().parent), "."])
+        cmd = ["quarto", "pandoc", "-f", "markdown", "-t", "docx", "--resource-path", resource_path, "-o", str(docx)]
+        cmd.append(str(source))
         if reference_doc:
             cmd[-1:-1] = ["--reference-doc", str(reference_doc)]
+        if house_style:
+            cmd[-1:-1] = ["--lua-filter", str(hs.LUA_FILTER)]
         try:
             subprocess.run(cmd, check=True, capture_output=True, text=True)
         except FileNotFoundError as exc:
             raise DriveError("create_doc needs Quarto (it bundles pandoc); `quarto` was not found on PATH.") from exc
         except subprocess.CalledProcessError as exc:
             raise DriveError(f"pandoc could not convert {source}: {exc.stderr.strip()}") from exc
-        return upload_file(docx, folder, name=name or source.stem, on_exists=on_exists, share=share, convert_to="doc")
+        if house_style:
+            hs.plain_tables_for_google(docx)
+            hs.color_list_markers(docx)
+        doc = upload_file(docx, folder, name=name or source.stem, on_exists=on_exists, share=share, convert_to="doc")
+    if house_style:
+        hs.apply_house_style(doc.id)
+    return doc
 
 
 def whoami(folder: str) -> dict[str, Any]:
@@ -554,6 +582,7 @@ def _cli_create_doc(args: argparse.Namespace) -> int:
             reference_doc=args.reference_doc,
             on_exists=on_exists,
             share=args.share,
+            house_style=not args.no_house_style,
         )
     except DriveError as exc:
         print(f"FAILED  {args.path_markdown}\n{exc}", file=sys.stderr)
@@ -610,7 +639,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     doc.add_argument("folder", help="Drive folder ID or URL")
     doc.add_argument("path_markdown", type=Path)
     doc.add_argument("--name", help="Doc title (default: the file stem)")
-    doc.add_argument("--reference-doc", type=Path, help="a .docx whose styles pandoc applies")
+    doc.add_argument("--reference-doc", type=Path, help="a .docx whose styles pandoc applies (default: house style)")
+    doc.add_argument(
+        "--no-house-style", action="store_true", help="skip Switchbox house style (fonts, tables, captions, links)"
+    )
     doc_mode = doc.add_mutually_exclusive_group()
     doc_mode.add_argument("--update", action="store_true", help="replace the contents of the existing Doc; same URL")
     doc_mode.add_argument("--trash", action="store_true", help="trash the existing Doc and create a new one; new URL")

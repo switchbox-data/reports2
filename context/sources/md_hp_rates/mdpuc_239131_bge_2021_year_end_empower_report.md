@@ -2,7 +2,7 @@
 source_file: ml239131_bge_2021_yearend_empower.pdf
 citekey: bge_Docket96482021_2022
 zotero_item: "ZJ5THVDN"
-public_url: https://drive.google.com/file/d/1aH-aUDno6nr7DJ3zF_ZSL7OJZcaL8hbx/view
+public_url: https://www.documentcloud.org/documents/28990409-docket-9648-2021-year-end-empower-maryland-report-of-the-baltimore-gas-and-electric-company/
 short_url: https://pub.switch.box/bge_Docket96482021_2022
 source_url: https://webpscxb.pscmaryland.com/DMS/maillogpdfview/MailLog/0/0/239131/0
 md5: "5b6b77c324d97b1a5c2e1bf0633c904d"

@@ -2,7 +2,7 @@
 source_file: mepuc_2021-00325_20220927_2021_00325_order_approving_stipulation_cmp.pdf
 citekey: mepuc_Docket202100325Order_2022
 zotero_item: "8W4QF6P9"
-public_url: https://drive.google.com/file/d/1kcXSgH0j6QdrD8MYnvafeDzGxorX6JIt/view
+public_url: https://www.documentcloud.org/documents/28990572-docket-2021-00325-order-approving-stipulation-cmp/
 short_url: https://pub.switch.box/mepuc_Docket202100325Order_2022
 docket: 2021-00325
 utility: Central Maine Power

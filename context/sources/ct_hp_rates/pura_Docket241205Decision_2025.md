@@ -2,7 +2,7 @@
 source_file: 241205-121025.pdf
 citekey: pura_Docket241205Decision_2025
 zotero_item: "VG52ZPSH"
-public_url: https://drive.google.com/file/d/1_pKLKdbIZ0YB2PncwjDF9BVfMauPjvm6/view
+public_url: https://www.documentcloud.org/documents/28990640-docket-24-12-05-decision-on-annual-rate-adjustment-mechanisms/
 short_url: https://pub.switch.box/pura_Docket241205Decision_2025
 source_url: https://www.dpuc.state.ct.us/dockcurr.nsf/4b3c728dd1c0d642852586db0069aa70/27c546791b13210c85258d5c00529872/%24FILE/241205-121025.pdf
 md5: "95ed64d4643932c47274bd6bca5a45a4"

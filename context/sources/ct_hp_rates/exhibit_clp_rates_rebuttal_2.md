@@ -2,7 +2,7 @@
 source_file: Exhibit_CLP-RATES-REBUTTAL-2.pdf
 citekey: davis_Docket260510Exhibit_2026a
 zotero_item: "AIVNIVRQ"
-public_url: https://drive.google.com/file/d/11KEEjLAdu_mAisWcrpFgRXgosxhmqjr0/view
+public_url: https://www.documentcloud.org/documents/28990488-docket-26-05-10-exhibit-clp-rates-rebuttal-2-redlined-pbmrp-rider/
 short_url: https://pub.switch.box/davis_Docket260510Exhibit_2026a
 md5: "8923ce4f8bd6274d433610e250044658"
 validated: 2026-11-19

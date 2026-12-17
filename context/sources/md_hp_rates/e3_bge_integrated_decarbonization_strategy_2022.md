@@ -2,7 +2,7 @@
 source_file: e3_bge_ids_2022.pdf
 citekey: clark_BGEIntegratedDecarbonization_2022
 zotero_item: "FFVB67BJ"
-public_url: https://drive.google.com/file/d/1DdKF9_DoO_9GRsvZTNgTgZfgrBB5FsIg/view
+public_url: https://www.documentcloud.org/documents/28990450-bge-integrated-decarbonization-strategy/
 short_url: https://pub.switch.box/clark_BGEIntegratedDecarbonization_2022
 source_url: https://www.ethree.com/wp-content/uploads/2022/10/BGE-Integrated-Decarbonization-White-Paper_2022-11-04.pdf
 md5: "11169e0c0891070fa6440c925dad0a73"

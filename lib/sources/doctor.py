@@ -57,7 +57,10 @@ def check_env() -> list[Check]:
         for name in names:
             optional = service in ("wayback", "contact") or (service == "documentcloud" and not _documentcloud_hosts())
             level = OK if env.get(name) else (WARN if optional else FAIL)
-            out.append(Check(f"{name} set", level, "" if level == OK else "not set", hints[service]))
+            hint = hints[service]
+            if name == "DOCUMENTCLOUD_CONTACT_EMAIL":
+                hint = "copy it from the shared DocumentCloud login in the password manager; MuckRock allowlists our User-Agent by it, so it must match exactly"
+            out.append(Check(f"{name} set", level, "" if level == OK else "not set", hint))
     return out
 
 
@@ -84,7 +87,8 @@ def check_zotero() -> list[Check]:
         names = {c["data"]["name"] for c in cols if not c["data"]["parentCollection"]}
         if zotero.REPORTS not in names:
             return Check("Zotero 'Reports' collection", FAIL, "missing", "create a top-level collection named Reports")
-        return Check("Zotero 'Reports' collection", OK, f"{len(zotero.project_collections(cols))} projects")
+        memos = "" if zotero.MEMOS in names else "; no Memos collection yet (the first memo project creates it)"
+        return Check("Zotero 'Reports' collection", OK, f"{len(zotero.project_collections(cols))} projects{memos}")
 
     def inbox() -> Check:
         if zotero.inbox_key() is None:
@@ -108,7 +112,9 @@ def check_documentcloud() -> list[Check]:
 
     def run() -> Check:
         who: dict[str, Any] = documentcloud.whoami()
-        if not who.get("verified"):
+        # The API leaves verified_journalist out of our organization's record (Dec 2026), yet its uploads still
+        # come out public, so only an explicit False means public uploads may be refused.
+        if who.get("verified") is False:
             return Check(
                 "DocumentCloud login",
                 WARN,
@@ -117,7 +123,14 @@ def check_documentcloud() -> list[Check]:
             )
         return Check("DocumentCloud login", OK, f"{who.get('user')} ({who.get('organization')})")
 
-    return [_guard("DocumentCloud login", run, "check DOCUMENTCLOUD_USERNAME / DOCUMENTCLOUD_PASSWORD")]
+    return [
+        _guard(
+            "DocumentCloud login",
+            run,
+            "check DOCUMENTCLOUD_USERNAME / DOCUMENTCLOUD_PASSWORD; a Cloudflare block page means "
+            "DOCUMENTCLOUD_CONTACT_EMAIL does not match the User-Agent MuckRock allowlisted",
+        )
+    ]
 
 
 def check_gdrive() -> list[Check]:
@@ -221,7 +234,7 @@ def run_all() -> list[Check]:
     if env.get("DOCUMENTCLOUD_USERNAME") and env.get("DOCUMENTCLOUD_PASSWORD"):
         dc = check_documentcloud()
         if not _documentcloud_hosts():
-            note = "PDFs are hosted on Google Drive for now"
+            note = "PDFs are hosted on Google Drive (SOURCES_PDF_HOST=gdrive)"
             dc = [Check(c.name, WARN, f"{c.detail}; {note}".lstrip("; "), c.hint) if c.level == FAIL else c for c in dc]
         checks += dc
     if env.get("G_CLIENT_ID"):

@@ -16,13 +16,13 @@ The examples are real citations. Copy their punctuation exactly: commas, the wor
 
 **First citation** names the testimony type, the witness and the party, defines the short form, and gives the date:
 
-> Direct Testimony of Jennifer A. Karas on behalf of Baltimore Gas and Electric Company ("Karas Direct"), at 4:13–14 (July 2, 2026).
+> Direct Testimony of Jennifer A. Karas on behalf of Baltimore Gas and Electric Company ("Karas Direct"), at [4:13–14](https://pub.switch.box/karas_Docket9888Direct_2026#p6/a2838700) (July 2, 2026).
 
 - Use the testimony type as the cover prints it, minus "Prepared" or "Pre-filed": `Direct Testimony`, `Rebuttal Testimony`, `Surrebuttal Testimony`.
 - The short form is the witness's surname plus the type: `Karas Direct`, `Karas Rebuttal`, `Velez Direct`.
 - The date is the filing date, in parentheses at the end, after the pinpoint.
 
-**Later citations** use the short form: `Karas Direct at 8:13–14.`
+**Later citations** use the short form: `Karas Direct at [8:13–14](https://pub.switch.box/karas_Docket9888Direct_2026#p10/a2838701).` Every pinpoint is a link to its highlight (see "Links").
 
 Where the commission numbers each testimony as an exhibit (the Illinois Commerce Commission, for example), put the exhibit number after the short form: `Eidukas Rebuttal, NS-PGL Ex. 12.0 at 16:3–5.`
 
@@ -113,16 +113,19 @@ Abbreviate months as `Jan.`, `Feb.`, `Mar.`, `Apr.`, `Aug.`, `Sep.`, `Oct.`, `No
 
 ## Links
 
-Link every citation of a library source to its public copy through the source's short link, `https://pub.switch.box/<citekey>` (the extract's `short_url` front matter, or the source's `url` in `reports/references.yaml`). Link the document's name, and keep the pinpoint, date and parenthetical outside the link:
+Every citation of a library source links to its public copy, and the link is on the pinpoint when there is one.
 
-> [Rebuttal Testimony of Jennifer A. Karas on behalf of Baltimore Gas and Electric Company](https://pub.switch.box/karas_Docket9888Prepared_2026) ("Karas Rebuttal"), at 22:1–2 (Oct. 16, 2026).
+- **A pinpoint links to its highlight.** Run `just sources-highlight <extract.md> --lines 14:5-7` (or `--quote "..."`); it prints the pinpoint already linked, `[14:5–7](https://pub.switch.box/<citekey>#p17/a2838700)`, and the link opens DocumentCloud at that page with the passage highlighted. Paste it in place of the plain pinpoint; the text stays `at 14:5–7`, with an en dash. A whole page (`at 22`) links to the page link `just sources-cite` prints, `[22](https://pub.switch.box/<citekey>#p24)`.
+- **The document's name links to its short link, `https://pub.switch.box/<citekey>`, only when there is no pinpoint**: a whole exhibit, or a data response without a page.
 
-> [Karas Rebuttal](https://pub.switch.box/karas_Docket9888Prepared_2026) at 22:6–8.
+> Rebuttal Testimony of Jennifer A. Karas on behalf of Baltimore Gas and Electric Company ("Karas Rebuttal"), at [22:1–2](https://pub.switch.box/karas_Docket9888Prepared_2026#p24/a2838702) (Oct. 16, 2026).
+
+> Karas Rebuttal at [22:6–8](https://pub.switch.box/karas_Docket9888Prepared_2026#p24/a2838703).
 
 > [BGE Response to CCAN DR 1-8](https://pub.switch.box/bge_Docket9888Response_2026) (BGE "does not track customers by known heat source").
 
-- Short links redirect to the whole document, so they cannot carry the page; the pinpoint does that.
-- Link later citations and `_Id._` too, so a reader can open the source from any footnote.
+- Link later citations and `_Id._ at 41` too, so a reader can open the source from any footnote.
+- When `sources-highlight` refuses (a source not on DocumentCloud, a passage across a page break, a quote it can't match), link the pinpoint to the page link `sources-cite` prints, or the name to the short link if the source is not on DocumentCloud, and tell the user the passage is not highlighted.
 - A source with no short link has no public copy yet. Ingest it first (the `ingest-source` skill) rather than linking to a filing portal or a private file; if that has to wait, mark the footnote for the user.
 - A source's own URL (a statute on the legislature's site, a web page) is fine when the source is not in the library.
 

@@ -2,7 +2,7 @@
 source_file: Meek - R2202 Residential Appliance Saturation Survey (RASS) – Detailed Tables.pdf
 citekey: nmr_R2202ResidentialAppliance_2025a
 zotero_item: "9AA3T2JN"
-public_url: https://drive.google.com/file/d/1YAJAtlwzmEpRkauDp-G0MYU8asZUtw__/view
+public_url: https://www.documentcloud.org/documents/28990592-r2202-residential-appliance-saturation-survey-rass-detailed-tables/
 short_url: https://pub.switch.box/nmr_R2202ResidentialAppliance_2025a
 source_url: https://www.energizect.com/sites/default/files/documents/2025-09-17_Final%20Report%20Tables_R2202_Res_OTH_ESP_NMR.pdf
 md5: "585bc223c6445206e952edf4be4a568c"

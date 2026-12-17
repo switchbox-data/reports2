@@ -2,7 +2,7 @@
 source_file: Switchbox-Recommendations-for-Eversource-HP-Rates.pdf
 citekey: switchbox_SwitchboxRecommendationsEversource_2026
 zotero_item: "C6UNI4FC"
-public_url: https://drive.google.com/file/d/1S_J6qOiyq8blLwtIP0acn9dQG0qAplkz/view
+public_url: https://www.documentcloud.org/documents/28990658-switchbox-recommendations-for-eversource-heat-pump-rate/
 short_url: https://pub.switch.box/switchbox_SwitchboxRecommendationsEversource_2026
 md5: "51736ccf45cde6d16af220aa846f81f9"
 validated: 2026-10-29

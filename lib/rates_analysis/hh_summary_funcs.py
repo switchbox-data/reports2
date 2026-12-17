@@ -70,7 +70,7 @@ HH_SUMMARY_COLS = list(dict.fromkeys([*MASTER_BILLS_ATTR_COLS, *COOLING_COLS, *I
 
 # Bottom-to-top stacking order for a stacked bar of cooling coverage: plotnine's
 # geom_col (stacked) draws the *first* Enum level on top and the *last* at the
-# bottom (see reports2/AGENTS.md's plotnine pitfalls), so listing "100% Conditioned"
+# bottom (see .claude/skills/chart-review/plotting-code.md), so listing "100% Conditioned"
 # first puts full coverage at the top of the bar and "None" at the bottom.
 COOLING_COVERAGE_ORDER = [
     "100% Conditioned",

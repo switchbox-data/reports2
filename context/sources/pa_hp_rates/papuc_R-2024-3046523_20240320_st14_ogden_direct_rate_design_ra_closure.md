@@ -2,7 +2,7 @@
 source_file: papuc_R-2024-3046523_20240320_dlc_st14_ogden_direct_rate_design_ra_closure.pdf
 citekey: ogden_DocketR20243046523Direct_2024
 zotero_item: "J659DW46"
-public_url: https://drive.google.com/file/d/1HmMfLkiAJIIra8YPzO5OK8ADszbzox48/view
+public_url: https://www.documentcloud.org/documents/28990606-docket-r-2024-3046523-direct-testimony-of-david-b-ogden-duquesne-light-statement-no-14/
 short_url: https://pub.switch.box/ogden_DocketR20243046523Direct_2024
 docket: R-2024-3046523
 utility: Duquesne Light

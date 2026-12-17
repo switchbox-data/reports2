@@ -2,7 +2,7 @@
 source_file: nstar_mdpu_48A_tsca.pdf
 citekey: nstarelectric_TransmissionServiceCost_2025
 zotero_item: "MINKEHV2"
-public_url: https://drive.google.com/file/d/1drlJNDnTfb7FB5QjB7SpvyxessZuKNTy/view
+public_url: https://www.documentcloud.org/documents/28990603-transmission-service-cost-adjustment-mdpu-no-48a/
 short_url: https://pub.switch.box/nstarelectric_TransmissionServiceCost_2025
 source_url: https://www.eversource.com/Content/docs/default-source/rates-tariffs/48.pdf
 md5: "b697cbfce3e3e7e0acb4d412b939892d"

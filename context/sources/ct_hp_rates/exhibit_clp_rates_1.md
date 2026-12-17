@@ -2,7 +2,7 @@
 source_file: "Eversource - 2026 - Docket 26-05-10 Exhibit CLP-RATES-1.pdf"
 citekey: clp_Docket260510Exhibit_2026f
 zotero_item: "YE6YP88Y"
-public_url: https://drive.google.com/file/d/1soCUJQ3BR6CFm2U9N7jyz_vqGLm4rF69/view
+public_url: https://www.documentcloud.org/documents/28990464-docket-26-05-10-exhibit-clp-rates-1/
 short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026f
 md5: "2963020803f35b81890fdb5d8cf308cb"
 validated: 2026-11-16

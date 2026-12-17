@@ -28,6 +28,7 @@ from lib.sources import (
     extra,
     frontmatter,
     indexes,
+    labels,
     metadata,
     projects,
     shortlinks,
@@ -39,8 +40,12 @@ from lib.sources import (
 CAPTURE_TITLE = "Web capture (PDF)"
 DOCUMENTCLOUD_TITLE = "Public copy (DocumentCloud)"
 DRIVE_TITLE = "Public copy (Google Drive)"
-WAYBACK_TITLE = "Wayback Machine capture"
-ORIGINAL_TITLE = "Original source"
+PAGE_TEXT_SUFFIXES = (".md", ".txt", ".html", ".htm")  # a web card's --path-source: the page as read in a browser
+PAGE_TEXT_NOTE = (
+    "_Extractor note (not source text): our server could not capture this page (the site blocks it or shows a bot"
+    " check), so this text was read from the live page in a browser on {date}. There is no capture of the page in"
+    " Zotero._"
+)
 
 SAME_TITLE = 90  # similarity (0-100) of titles that identifies a rerun of the same card
 
@@ -157,6 +162,11 @@ class Ingest:
         self.item_key: str | None = None
         self.md5: str | None = None
         self.capture: webpage.Capture | None = None
+        self.page_text: Path | None = None
+        if meta.is_web_page and self.source is not None and self.source.suffix.lower() in PAGE_TEXT_SUFFIXES:
+            # The page's text, read in the user's browser because the site blocks our capture: it becomes the
+            # extract, and nothing is captured or attached.
+            self.page_text, self.source = self.source, None
         self._local: Path | None = self.source
         self._dc_id: int | None = None
         self.raw_file: str | None = None
@@ -211,7 +221,9 @@ class Ingest:
         known = zotero.project_collections()
         for p in self.meta.projects:
             if p not in known and not self.meta.new_project:
-                problems.append(f"no Reports subcollection {p!r}; set new_project: true to create it")
+                problems.append(
+                    f"no project subcollection {p!r} under Reports or Memos; set new_project: true to create it"
+                )
         src = self.source
         if src and self.meta.is_workbook and workbook.needs_decision(src, self.meta.workbook_in_repo):
             problems.append("workbook is over the 600 KB repo limit: set workbook_in_repo to true or false")
@@ -253,6 +265,8 @@ class Ingest:
         if self.source:
             self.md5 = zotero.file_md5(self.source)
             return DONE, f"md5 {self.md5}"
+        if self.page_text is not None:
+            return SKIPPED, f"web page: its text is supplied in {self.page_text.name}"
         if self.meta.is_web_page:
             return SKIPPED, "web page: captured after the item exists"
         return SKIPPED, "no local file; using the Zotero attachment"
@@ -289,10 +303,21 @@ class Ingest:
 
     def capture_page(self) -> tuple[str, str]:
         assert self.item_key
+        if self.page_text is not None:
+            return SKIPPED, f"page text supplied ({self.page_text.name}); no capture"
         if any(c["data"].get("title") == CAPTURE_TITLE for c in zotero.stored_attachments(self.item_key)):
             return ALREADY, "capture already attached"
         assert self.meta.source_url
-        self.capture = webpage.capture(self.meta.source_url, self.scratch / self.meta.citekey, self.meta.citekey)
+        capture = webpage.capture(self.meta.source_url, self.scratch / self.meta.citekey, self.meta.citekey)
+        reason = webpage.blocked_reason(capture.html_path.read_text(encoding="utf-8", errors="replace"))
+        if reason and not self.force:
+            raise IngestError(
+                f"the capture of {self.meta.source_url} is not the page: {reason}. Nothing was attached. Read the"
+                " page in the user's Chrome (.claude/skills/discover-sources/browser-handoff.md, which says how to ask"
+                " them to connect it), save its text, and rerun with --path-source <text.md> (or --force to keep this"
+                " capture)"
+            )
+        self.capture = capture
         self._local = self.capture.pdf_path
         self.md5 = self.capture.pdf_md5
         return DONE, f"captured {self.capture.final_url}"
@@ -305,7 +330,7 @@ class Ingest:
             zotero.attach_file(self.item_key, self._local, title=title)
             parts.append("file")
         if self.meta.source_url:
-            zotero.attach_link(self.item_key, self.meta.source_url, ORIGINAL_TITLE)
+            zotero.attach_link(self.item_key, self.meta.source_url, labels.original_title(self.meta.source_url))
             parts.append("original-source link")
         return (DONE, " + ".join(parts)) if parts else (SKIPPED, "nothing to attach")
 
@@ -313,7 +338,7 @@ class Ingest:
         meta = self.meta
         if not meta.should_upload_documentcloud:
             if meta.needs_pdf_copy:
-                return SKIPPED, "PDFs are hosted on Google Drive for now"
+                return SKIPPED, "PDFs are hosted on Google Drive (SOURCES_PDF_HOST=gdrive)"
             return SKIPPED, "not uploaded (DOI, web page, or card says no)"
         assert self.item_key
         known = extra.get(self._item_extra(), zotero.DOCUMENTCLOUD_ID)
@@ -331,10 +356,19 @@ class Ingest:
     def _upload_dc(self) -> int:
         assert self.item_key
         meta = self.meta
-        project = meta.projects[0] if meta.projects else None
+        project = projects.root(meta.projects[0]) if meta.projects else None
         path = self.local_file()
         author = ", ".join(c.name or f"{c.first_name} {c.last_name}" for c in meta.creators)
-        dc_id = documentcloud.start_upload(path, meta.title, author, meta.title, project, meta.citekey)
+        dc_id = documentcloud.start_upload(
+            path,
+            meta.title,
+            author,
+            "",
+            project,
+            meta.citekey,
+            source_url=meta.source_url,
+            wayback_url=meta.wayback_url,
+        )
         zotero.set_extra_fields(self.item_key, {zotero.DOCUMENTCLOUD_ID: str(dc_id)})
         return dc_id
 
@@ -360,7 +394,7 @@ class Ingest:
         known = extra.get(self._item_extra(), zotero.DRIVE_ID)
         path = self.local_file()
         md5 = self.md5 or zotero.file_md5(path)
-        project = meta.projects[0]
+        project = projects.root(meta.projects[0])
         result = _public_drive_copy(path, project, meta.citekey, md5, file_id=known)
         if known != result.id:
             zotero.set_extra_fields(self.item_key, {zotero.DRIVE_ID: result.id})
@@ -369,9 +403,16 @@ class Ingest:
         return (ALREADY if known else DONE), result.url
 
     def wayback(self) -> tuple[str, str]:
+        """Snapshot the original URL: a web page's public copy, or a PDF's record of where it came from.
+
+        For a PDF the snapshot is a bonus (DocumentCloud holds the copy readers reach), so a failed save is a note,
+        not a failure: PDFs served by scripts or behind download pages often cannot be captured.
+        """
         meta = self.meta
         if not meta.is_web_page:
-            return SKIPPED, "not a web page"
+            if not (meta.needs_pdf_copy and meta.source_url):
+                return SKIPPED, "not a web page or a PDF with a source URL"
+            return self._wayback_pdf()
         assert self.item_key and meta.source_url
         if not meta.wants_wayback:
             self.report.notes.append(
@@ -391,7 +432,24 @@ class Ingest:
         if not result.ok or not result.url:
             raise IngestError(f"Wayback save failed: {result.message}")
         zotero.set_extra_fields(self.item_key, {zotero.WAYBACK_URL: result.url})
-        zotero.attach_link(self.item_key, result.url, WAYBACK_TITLE)
+        zotero.attach_link(self.item_key, result.url, labels.backup_title(result.url))
+        meta.wayback_url = result.url
+        return DONE, result.url
+
+    def _wayback_pdf(self) -> tuple[str, str]:
+        meta = self.meta
+        assert self.item_key and meta.source_url
+        known = extra.get(self._item_extra(), zotero.WAYBACK_URL)
+        if known:
+            meta.wayback_url = known
+            return ALREADY, known
+        result = webpage.wayback_save(meta.source_url)
+        if not result.ok or not result.url:
+            reason = "the site blocks it" if result.blocked else result.message
+            self.report.notes.append(f"no Wayback snapshot of the PDF's source URL {meta.source_url}: {reason}")
+            return SKIPPED, "Wayback could not capture the source URL"
+        zotero.set_extra_fields(self.item_key, {zotero.WAYBACK_URL: result.url})
+        zotero.attach_link(self.item_key, result.url, labels.backup_title(result.url))
         meta.wayback_url = result.url
         return DONE, result.url
 
@@ -433,6 +491,12 @@ class Ingest:
         if meta.is_workbook:
             return self._workbook_stub(path, ids)
         if not path.exists():
+            if self.page_text is not None:
+                raw = self.page_text.read_text(encoding="utf-8", errors="replace")
+                body = webpage.html_to_markdown(raw) if self.page_text.suffix.lower() in (".html", ".htm") else raw
+                note = PAGE_TEXT_NOTE.format(date=zotero.today())
+                frontmatter.write(path, ids, f"# {meta.title}\n\n{note}\n\n{body.strip()}\n")
+                return DONE, f"wrote {path.name} from the supplied page text"
             if meta.is_web_page and self.capture is not None:
                 body = webpage.html_to_markdown(self.capture.html_path.read_text(encoding="utf-8", errors="replace"))
                 frontmatter.write(path, ids, f"# {meta.title}\n\n{body}\n")
@@ -503,6 +567,7 @@ class Ingest:
         report.zotero_web, report.zotero_desktop = zotero.web_link(item), zotero.desktop_link(self.item_key)
         if self.meta.is_web_page and not self._step("capture", self.capture_page):
             return report
+        self._step("wayback", self.wayback)  # first, so a PDF's DocumentCloud upload can record the snapshot
         started = self._step(
             "documentcloud_start", self.documentcloud_start
         )  # Zotero uploads while DocumentCloud processes
@@ -510,7 +575,6 @@ class Ingest:
         if started:
             self._step("documentcloud", self.documentcloud_ready)
         self._step("drive", self.drive)
-        self._step("wayback", self.wayback)
         self._step("short_link", self.short_link)
         self._step("front_matter", self.front_matter)
         self._step("index", self.index_rows)

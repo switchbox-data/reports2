@@ -14,13 +14,15 @@ Safety, in the same spirit as uploads:
   times (default 1), so a phrase that appears in five places is never changed by accident.
 - **``dry_run=True`` changes nothing** and returns what would change, with context.
 
-Text only: inserted and replacement text is plain (it takes the formatting around it). For formatting changes,
-regenerate the Doc.
+Text only: inserted and replacement text is plain (it takes the formatting around it). The one formatting change is
+``house-style`` (:func:`lib.data.house_style.apply_house_style`), which brings the whole Doc into Switchbox house
+style without touching its text.
 
     uv run python -m lib.data.gdoc outline <doc url or id>
     uv run python -m lib.data.gdoc replace <doc> "old text" "new text" [--expect N] [--dry-run]
     uv run python -m lib.data.gdoc insert-after-heading <doc> "Heading text" "New paragraph" [--dry-run]
     uv run python -m lib.data.gdoc comments <doc>
+    uv run python -m lib.data.gdoc house-style <doc> [--dry-run]   # see lib.data.house_style
 """
 
 from __future__ import annotations
@@ -297,7 +299,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     com.add_argument("doc")
     com.add_argument("--open-only", action="store_true")
 
-    for p in (rep, ins):
+    sty = sub.add_parser("house-style", help="bring the Doc into Switchbox house style (formatting only)")
+    sty.add_argument("doc")
+
+    for p in (rep, ins, sty):
         p.add_argument("--dry-run", action="store_true", help="show what would change and change nothing")
     for p in (out, rep, ins, com):
         p.add_argument("--json", action="store_true")
@@ -319,6 +324,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             _print_result(result, args.json)
         elif args.command == "insert-after-heading":
             _print_result(insert_after_heading(args.doc, args.heading, args.text, dry_run=args.dry_run), args.json)
+        elif args.command == "house-style":
+            from lib.data import house_style
+
+            house_style._print_style_result(house_style.apply_house_style(args.doc, dry_run=args.dry_run))
         else:
             threads = comments(args.doc, include_resolved=not args.open_only)
             if args.json:

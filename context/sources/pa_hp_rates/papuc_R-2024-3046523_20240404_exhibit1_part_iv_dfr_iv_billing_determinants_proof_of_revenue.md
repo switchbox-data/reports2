@@ -2,7 +2,7 @@
 source_file: papuc_R-2024-3046523_20240404_dlc_exhibit1_part_iv_dfr_iv_billing_determinants_proof_of_revenue.pdf
 citekey: dlc_DocketR20243046523Exhibit_2024
 zotero_item: "R9EZBGI9"
-public_url: https://drive.google.com/file/d/1319Oknh74QgAQOY6wZnklRMfEQWPirOb/view
+public_url: https://www.documentcloud.org/documents/28990493-docket-r-2024-3046523-exhibit-1-part-iv-dfr-iv-rate-effects-bill-frequency-distributions-and-proof-of-revenue/
 short_url: https://pub.switch.box/dlc_DocketR20243046523Exhibit_2024
 docket: R-2024-3046523
 utility: Duquesne Light

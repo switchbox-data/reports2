@@ -42,6 +42,7 @@ everything below.
 | **Write cells or formulas** into a Google Sheet                            | the Sheets helpers               | `lib/data/gsheets.py`: `write_values_with_formulas`, `write_dataframe_with_formulas`, `xlsx_to_gsheet`, `apply_sheet_formatting` |
 | **Fix a phrase or number** in an existing Doc people are working in        | targeted edit, revision-checked  | `gdoc.replace_text(ref, old, new, expect=1)` / `just doc-edit replace <doc> "old" "new"`                                         |
 | **Add a paragraph** under a heading in an existing Doc                     | targeted edit                    | `gdoc.insert_after_heading(ref, "Heading", "text")` / `just doc-edit insert-after-heading <doc> "Heading" "text"`                |
+| Make a Doc or Word file match **house style** (fonts, tables, captions)    | the `doc-style` skill            | `house_style.apply_house_style(ref)` / `just doc-style <doc> [--dry-run]`; `just doc-style-docx in.docx out.docx`                |
 | See a Doc's **headings** (to pick an exact one)                            | outline                          | `gdoc.outline(ref)` / `just doc-edit outline <doc>`                                                                              |
 | Read a Doc's **comments** (with quoted text and replies)                   | list threads                     | `gdoc.comments(ref)` / `just doc-edit comments <doc> [--open-only]`                                                              |
 | Excel workpaper of testimony numbers, formulas intact                      | the calculation-workbook skill   | it calls `upload_file`                                                                                                           |
@@ -85,9 +86,10 @@ everything below.
   Google. The Drive name is the file stem (no extension). Conversion is never automatic. A converted Doc is not
   identical to the `.docx` (styles and headers can shift), so keep the `.docx` in `filing/` as the record.
 - **New Doc from the conversation.** Write the content as clean Markdown (headings, lists, tables, `[^1]` footnotes) to a
-  scratch file, then `create_doc`. It uses Quarto's bundled pandoc to make a `.docx` and converts it. Pass
-  `--reference-doc styled.docx` to apply a house style. Write for the audience the user names, and put the audience line
-  in your chat reply, not in the Doc.
+  scratch file, then `create_doc`. It uses Quarto's bundled pandoc to make a `.docx` and converts it, in **Switchbox
+  house style** by default (template fonts, house tables, numbered `##### Table 1:` titles, Source lines): follow the
+  Markdown conventions in the `doc-style` skill. `--no-house-style` gives plain pandoc styles; `--reference-doc` swaps
+  the Word styles. Write for the audience the user names, and put the audience line in your chat reply, not in the Doc.
 - **Regenerating a report's Doc** (the common case): re-render the `.docx` (e.g. `just interrogatories-split`), then
   `just drive-upload <folder> <file> --convert doc --update`, but only after the dry run and the user's go-ahead,
   because it replaces the contents of a Doc people may have touched.

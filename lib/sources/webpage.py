@@ -126,6 +126,31 @@ def html_to_markdown(html: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
 
 
+_BOT_CHECK = re.compile(
+    r"verification successful|waiting for \S+ to respond|just a moment\.\.\.|checking (if the site connection is secure"
+    r"|your browser)|enable javascript and cookies to continue|attention required|are you a robot|press (&|and) hold"
+    r"|verify you are (a )?human|access denied",
+    re.I,
+)
+MIN_WORDS = 40  # a captured article shorter than this is almost always a bot check or an empty script shell
+MAX_BOT_CHECK_WORDS = 300  # interstitials are short; a longer page that mentions the phrases is a real page
+
+
+def blocked_reason(html: str) -> str | None:
+    """Why a captured page looks like a bot check or an empty shell rather than the page itself, or ``None``.
+
+    Sites that block servers often answer a headless browser with HTTP 200 and an interstitial ("Verification
+    successful. Waiting for ... to respond") or a page whose main content never renders.
+    """
+    text = html_to_markdown(html)
+    words = len(re.findall(r"[A-Za-z]{2,}", text))
+    if words < MAX_BOT_CHECK_WORDS and (m := _BOT_CHECK.search(text)):  # an article may quote the phrases
+        return f"it shows a bot check ({m.group(0)!r})"
+    if words < MIN_WORDS:
+        return f"its main content is only {words} words"
+    return None
+
+
 # --- Wayback Machine ---------------------------------------------------------------------------
 
 
@@ -137,6 +162,17 @@ class WaybackResult:
     url: str | None  # https://web.archive.org/web/<timestamp>/<original>
     blocked: bool
     message: str
+
+
+# Sites we never ask Save Page Now to capture. Connecticut PURA blocks the Internet Archive (it answers 503) and the
+# user has decided against capturing it; see .claude/skills/ctpura-documents/SKILL.md.
+NO_CAPTURE_HOSTS = ("pura.ct.gov", "dpuc.state.ct.us")
+
+
+def no_capture(url: str) -> bool:
+    """True when ``url`` is on a site we never send to Save Page Now (the host or any subdomain)."""
+    host = (urlsplit(url).hostname or "").lower()
+    return any(host == h or host.endswith("." + h) for h in NO_CAPTURE_HOSTS)
 
 
 def _spn_headers() -> dict[str, str]:
@@ -207,6 +243,8 @@ def wayback_save(
     block, and keeps the snapshot in ``url`` for reference. Polling faster than ~10 s risks archive.org's per-IP rate
     limit, which shows up as refused connections for several minutes.
     """
+    if no_capture(url):
+        return WaybackResult(False, None, True, "not sent to Save Page Now: we don't capture this site")
     http = session or requests
     headers = _spn_headers()
     try:

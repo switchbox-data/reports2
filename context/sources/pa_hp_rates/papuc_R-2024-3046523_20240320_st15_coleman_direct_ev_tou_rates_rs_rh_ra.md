@@ -2,7 +2,7 @@
 source_file: papuc_R-2024-3046523_20240320_dlc_st15_coleman_direct_ev_tou_rates_rs_rh_ra.pdf
 citekey: coleman_DocketR20243046523Direct_2024
 zotero_item: "DFCX3WIH"
-public_url: https://drive.google.com/file/d/1Uc9HKUB_xFtd63ZWfQcBy0GrrKo4KiPG/view
+public_url: https://www.documentcloud.org/documents/28990481-docket-r-2024-3046523-direct-testimony-of-david-coleman-duquesne-light-statement-no-15/
 short_url: https://pub.switch.box/coleman_DocketR20243046523Direct_2024
 docket: R-2024-3046523
 utility: Duquesne Light

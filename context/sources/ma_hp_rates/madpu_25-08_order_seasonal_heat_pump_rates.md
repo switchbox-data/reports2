@@ -2,7 +2,7 @@
 source_file: DPU - 2026 - Docket 25-08 Order on Seasonal Heat Pump Rates.pdf
 citekey: madpu_Docket2508Order_2026
 zotero_item: "5YMV5THK"
-public_url: https://drive.google.com/file/d/1n5KCZ9jhtx8WxtZ6YO8yyMgXn5w5X00h/view
+public_url: https://www.documentcloud.org/documents/28990552-docket-25-08-order-on-seasonal-heat-pump-rates/
 short_url: https://pub.switch.box/madpu_Docket2508Order_2026
 md5: "729955dca183b785318fe49da7ec08e8"
 validated: 2026-11-15

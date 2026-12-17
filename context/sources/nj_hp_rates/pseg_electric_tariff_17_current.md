@@ -2,7 +2,7 @@
 source_file: pseg_electric_tariff_17_current.pdf
 citekey: pseg_ElectricTariffBPUNJ_2026
 zotero_item: "CKQV2UNE"
-public_url: https://drive.google.com/file/d/1w5aSZPAFOevaJx6lXCPXz5SYMLIPNwI0/view
+public_url: https://www.documentcloud.org/documents/28990627-electric-tariff-bpunj-no-17-ecip-zec-effective-february-1-2026/
 short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2026
 source_url: https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-ecip-zec-effective-20260201.ashx
 md5: "46083fc896418372e452d1b0f63fc8b5"

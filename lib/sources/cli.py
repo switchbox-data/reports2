@@ -2,15 +2,20 @@
 
 Read-only (never write to Zotero or any public host):
 
-    zotero-verify, sync-bib [--checks warn|strict] [--force], check-citekeys,
+    zotero-verify, sync-bib [--checks warn|strict] [--force] (also refreshes reports/documentcloud_links.json),
+    check-citekeys,
     pending [--brief], status, dedupe, org, person, doctor (read-only checks), fetch, projects, key,
     check-card, find-doi, draft-cards, convert-frontmatter (dry run unless --apply),
     backfill-links (dry run unless --apply), backfill-catalog (dry run unless --apply),
-    page-skeleton, check-pages, cite
+    rehost-pdfs (dry run unless --apply), relabel-provenance (dry run unless --apply), set-original (dry run unless --apply),
+    page-skeleton, check-pages, cite (also prints the page link for a DocumentCloud source)
 
 Writing (after the person approves the details card):
 
+    highlight PATH_MD|CITEKEY (--lines PAGE:L1-L2 | --quote TEXT) [--title T] [--dry-run]
+        (creates a public DocumentCloud note on the cited passage unless one is already there)
     ingest CARD... [--zotero-item KEY] [--extract] [--no-publish]
+    republish-404 (pushes pub's 404.html after a change to its template in shortlinks.py)
 
 ``ingest`` prints one JSON object per document, so an agent formats the report instead of reconstructing links.
 """
@@ -25,12 +30,11 @@ from pathlib import Path
 
 import yaml
 
-from lib.sources import bib, checks, citations, env, extra, zotero
+from lib.sources import bib, checks, citations, env, extra, frontmatter, highlight, page_links, pagelines, zotero
 
 REPO_ROOT = env.REPO_ROOT
 DEFAULT_REFERENCES = env.REFERENCES_YAML
 REPORTS_DIR = env.REPORTS_DIR
-COLLECTION = "Reports"
 
 
 def _bibliography_ids(path: Path) -> set[str]:
@@ -49,18 +53,20 @@ def _cited_keys(reports_dir: Path) -> dict[str, list[citations.Citation]]:
 
 
 def cmd_zotero_verify(_: argparse.Namespace) -> int:
-    """Read-only checks of the API key, the Reports tree and the data shapes code relies on."""
+    """Read-only checks of the API key, the Reports and Memos trees and the data shapes code relies on."""
     z = zotero.client()
     access = z.key_info().get("access", {})
     group_access = access.get("groups", {})
     print("Key access (groups):", group_access or "none")
     cols = zotero.collections()
-    tree = zotero.collection_tree(COLLECTION, cols)
+    tree = zotero.bibliography_tree(cols)
     top = sorted(c["data"]["name"] for c in cols if not c["data"]["parentCollection"])
     print(f"Library version {zotero.library_version()}; {len(cols)} collections; top level: {', '.join(top)}")
     items = zotero.items_in_collections(tree)
     bibl = zotero.bibliographic(items)
-    print(f"{COLLECTION} (recursive): {len(tree)} collections, {len(items)} top-level items, {len(bibl)} bibliographic")
+    print(
+        "Reports and Memos (recursive): {len(tree)} collections, {len(items)} top-level items, {len(bibl)} bibliographic"
+    )
     print("  item types:", dict(Counter(i["data"]["itemType"] for i in bibl).most_common()))
     shapes = Counter("name" if "name" in c else "firstName/lastName" for i in bibl for c in i["data"]["creators"])
     print("  creator shapes:", dict(shapes))
@@ -82,13 +88,14 @@ def cmd_zotero_verify(_: argparse.Namespace) -> int:
 
 
 def cmd_sync_bib(args: argparse.Namespace) -> int:
-    """Regenerate references.yaml from Zotero."""
+    """Regenerate references.yaml from Zotero, and the DocumentCloud snapshot beside it from pub."""
     path = Path(args.path_output)
+    print(page_links.refresh_snapshot(path.parent / page_links.SNAPSHOT.name))
     version = zotero.library_version()
     if not args.force and bib.header_version(path) == version:
         print(f"{path} is up to date with library version {version}.")
         return 0
-    items = zotero.items_in_collections(zotero.collection_tree(COLLECTION))
+    items = zotero.items_in_collections(zotero.bibliography_tree())
     result = bib.build_references(items)
     data_by_key = {bib.pinned_key(i["data"]): i["data"] for i in zotero.bibliographic(items)}
     findings = checks.run_checks(
@@ -103,7 +110,8 @@ def cmd_sync_bib(args: argparse.Namespace) -> int:
         print(f"strict: {len(errors)} errors; not writing {path}. Fix the items in Zotero and rerun.")
         return 1
     new_ids = {r["id"] for r in result.records}
-    dropped = sorted(k for k in _cited_keys(REPORTS_DIR) if k in _bibliography_ids(path) and k not in new_ids)
+    cited = {**_cited_keys(REPORTS_DIR), **(_cited_keys(env.MEMOS_DIR) if env.MEMOS_DIR.is_dir() else {})}
+    dropped = sorted(k for k in cited if k in _bibliography_ids(path) and k not in new_ids)
     if dropped and not args.force:
         print(f"Not writing {path}: {len(dropped)} cited keys would disappear: {', '.join(dropped[:10])}")
         print("Pin their keys in Zotero (or pass --force).")
@@ -223,7 +231,6 @@ def cmd_key(args: argparse.Namespace) -> int:
 
 def cmd_fetch(args: argparse.Namespace) -> int:
     """Download a source's original file from Zotero next to its extract; print the path."""
-    from lib.sources import frontmatter
 
     item_key = zotero.pinned_keys().get(args.citekey)
     if item_key is None:
@@ -251,6 +258,39 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_pull_download(args: argparse.Namespace) -> int:
+    """Move a file Claude in Chrome downloaded into Drive's sources_inbox to a local folder; print the path."""
+    from lib.sources import browser_inbox
+
+    try:
+        path = browser_inbox.pull(args.name, args.path_dest_dir, timeout=args.timeout, keep=args.keep)
+    except browser_inbox.NotArrived as err:
+        print(err, file=sys.stderr)
+        return 2
+    print(path.resolve())
+    return 0
+
+
+def cmd_viewer_route(args: argparse.Namespace) -> int:
+    """Send Positron Viewer traffic from the laptop or through this server (see lib/sources/viewer_fetch.py)."""
+    from lib.sources import viewer_fetch
+
+    try:
+        print(viewer_fetch.set_route(args.route))
+    except (viewer_fetch.NotRemote, ValueError) as err:
+        print(err, file=sys.stderr)
+        return 2
+    return 0
+
+
+def cmd_viewer_receive(args: argparse.Namespace) -> int:
+    """Receive files the Positron Viewer posts to localhost; print one JSON line per file."""
+    from lib.sources import viewer_fetch
+
+    viewer_fetch.serve(Path(args.path_dest_dir), port=args.port, idle_timeout=args.idle_timeout)
+    return 0
+
+
 def _git_ignored(path: Path) -> bool:
     """Whether git ignores ``path``; a fetched original must never become committable by accident."""
     import subprocess
@@ -275,7 +315,7 @@ def cmd_pending(args: argparse.Namespace) -> int:
             line = f"{len(items)} source(s) in Zotero waiting for ingest: {shown}{more}"
             if args.hook:
                 note = f"{line}. Open your first reply with a one-line list of these and offer to process them with the ingest-source skill."
-                print(json.dumps({"additional_context": note}))
+                print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": note}}))
             else:
                 print(line)
         return 0
@@ -365,7 +405,7 @@ def cmd_doctor(_: argparse.Namespace) -> int:
 
 
 def cmd_projects(_: argparse.Namespace) -> int:
-    """Projects (report folders, Zotero subcollections and source folders), and where each exists."""
+    """Projects (report folders or memos, Zotero subcollections and source folders), and where each exists."""
     from lib.sources import projects
 
     try:
@@ -376,7 +416,7 @@ def cmd_projects(_: argparse.Namespace) -> int:
         where = ", ".join(
             label
             for label, present in (
-                ("report", p.report_folder),
+                ("memo" if p.memo else "report", p.report_folder),
                 ("zotero", p.zotero_collection),
                 ("sources", p.source_folder),
             )
@@ -435,6 +475,66 @@ def cmd_backfill_links(args: argparse.Namespace) -> int:
     return 1 if failures else 0
 
 
+def cmd_rehost_pdfs(args: argparse.Namespace) -> int:
+    """Move PDFs hosted on Drive to DocumentCloud. Dry run unless ``--apply``."""
+    from lib.sources import rehost
+
+    selection, results = rehost.run(
+        apply=args.apply,
+        limit=args.limit,
+        batch_size=args.batch_size,
+        pause_seconds=args.sleep,
+        citekeys=args.citekey,
+    )
+    print(rehost.report(selection, show_all=not args.apply))
+    if not args.apply:
+        print("\nDry run: nothing was written (pass --apply; --limit N moves only the first N).")
+        return 0
+    failed = [r for r in results if not r.ok]
+    print(f"\n{len(results) - len(failed)} moved, {len(failed)} failed (log: {rehost.log_path()})")
+    for r in failed:
+        print(f"FAILED: {r.citekey}: {r.error}")
+    return 1 if failed else 0
+
+
+def cmd_relabel_provenance(args: argparse.Namespace) -> int:
+    """Rename old provenance link titles and rewrite old DocumentCloud descriptions. Dry run unless ``--apply``."""
+    from lib.sources import relabel
+
+    plan = relabel.build_plan(citekeys=args.citekey)
+    print(relabel.report(plan, limit=args.limit))
+    if not args.apply:
+        print("\nDry run: nothing was written (pass --apply; --limit N writes only the first N citation keys).")
+        return 0
+    failures = relabel.apply(plan, limit=args.limit)
+    print(f"\nDone (log: {relabel.log_path()}); {len(failures)} failed.")
+    for f in failures:
+        print(f"FAILED: {f}")
+    return 1 if failures else 0
+
+
+def cmd_set_original(args: argparse.Namespace) -> int:
+    """Record an original URL found after ingest. Dry run unless ``--apply``."""
+    from lib.sources import set_original
+
+    pairs: list[tuple[str, str]] = []
+    if args.from_json:
+        pairs += [(row["citekey"], row["url"]) for row in json.loads(Path(args.from_json).read_text(encoding="utf-8"))]
+    if args.citekey or args.url:
+        if not (args.citekey and args.url):
+            print("Give both a citation key and a URL, or --from-json FILE.")
+            return 2
+        pairs.append((args.citekey, args.url))
+    if not pairs:
+        print("Give a citation key and a URL, or --from-json FILE.")
+        return 2
+    outcomes = [set_original.set_original(k, u, apply=args.apply) for k, u in pairs]
+    print(set_original.report(outcomes, args.apply))
+    if not args.apply:
+        print("\nDry run: nothing was written (pass --apply).")
+    return 1 if any(not o.ok for o in outcomes) else 0
+
+
 def cmd_backfill_catalog(args: argparse.Namespace) -> int:
     """Context / Contents / Why here in Zotero ``abstract``. Dry run unless ``--apply``."""
     from lib.sources import backfill_catalog
@@ -479,8 +579,6 @@ def cmd_page_skeleton(args: argparse.Namespace) -> int:
 
 def cmd_check_pages(args: argparse.Namespace) -> int:
     """Compare an extract's page markers and line numbers with its PDF."""
-    from lib.sources import frontmatter, pagelines
-
     path_md = Path(args.path_md)
     path_pdf = _extract_pdf(path_md, args.path_pdf)
     if path_pdf is None:
@@ -499,8 +597,6 @@ def cmd_check_pages(args: argparse.Namespace) -> int:
 
 def cmd_cite(args: argparse.Namespace) -> int:
     """Where a quote sits in an extract, by PDF page, printed page and line (or footnote)."""
-    from lib.sources import frontmatter, pagelines
-
     path_md = Path(args.path_md)
     text = path_md.read_text(encoding="utf-8")
     if not pagelines.parse_extract(text).markers:
@@ -508,7 +604,7 @@ def cmd_cite(args: argparse.Namespace) -> int:
         print(
             "This extract has no page markers, so it cannot give a page or line. Repair it first: "
             f"`just fetch-source {key}`, then follow 'Adding markers to an older extract' in "
-            ".cursor/commands/extract-pdf-to-markdown.md, then cite again.",
+            "the extract-pdf skill (.claude/skills/extract-pdf/SKILL.md), then cite again.",
             file=sys.stderr,
         )
         return 2
@@ -517,8 +613,69 @@ def cmd_cite(args: argparse.Namespace) -> int:
         print("quote not found in the extract", file=sys.stderr)
         return 1
     key = frontmatter.read(path_md).get("citekey", "")
+    snapshot = highlight.load_snapshot() if highlight.page_links.SNAPSHOT.exists() else {}
     for h in hits:
         print(f"{key}\t{h}" if key else str(h))
+        if link := highlight.cite_page_link(text, h, key, snapshot):
+            print(f"  page link: {link}")
+    return 0
+
+
+def cmd_highlight(args: argparse.Namespace) -> int:
+    """Box the cited passage on DocumentCloud and print the pinpoint linked to that note."""
+    from lib.sources import documentcloud
+
+    path_md = None
+    key = ""
+    try:
+        path_md = highlight.find_extract(args.path_md)
+        text = path_md.read_text(encoding="utf-8")
+        key = str(frontmatter.parse(text).get("citekey") or "")
+        if not key:
+            raise highlight.Refused("the extract has no citekey in its front matter")
+        if not pagelines.parse_extract(text).markers:
+            raise highlight.Refused("the extract has no page markers; repair it first (extract-pdf skill)")
+        entry = highlight.snapshot_entry(key)
+        if entry is None:
+            raise highlight.Refused(f"{key} is not on DocumentCloud, so there is nothing to highlight")
+        target = (
+            highlight.resolve_lines(text, key, args.lines)
+            if args.lines
+            else highlight.resolve_quote(text, key, args.quote)
+        )
+        result = highlight.highlight(
+            documentcloud.client().documents.get(entry[1]), target, title=args.title, dry_run=args.dry_run
+        )
+    except highlight.Refused as e:
+        print(f"Not highlighted: {e.reason}", file=sys.stderr)
+        if e.page and key and highlight.snapshot_entry(key):
+            print(f"Page link instead: {highlight.plain_page_link(key, e.page, f'PDF p. {e.page}')}", file=sys.stderr)
+        return 1
+    box = json.dumps(result.box.as_kwargs())
+    detail = f"{result.words} words on the page" + (
+        f", {result.match:.0%} of the quote matched" if result.match else ""
+    )
+    if args.dry_run:
+        print(
+            f"dry run: would {'reuse note ' + str(result.note_id) if result.note_id else 'create a note'} at {box} ({detail})"
+        )
+        print(
+            highlight.markdown_link(
+                result.target.label, highlight.note_link(key, result.target.pdf_page, result.note_id)
+            )
+        )
+        return 0
+    print(f"{'created' if result.created else 'reused'} note {result.note_id} at {box} ({detail})", file=sys.stderr)
+    print(result.link)
+    return 0
+
+
+def cmd_republish_404(args: argparse.Namespace) -> int:
+    """Regenerate pub's 404.html from the template in shortlinks.py, then commit and push it."""
+    from lib.sources import shortlinks
+
+    batch = shortlinks.Batch(message="Regenerate 404.html from the template in reports2")
+    print("Pushed the new 404.html to pub." if batch.publish() else "404.html is already up to date.")
     return 0
 
 
@@ -532,6 +689,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--force", action="store_true", help="regenerate even if up to date; allow dropping cited keys")
     p.add_argument("--verbose", action="store_true", help="print every finding")
     p.set_defaults(func=cmd_sync_bib)
+    sub.add_parser("republish-404", help="push pub's 404.html after a template change").set_defaults(
+        func=cmd_republish_404
+    )
     p = sub.add_parser("check-citekeys", help="confirm every cited key exists in references.yaml")
     p.add_argument("--path-references", default=str(DEFAULT_REFERENCES))
     p.add_argument("--path-reports", default=str(REPORTS_DIR))
@@ -539,7 +699,10 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("ingest", help="ingest approved card(s) into Zotero, public hosts, short links and the repo")
     p.add_argument("path_cards", nargs="+", metavar="PATH_CARD")
-    p.add_argument("--path-source", help="the original file (only with a single card)")
+    p.add_argument(
+        "--path-source",
+        help="the original file (only with a single card); for a web page the site blocks, its text read in a browser (.md, .txt or .html)",
+    )
     p.add_argument("--path-source-dir", help="folder searched recursively for each card's source_file")
     p.add_argument(
         "--path-provenance-csv", help="staging PROVENANCE_FOR_ZOTERO.csv: finds each card's original by extract path"
@@ -564,12 +727,28 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("citekey")
     p.add_argument("--path-output-dir")
     p.set_defaults(func=cmd_fetch)
+    p = sub.add_parser("pull-download", help="move a browser download from Drive's sources_inbox to a local folder")
+    p.add_argument("name", help="the file name Chrome saved it under")
+    p.add_argument("path_dest_dir", metavar="PATH_DEST_DIR", help="local folder, e.g. the discover-sources inbox")
+    p.add_argument("--timeout", type=float, default=180, help="seconds to wait for Drive to sync (default 180)")
+    p.add_argument("--keep", action="store_true", help="leave the file in sources_inbox")
+    p.set_defaults(func=cmd_pull_download)
+    p = sub.add_parser("viewer-route", help="Positron Viewer traffic from the laptop, through this server, or default")
+    p.add_argument("route", choices=["laptop", "server", "default"])
+    p.set_defaults(func=cmd_viewer_route)
+    p = sub.add_parser("viewer-receive", help="receive files the Positron Viewer posts to localhost")
+    p.add_argument("path_dest_dir", metavar="PATH_DEST_DIR", help="local folder, e.g. the discover-sources inbox")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--idle-timeout", type=float, default=900, help="stop after this many seconds with no file")
+    p.set_defaults(func=cmd_viewer_receive)
     p = sub.add_parser("pending", help="Zotero items waiting for ingest")
     p.add_argument(
         "--brief", action="store_true", help="one line, silent when nothing is waiting or Zotero is unreachable"
     )
     p.add_argument(
-        "--hook", action="store_true", help="session-start hook output: JSON with additional_context, silent when empty"
+        "--hook",
+        action="store_true",
+        help="Claude Code SessionStart hook output: JSON with additionalContext, silent when empty",
     )
     p.set_defaults(func=cmd_pending)
     p = sub.add_parser("dedupe", help="is this file, URL, DOI or title already in the repo or library?")
@@ -619,6 +798,26 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("backfill-catalog", help="library catalog text in Zotero abstract for Reports items")
     p.add_argument("--apply", action="store_true", help="write to Zotero (default: dry run)")
     p.set_defaults(func=cmd_backfill_catalog)
+    p = sub.add_parser("rehost-pdfs", help="move PDFs hosted on Drive to DocumentCloud and repoint their short links")
+    p.add_argument("--apply", action="store_true", help="upload and repoint (default: dry run)")
+    p.add_argument("--limit", type=int, help="move at most this many documents")
+    p.add_argument("--batch-size", type=int, default=25, help="documents per batch and per short-link push")
+    p.add_argument("--sleep", type=float, default=5.0, help="seconds to pause between uploads")
+    p.add_argument("--citekey", action="append", help="only this citation key (repeatable)")
+    p.set_defaults(func=cmd_rehost_pdfs)
+    p = sub.add_parser(
+        "relabel-provenance", help="reword old 'Original source' / 'Wayback Machine capture' labels and descriptions"
+    )
+    p.add_argument("--apply", action="store_true", help="write to Zotero and DocumentCloud (default: dry run)")
+    p.add_argument("--limit", type=int, help="write at most this many citation keys")
+    p.add_argument("--citekey", action="append", help="only this citation key (repeatable)")
+    p.set_defaults(func=cmd_relabel_provenance)
+    p = sub.add_parser("set-original", help="record an original URL found after ingest (link, Wayback, DocumentCloud)")
+    p.add_argument("citekey", nargs="?")
+    p.add_argument("url", nargs="?")
+    p.add_argument("--from-json", help='a JSON list of {"citekey": ..., "url": ...} objects')
+    p.add_argument("--apply", action="store_true", help="write to Zotero, Wayback and DocumentCloud (default: dry run)")
+    p.set_defaults(func=cmd_set_original)
     p = sub.add_parser("page-skeleton", help="a PDF's text with page markers and line numbers, to extract into")
     p.add_argument("path_pdf", metavar="PATH_PDF")
     p.add_argument("--path-output", help="write here instead of stdout")
@@ -627,6 +826,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("path_md", metavar="PATH_MD")
     p.add_argument("--path-pdf", help="the original PDF (default: the front matter's source_file beside the extract)")
     p.set_defaults(func=cmd_check_pages)
+    p = sub.add_parser("highlight", help="highlight a cited passage on DocumentCloud and print the link")
+    p.add_argument("path_md", metavar="PATH_MD_OR_CITEKEY")
+    what = p.add_mutually_exclusive_group(required=True)
+    what.add_argument("--lines", help="printed page and lines, as sources-cite prints them: 12:12-15")
+    what.add_argument("--quote", help="the quoted words (for text that has no line numbers)")
+    p.add_argument("--title", help="the note's title (default: the pinpoint)")
+    p.add_argument("--dry-run", action="store_true", help="compute and print the box without writing")
+    p.set_defaults(func=cmd_highlight)
     p = sub.add_parser("cite", help="page and line citation of a quote in an extract")
     p.add_argument("path_md", metavar="PATH_MD")
     p.add_argument("quote")

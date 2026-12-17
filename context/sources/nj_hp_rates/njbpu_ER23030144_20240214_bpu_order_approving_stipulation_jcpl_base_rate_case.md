@@ -2,7 +2,7 @@
 source_file: njbpu_ER23030144_20240214_bpu_order_approving_stipulation_jcpl_base_rate_case.pdf
 citekey: njbpu_DocketER23030144Decision_2024
 zotero_item: "PRHWWU3G"
-public_url: https://drive.google.com/file/d/1upGcLpUlzQLQdZrlMMOm3N-ZDIZV8q_I/view
+public_url: https://www.documentcloud.org/documents/28990586-docket-er23030144-decision-and-order-adopting-initial-decision-and-stipulation/
 short_url: https://pub.switch.box/njbpu_DocketER23030144Decision_2024
 docket: ER23030144
 utility: JCP&L

@@ -2,7 +2,7 @@
 source_file: pura_260510_clp_resp_clf_sc_001_020.pdf
 citekey: clp_Docket260510Responses_2026b
 zotero_item: "W4KNZSP7"
-public_url: https://drive.google.com/file/d/1Ax145y6WaVpB2DvxWLCYJfcyH6kOgR_k/view
+public_url: https://www.documentcloud.org/documents/28990474-docket-26-05-10-responses-to-clf-sc-001-to-clf-sc-020/
 short_url: https://pub.switch.box/clp_Docket260510Responses_2026b
 source_url: https://www.dpuc.state.ct.us/dockcurr.nsf/8e6fc37a54110e3e852576190052b64d/f40655e9c161182685258e82004c8412/$FILE/98463002.pdf/CLF-SC%20Set%201_COMBINED.pdf
 md5: "d7e9d7cfd8a8f95c3bc0403e70ac0c37"

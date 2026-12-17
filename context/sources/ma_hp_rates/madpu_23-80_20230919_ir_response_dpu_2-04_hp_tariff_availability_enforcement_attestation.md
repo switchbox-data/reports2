@@ -2,7 +2,7 @@
 source_file: madpu_23-80_20230919_ir_response_dpu_2-04_hp_tariff_availability_enforcement_attestation.pdf
 citekey: fge_Docket2380Response_2023
 zotero_item: "XKS6RSBQ"
-public_url: https://drive.google.com/file/d/1tcZuc-prJI-ysOZdAYYXV8qbnx8vauYa/view
+public_url: https://www.documentcloud.org/documents/28990526-docket-23-80-response-to-dpu-2-04/
 short_url: https://pub.switch.box/fge_Docket2380Response_2023
 docket: 23-80
 utility: Unitil (Fitchburg G&E)

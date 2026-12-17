@@ -2,7 +2,7 @@
 source_file: Exhibit CLP-RATES-3.pdf
 citekey: clp_Docket260510Exhibit_2026h
 zotero_item: "TEXU2NQX"
-public_url: https://drive.google.com/file/d/16NIyN6w2UhdNTqKWisRIBAE1Vqqz7D0N/view
+public_url: https://www.documentcloud.org/documents/28990466-docket-26-05-10-exhibit-clp-rates-3/
 short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026h
 md5: "5ac840d9989c3220f567f90203a1e807"
 validated: 2026-11-16

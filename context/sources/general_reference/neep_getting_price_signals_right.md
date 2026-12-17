@@ -2,7 +2,7 @@
 source_file: getting_the_price_signals_right.pdf
 citekey: neep_GettingPriceSignals_2026
 zotero_item: "ZDHZTNBP"
-public_url: https://drive.google.com/file/d/1CDgGWtPRGpkG4b-uU3v4FMnbpeKdOdHP/view
+public_url: https://www.documentcloud.org/documents/28990583-getting-the-price-signals-right-aligning-rate-design-with-heat-pump-usage/
 short_url: https://pub.switch.box/neep_GettingPriceSignals_2026
 md5: "81c9d0716b018928d598ac85c94b28b4"
 validated: 2026-11-09

@@ -2,7 +2,7 @@
 source_file: CCANDR03_BGEResponse-final.pdf
 citekey: bge_Docket9888Response_2026d
 zotero_item: "9BPCW53H"
-public_url: https://drive.google.com/file/d/1lL6L5Jd8n6OIjkbn2HcGKogGO6fRYWVi/view
+public_url: https://www.documentcloud.org/documents/28990421-docket-9888-response-to-ccan-data-request-3-1/
 short_url: https://pub.switch.box/bge_Docket9888Response_2026d
 md5: "30743a495b4ee4a0300cb64be50c915b"
 validated: 2026-11-10

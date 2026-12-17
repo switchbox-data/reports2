@@ -106,6 +106,11 @@ class World:
         self.next_key = 0
         self.next_dc = 100
         self.wayback_blocked = False
+        self.capture_html = (
+            "<html><body><nav>menu</nav><main><h1>Page</h1><p>Hello world. "
+            + "Heat pump rates line up what customers pay with what it costs to serve them. " * 5
+            + "</p></main></body></html>"
+        )
 
     # --- helpers ---------------------------------------------------------------------------------
 
@@ -251,10 +256,27 @@ class World:
             w._call("set_url")
             w.items[item_key]["data"]["url"] = url
 
+        def set_title(key: str, title: str) -> None:
+            w._call("set_title")
+            for kids in w.children.values():
+                for kid in kids:
+                    if kid["key"] == key:
+                        kid["title"] = title
+                        return
+            w.items[key]["data"]["title"] = title
+
+        def children(item_key: str) -> list[dict[str, Any]]:
+            return [
+                {"key": k["key"], "data": {**copy.deepcopy(k), "parentItem": item_key}} for k in w.children[item_key]
+            ]
+
         patches = {
+            "children": children,
+            "set_title": set_title,
             "set_url": set_url,
             "all_items": lambda refresh=False: w.library(),
             "collection_tree": lambda name, cols=None: list(w.collections.values()),
+            "bibliography_tree": lambda cols=None: list(w.collections.values()),
             "pinned_keys": pinned_keys,
             "get_item": get_item,
             "create_item": create_item,
@@ -289,10 +311,18 @@ class World:
             project: str | None,
             citekey: str,
             access: str = "public",
+            source_url: str | None = None,
+            wayback_url: str | None = None,
         ) -> int:
             w._call("dc_start_upload")
             w.next_dc += 1
-            w.dc[w.next_dc] = {"citekey": citekey, "status": "success"}
+            w.dc[w.next_dc] = {
+                "citekey": citekey,
+                "status": "success",
+                "source": source,
+                "source_url": source_url,
+                "wayback_url": wayback_url,
+            }
             return w.next_dc
 
         def dc_wait(doc_id: int, **_: Any) -> str:
@@ -302,6 +332,7 @@ class World:
                 raise documentcloud.UploadError(f"document {doc_id} failed")
             return f"https://www.documentcloud.org/documents/{doc_id}-{doc['citekey']}"
 
+        monkeypatch.setattr(documentcloud, "exists", lambda doc_id: doc_id in w.dc)
         monkeypatch.setattr(documentcloud, "find_by_citekey", dc_find)
         monkeypatch.setattr(documentcloud, "start_upload", dc_start)
         monkeypatch.setattr(documentcloud, "wait_until_ready", dc_wait)
@@ -324,7 +355,7 @@ class World:
             out_dir.mkdir(parents=True, exist_ok=True)
             pdf, html = out_dir / f"{stem}.pdf", out_dir / f"{stem}.html"
             pdf.write_bytes(b"%PDF-1.4 fake capture")
-            html.write_text("<html><body><nav>menu</nav><main><h1>Page</h1><p>Hello world.</p></main></body></html>")
+            html.write_text(w.capture_html)
             return webpage.Capture(url, url, "Page", "2026-10-28", pdf, html, zotero.file_md5(pdf))
 
         def wayback(url: str, **_: Any) -> webpage.WaybackResult:

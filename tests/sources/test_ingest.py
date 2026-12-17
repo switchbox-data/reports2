@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from lib.sources import extra, frontmatter, ingest, metadata, shortlinks, zotero
+from lib.sources import extra, frontmatter, ingest, labels, metadata, shortlinks, zotero
 from tests.sources.conftest import World, make_card, remote_commits, remote_links, use_repo_env
 
 
@@ -42,7 +42,7 @@ def test_full_ingest(world, repo, pdf_file, extract_file, pub_remote, tmp_path):
     assert data["tags"] == [{"tag": "processed"}]
     kinds = {c["title"]: c["linkMode"] for c in world.attachments_of(item["key"])}
     assert kinds["order.pdf"] == "imported_file"
-    assert kinds[ingest.ORIGINAL_TITLE] == "linked_url"
+    assert kinds["Downloaded from example.org"] == "linked_url"
     assert kinds[ingest.DOCUMENTCLOUD_TITLE] == "linked_url"
     assert extra.get(data["extra"], zotero.DOCUMENTCLOUD_ID) == "101"
     # The short link forwards to the DocumentCloud copy and is on the remote.
@@ -73,7 +73,8 @@ def test_rerun_after_success_changes_nothing(world, repo, pdf_file, extract_file
     assert remote_commits(pub_remote) == commits
     assert (repo / "context" / "README.md").read_text(encoding="utf-8") == readme
     assert extract_file.read_text(encoding="utf-8") == extract
-    assert len(world.attachments_of(only_item(world)["key"])) == 3
+    # file, original-source link, Wayback snapshot of the source URL, DocumentCloud copy
+    assert len(world.attachments_of(only_item(world)["key"])) == 4
 
 
 @pytest.mark.parametrize(
@@ -97,6 +98,34 @@ def test_failure_at_each_step_then_rerun_completes(world, repo, pdf_file, extrac
     assert item["data"]["tags"] == [{"tag": "processed"}]
 
 
+def test_pdf_source_url_is_archived_and_recorded_on_documentcloud(world, repo, pdf_file, extract_file):
+    card = make_card()
+    report = run(world, repo, card, pdf_file)
+    assert report.ok, report.to_dict()
+    assert statuses(report)["wayback"] == ingest.DONE
+    (doc,) = world.dc.values()
+    assert doc["source"] == "Massachusetts Department of Public Utilities"
+    assert doc["source_url"] == card.source_url
+    assert doc["wayback_url"] == f"https://web.archive.org/web/20261028000000/{card.source_url}"
+    assert extra.get(only_item(world)["data"]["extra"], zotero.WAYBACK_URL) == doc["wayback_url"]
+
+
+def test_pdf_wayback_failure_is_a_note_and_the_upload_goes_ahead(
+    world, repo, pdf_file, extract_file, pub_remote, tmp_path
+):
+    world.wayback_blocked = True
+    card = make_card()
+    report = run(world, repo, card, pdf_file)
+    assert report.ok, report.to_dict()
+    assert report.processed
+    assert statuses(report)["wayback"] == ingest.SKIPPED
+    assert card.source_url and any("Wayback" in n and card.source_url in n for n in report.notes)
+    (doc,) = world.dc.values()
+    assert doc["source_url"] == card.source_url and doc["wayback_url"] is None
+    # The short link still forwards to the DocumentCloud copy, never to Wayback.
+    assert remote_links(pub_remote, tmp_path)[card.citekey].startswith("https://www.documentcloud.org/documents/")
+
+
 def test_item_created_but_nothing_else_resumes_from_the_item(world, repo, pdf_file, extract_file):
     """A run that dies right after creating the item must not create a second one."""
     world.fail_next("attach_file")
@@ -108,11 +137,12 @@ def test_item_created_but_nothing_else_resumes_from_the_item(world, repo, pdf_fi
 
 
 def test_documentcloud_id_never_recorded_is_found_by_citekey(world, repo, pdf_file, extract_file):
-    card = make_card()
+    # No source URL, so no Wayback step writes to Extra before the upload does.
+    card = make_card(source_url=None)
     world.fail_next("set_extra_fields")  # upload started, the ID never reached Zotero
     first = run(world, repo, card, pdf_file)
     assert "documentcloud_start" in {s.name for s in first.failed}
-    second = run(world, repo, make_card(), pdf_file)
+    second = run(world, repo, make_card(source_url=None), pdf_file)
     assert second.ok
     assert world.calls["dc_start_upload"] == 1
     assert extra.get(only_item(world)["data"]["extra"], zotero.DOCUMENTCLOUD_ID) == "101"
@@ -386,7 +416,11 @@ def test_web_page_is_captured_archived_and_extracted(world, repo, pub_remote, tm
     item = only_item(world)
     assert world.calls["dc_start_upload"] == 0
     titles = {c["title"] for c in world.attachments_of(item["key"])}
-    assert {ingest.CAPTURE_TITLE, ingest.WAYBACK_TITLE, ingest.ORIGINAL_TITLE} <= titles
+    assert {
+        ingest.CAPTURE_TITLE,
+        "Backup copy (Internet Archive, October 28, 2026)",
+        "Downloaded from example.org",
+    } <= titles
     assert str(extra.get(item["data"]["extra"], zotero.WAYBACK_URL)).startswith("https://web.archive.org/")
     extract = repo / "context" / "sources" / "ma_hp_rates" / "example_heat_pump_rates.md"
     text = extract.read_text(encoding="utf-8")
@@ -436,7 +470,7 @@ def test_use_wayback_false_skips_the_snapshot_and_links_the_live_page(world, rep
     assert statuses(report)["wayback"] == "skipped"
     item = only_item(world)
     titles = {c["title"] for c in world.attachments_of(item["key"])}
-    assert ingest.CAPTURE_TITLE in titles and ingest.WAYBACK_TITLE not in titles
+    assert ingest.CAPTURE_TITLE in titles and not any(labels.is_backup_link(t) for t in titles)
     assert any("use_wayback" in n for n in report.notes)
     assert remote_links(pub_remote, tmp_path)[card.citekey] == "https://example.org/dashboard"
 
@@ -477,3 +511,46 @@ def test_unknown_project_needs_new_project(world, repo, pdf_file, extract_file):
 def test_write_token_is_stable():
     assert ingest.write_token("abc") == ingest.write_token("abc") != ingest.write_token("abd")
     assert len(ingest.write_token("abc")) == 32
+
+
+def _web_card(**kw):
+    base = {
+        "item_type": "newspaperArticle",
+        "title": "A blocked news story",
+        "creators": [{"name": "Example Energy Institute"}],
+        "abbreviation": None,
+        "docket": None,
+        "source_file": None,
+        "source_url": "https://example.org/story",
+        "extract_path": "context/sources/ma_hp_rates/blocked_story.md",
+    }
+    return make_card(**{**base, **kw})
+
+
+def test_a_bot_check_capture_fails_and_attaches_nothing(world, repo, tmp_path):
+    world.capture_html = (
+        "<html><body><main><p>Verification successful. Waiting for example.org to respond</p></main></body></html>"
+    )
+    card = _web_card()
+    report = run(world, repo, card, None)
+    assert statuses(report)["capture"] == "failed"
+    assert "--path-source" in next(s.detail for s in report.steps if s.name == "capture")
+    item = only_item(world)
+    assert not world.attachments_of(item["key"])
+    assert not (repo / "context" / "sources" / "ma_hp_rates" / "blocked_story.md").exists()
+
+
+def test_page_text_read_in_a_browser_becomes_the_extract(world, repo, tmp_path, pub_remote):
+    text = tmp_path / "story.md"
+    text.write_text("By A. Reporter\n\nThe commission approved the rate on Tuesday.\n", encoding="utf-8")
+    card = _web_card()
+    report = run(world, repo, card, text)
+    assert report.ok, report.to_dict()
+    assert world.calls["capture"] == 0 and statuses(report)["capture"] == "skipped"
+    item = only_item(world)
+    titles = {c["title"] for c in world.attachments_of(item["key"])}
+    assert ingest.CAPTURE_TITLE not in titles and any(labels.is_backup_link(t) for t in titles)
+    extract = (repo / "context" / "sources" / "ma_hp_rates" / "blocked_story.md").read_text(encoding="utf-8")
+    assert "The commission approved the rate on Tuesday." in extract
+    assert "Extractor note (not source text)" in extract
+    assert remote_links(pub_remote, tmp_path)[card.citekey].startswith("https://web.archive.org/")

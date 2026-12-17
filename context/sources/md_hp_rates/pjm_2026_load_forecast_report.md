@@ -2,7 +2,7 @@
 source_file: 2026-load-report.pdf
 citekey: pjm_PJMLoadForecast_2026
 zotero_item: "L34T5VM7"
-public_url: https://drive.google.com/file/d/1GbDyUjxUPlUFZ1ZWVap4lC_Iqjyn7tmL/view
+public_url: https://www.documentcloud.org/documents/28990620-pjm-load-forecast-report/
 short_url: https://pub.switch.box/pjm_PJMLoadForecast_2026
 source_url: https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report.pdf
 md5: "554ac8257de0ec3aadaf421b67563e46"

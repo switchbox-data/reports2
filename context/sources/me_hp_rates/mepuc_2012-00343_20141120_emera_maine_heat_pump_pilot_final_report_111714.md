@@ -2,7 +2,7 @@
 source_file: mepuc_2012-00343_20141120_emera_maine_heat_pump_pilot_final_report_111714.pdf
 citekey: emi_Docket201200343Emera_2014
 zotero_item: "ICPCGAQ3"
-public_url: https://drive.google.com/file/d/1wI38sjGFvUnzKaXZg5M061P-BiLEUgWU/view
+public_url: https://www.documentcloud.org/documents/28990518-docket-2012-00343-emera-maine-heat-pump-pilot-program-final-report/
 short_url: https://pub.switch.box/emi_Docket201200343Emera_2014
 docket: "2012-00343"
 utility: Versant Power (Emera Maine / Bangor Hydro)

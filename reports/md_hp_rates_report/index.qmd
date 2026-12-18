@@ -1,0 +1,244 @@
+---
+title: "Heat Pump Rates in Maryland"
+subtitle: "BGE and Pepco results (working draft: results only, no narrative yet)"
+date: 2026-12-17
+author:
+  - name: Switchbox
+    affiliations:
+      - Switchbox
+
+keywords: [heat pumps, rate design, Maryland, BGE, Pepco]
+
+bibliography: ../references.yaml
+csl: ../chicago-author-date-switchbox.csl
+license: "CC BY-NC"
+
+toc: true
+notebook-links: false
+reference-location: margin
+fig-cap: true
+fig-cap-location: margin
+tbl-cap-location: margin
+
+appendix-style: default
+citation-location: document
+citation:
+  container-title: Switchbox
+---
+
+```{python}
+#| label: setup
+#| include: false
+
+import pickle
+from pathlib import Path
+from types import SimpleNamespace
+
+
+def _load(name: str) -> SimpleNamespace:
+    return SimpleNamespace(**pickle.loads(Path(f"cache/{name}_report_variables.pkl").read_bytes()))
+
+
+b = _load("bills")  # notebooks/bills.qmd
+o = _load("incremental_overpayment")  # notebooks/incremental_overpayment.qmd
+r = _load("fair_rate")  # notebooks/fair_rate.qmd
+l = _load("lmi")  # notebooks/lmi.qmd
+m = _load("marginal_costs")  # notebooks/marginal_costs.qmd
+
+
+def dollar(x, accuracy=0):
+    return f"-${abs(x):,.{accuracy}f}" if x < 0 else f"${x:,.{accuracy}f}"
+
+
+def signed(x, accuracy=0):
+    return ("+" if x > 0 else "") + dollar(x, accuracy)
+
+
+def pct(x, accuracy=0):
+    return f"{x * 100:,.{accuracy}f}%"
+
+
+def cents(x, accuracy=2):
+    return f"{x * 100:,.{accuracy}f}¢"
+```
+
+::: {.callout-note}
+This page collects the report's results in one place, for the author to write around. It has no narrative and
+assumes no report structure. Every number below is computed in the notebooks and loaded from their report
+variables, whose names are given in `code`. All results use calendar
+2025 rates. Bills are net of OHEP credits at 28% participation unless noted.
+:::
+
+# Bills before and after switching to a heat pump
+
+From `notebooks/bills.qmd` (namespace `b`). The comparison is a home as it is today, at the default rate, against
+the same home with a heat pump, at the default rate or at the fair seasonal rate.
+
+Share of households whose annual energy bill falls after switching (`b.share_save_*`):
+
+| Heated today by | BGE, default rate | BGE, fair seasonal rate | Pepco, default rate | Pepco, fair seasonal rate |
+|---|---|---|---|---|
+| Natural gas | `{python} pct(b.share_save_gas_default_bge)` | `{python} pct(b.share_save_gas_fair_bge)` | `{python} pct(b.share_save_gas_default_pepco)` | `{python} pct(b.share_save_gas_fair_pepco)` |
+| Oil or propane | `{python} pct(b.share_save_delivered_fuels_default_bge)` | `{python} pct(b.share_save_delivered_fuels_fair_bge)` | `{python} pct(b.share_save_delivered_fuels_default_pepco)` | `{python} pct(b.share_save_delivered_fuels_fair_pepco)` |
+| Electric resistance | `{python} pct(b.share_save_resistance_default_bge)` | `{python} pct(b.share_save_resistance_fair_bge)` | `{python} pct(b.share_save_resistance_default_pepco)` | `{python} pct(b.share_save_resistance_fair_pepco)` |
+
+Share of gas-heated households whose bill rises by more than $1,000 a year (`b.share_lose_over_1k_gas_*`): BGE
+`{python} pct(b.share_lose_over_1k_gas_default_bge, 1)` at the default rate and
+`{python} pct(b.share_lose_over_1k_gas_fair_bge, 1)` at the fair seasonal rate; Pepco
+`{python} pct(b.share_lose_over_1k_gas_default_pepco, 1)` and `{python} pct(b.share_lose_over_1k_gas_fair_pepco, 1)`.
+
+The Pepco oil and propane sample is small: `{python} b.sample_homes_delivered_fuels_pepco` ResStock homes.
+
+:::{.column-page-inset-right}
+{{< embed notebooks/bills.qmd#fig-bill-change-gas-bge >}}
+:::
+
+:::{.column-page-inset-right}
+{{< embed notebooks/bills.qmd#fig-bill-change-gas-pepco >}}
+:::
+
+:::{.column-page-inset-right}
+{{< embed notebooks/bills.qmd#fig-bill-change-delivered-fuels-bge >}}
+:::
+
+:::{.column-page-inset-right}
+{{< embed notebooks/bills.qmd#fig-bill-change-delivered-fuels-pepco >}}
+:::
+
+:::{.column-page-inset-right}
+{{< embed notebooks/bills.qmd#fig-bill-change-resistance-bge >}}
+:::
+
+:::{.column-page-inset-right}
+{{< embed notebooks/bills.qmd#fig-bill-change-resistance-pepco >}}
+:::
+
+The average gas-heated home's annual energy bill, before OHEP credits (`b.rep_gas_total_bill_*`):
+
+| | Today | Heat pump, default rate | Heat pump, fair seasonal rate |
+|---|---|---|---|
+| BGE | `{python} dollar(b.rep_gas_total_bill_today_bge)` | `{python} dollar(b.rep_gas_total_bill_hp_default_bge)` (`{python} signed(b.rep_gas_change_hp_default_bge)`) | `{python} dollar(b.rep_gas_total_bill_hp_fair_bge)` (`{python} signed(b.rep_gas_change_hp_fair_bge)`) |
+| Pepco | `{python} dollar(b.rep_gas_total_bill_today_pepco)` | `{python} dollar(b.rep_gas_total_bill_hp_default_pepco)` (`{python} signed(b.rep_gas_change_hp_default_pepco)`) | `{python} dollar(b.rep_gas_total_bill_hp_fair_pepco)` (`{python} signed(b.rep_gas_change_hp_fair_pepco)`) |
+
+:::{.column-page-inset-right}
+{{< embed notebooks/bills.qmd#fig-rep-home-bge >}}
+:::
+
+:::{.column-page-inset-right}
+{{< embed notebooks/bills.qmd#fig-rep-home-pepco >}}
+:::
+
+# Incremental delivery overpayment
+
+From `notebooks/incremental_overpayment.qmd` (namespace `o`). For homes heated with gas, oil or propane today:
+how much the annual electric delivery bill rises when the home switches to a heat pump, compared with the delivery
+marginal cost the switch adds. The overpayment is the bill increase minus the added cost. Values are weighted
+averages per household.
+
+| | BGE | Pepco |
+|---|---|---|
+| Delivery cost added (`o.incremental_delivery_cost_fossil_*`) | `{python} dollar(o.incremental_delivery_cost_fossil_bge, 2)` | `{python} dollar(o.incremental_delivery_cost_fossil_pepco, 2)` |
+| Delivery bill increase, default rate | `{python} dollar(o.incremental_delivery_bill_default_fossil_bge)` | `{python} dollar(o.incremental_delivery_bill_default_fossil_pepco)` |
+| Overpayment, default rate (`o.incremental_overpayment_default_fossil_*`) | `{python} dollar(o.incremental_overpayment_default_fossil_bge)` | `{python} dollar(o.incremental_overpayment_default_fossil_pepco)` |
+| Bill increase as a multiple of the cost added, default rate | `{python} f"{o.bill_to_cost_ratio_default_fossil_bge:.0f}×"` | `{python} f"{o.bill_to_cost_ratio_default_fossil_pepco:.0f}×"` |
+| Share of households overpaying, default rate | `{python} pct(o.share_overpaying_default_fossil_bge)` | `{python} pct(o.share_overpaying_default_fossil_pepco)` |
+| Overpayment, fair seasonal rate | `{python} dollar(o.incremental_overpayment_fair_fossil_bge, 2)` | `{python} dollar(o.incremental_overpayment_fair_fossil_pepco, 2)` |
+
+Total annual overpayment across each utility's territory: **TK**. Not computed yet; it needs a decision on what
+to multiply by, and Pepco's number hasn't been found.
+
+:::{.column-page-inset-right}
+{{< embed notebooks/incremental_overpayment.qmd#fig-incremental-rep-home-bge >}}
+:::
+
+:::{.column-page-inset-right}
+{{< embed notebooks/incremental_overpayment.qmd#fig-incremental-rep-home-pepco >}}
+:::
+
+:::{.column-page-inset-right}
+{{< embed notebooks/incremental_overpayment.qmd#fig-overpayment-dist-bge >}}
+:::
+
+:::{.column-page-inset-right}
+{{< embed notebooks/incremental_overpayment.qmd#fig-overpayment-dist-pepco >}}
+:::
+
+# The fair seasonal rate
+
+From `notebooks/fair_rate.qmd` (namespace `r`). The rate was derived with the incremental cost of service (I-COS)
+method: winter delivery rates are lowered until, on average over homes heated with gas, oil or propane today, the
+delivery bill rises by exactly the delivery cost the switch adds. Summer delivery rates, supply rates and the fixed
+charge are unchanged.
+
+Winter delivery discount (`r.winter_delivery_discount_per_kwh_*`): BGE
+`{python} cents(r.winter_delivery_discount_per_kwh_bge, 3)`/kWh in `{python} ", ".join(r.winter_months_bge)`;
+Pepco `{python} cents(r.winter_delivery_discount_per_kwh_pepco, 3)`/kWh in
+`{python} ", ".join(r.winter_months_pepco)`. That cuts the winter delivery rate by
+`{python} pct(r.winter_delivery_pct_cut_range_bge[0])` to `{python} pct(r.winter_delivery_pct_cut_range_bge[1])`
+for BGE and `{python} pct(r.winter_delivery_pct_cut_range_pepco[0])` to
+`{python} pct(r.winter_delivery_pct_cut_range_pepco[1])` for Pepco, depending on the month.
+
+:::{.column-page-inset-right}
+{{< embed notebooks/fair_rate.qmd#tbl-fair-rate-bge >}}
+:::
+
+:::{.column-page-inset-right}
+{{< embed notebooks/fair_rate.qmd#tbl-fair-rate-pepco >}}
+:::
+
+# Energy burden of low-income households
+
+From `notebooks/lmi.qmd` (namespace `l`). Low-income means OHEP income-eligible (up to 200% of the federal poverty
+level). The cohort is heated with natural gas today. Share of the cohort paying more than
+`{python} pct(l.burden_threshold)` of income on energy (`l.share_above_burden_*_gas_*`):
+
+| | Today | Heat pump, default rate | Heat pump, fair seasonal rate | Fair seasonal rate, every eligible household in OHEP |
+|---|---|---|---|---|
+| BGE | `{python} pct(l.share_above_burden_today_gas_bge)` | `{python} pct(l.share_above_burden_hp_default_gas_bge)` | `{python} pct(l.share_above_burden_hp_fair_28_gas_bge)` | `{python} pct(l.share_above_burden_hp_fair_100_gas_bge)` |
+| Pepco | `{python} pct(l.share_above_burden_today_gas_pepco)` | `{python} pct(l.share_above_burden_hp_default_gas_pepco)` | `{python} pct(l.share_above_burden_hp_fair_28_gas_pepco)` | `{python} pct(l.share_above_burden_hp_fair_100_gas_pepco)` |
+
+Sample sizes: `{python} l.lmi_sample_homes_gas_bge` ResStock homes for BGE and `{python} l.lmi_sample_homes_gas_pepco`
+for Pepco.
+
+:::{.column-page-inset-right}
+{{< embed notebooks/lmi.qmd#fig-burden-gas-bge >}}
+:::
+
+:::{.column-page-inset-right}
+{{< embed notebooks/lmi.qmd#fig-burden-gas-pepco >}}
+:::
+
+# Delivery marginal costs
+
+From `notebooks/marginal_costs.qmd` (namespace `m`). For each cost component: how many hours of 2025 carry a
+cost, the annual cost per kW of load in those hours, and the share of those hours in summer (June to September)
+and winter (December to February).
+
+| | Hours with a cost | Annual cost per kW | Summer share | Winter share |
+|---|---|---|---|---|
+| BGE bulk transmission | `{python} m.mc_bulk_tx_nonzero_hours_bge` | `{python} dollar(m.mc_bulk_tx_annual_per_kw_bge, 2)` | `{python} pct(m.mc_bulk_tx_share_hours_summer_bge)` | `{python} pct(m.mc_bulk_tx_share_hours_winter_bge)` |
+| BGE distribution and sub-transmission | `{python} m.mc_dist_and_sub_tx_nonzero_hours_bge` | `{python} dollar(m.mc_dist_and_sub_tx_annual_per_kw_bge, 2)` | `{python} pct(m.mc_dist_and_sub_tx_share_hours_summer_bge)` | `{python} pct(m.mc_dist_and_sub_tx_share_hours_winter_bge)` |
+| Pepco bulk transmission | `{python} m.mc_bulk_tx_nonzero_hours_pepco` | `{python} dollar(m.mc_bulk_tx_annual_per_kw_pepco, 2)` | `{python} pct(m.mc_bulk_tx_share_hours_summer_pepco)` | `{python} pct(m.mc_bulk_tx_share_hours_winter_pepco)` |
+| Pepco distribution and sub-transmission | `{python} m.mc_dist_and_sub_tx_nonzero_hours_pepco` | `{python} dollar(m.mc_dist_and_sub_tx_annual_per_kw_pepco, 2)` | `{python} pct(m.mc_dist_and_sub_tx_share_hours_summer_pepco)` | `{python} pct(m.mc_dist_and_sub_tx_share_hours_winter_pepco)` |
+
+:::{.column-page-inset-right}
+{{< embed notebooks/marginal_costs.qmd#fig-mc-heatmap-bulk-tx-bge >}}
+:::
+
+:::{.column-page-inset-right}
+{{< embed notebooks/marginal_costs.qmd#fig-mc-heatmap-dist-sub-tx-bge >}}
+:::
+
+:::{.column-page-inset-right}
+{{< embed notebooks/marginal_costs.qmd#fig-mc-heatmap-bulk-tx-pepco >}}
+:::
+
+:::{.column-page-inset-right}
+{{< embed notebooks/marginal_costs.qmd#fig-mc-heatmap-dist-sub-tx-pepco >}}
+:::
+
+# Not built yet
+
+- Grid headroom (BGE marginal-probability data, Pepco docket evidence, PJM zone forecasts).
+- Bill impact on customers who don't switch to heat pumps.
+- Total annual overpayment (TK above).

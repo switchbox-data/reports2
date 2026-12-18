@@ -8,6 +8,7 @@ import pytest
 from lib.rates_analysis.cos_funcs import (
     bat_component_delta_with_gap,
     bat_component_summary_by_heating_type,
+    compute_building_seasonal_mc,
     incremental_cost_delta_with_gap,
     incremental_cost_summary_by_heating_type,
 )
@@ -268,3 +269,54 @@ def test_deprecated_aliases_emit_warning(monkeypatch: pytest.MonkeyPatch) -> Non
 
     with pytest.warns(DeprecationWarning, match="incremental_cost_summary_by_heating_type"):
         bat_component_summary_by_heating_type(_delta_frame_with_kwh_by_group())
+
+
+# ---------------------------------------------------------------------------
+# compute_building_seasonal_mc: legacy naive vs. zone-aware (RDP-290) inputs
+# ---------------------------------------------------------------------------
+
+
+def _seasonal_inputs(*, tz_aware: bool) -> tuple[pl.LazyFrame, pl.DataFrame]:
+    """Two buildings' hourly kWh (naive UTC or EST-aware) and calendar-2025 EST MCs.
+
+    MC is nonzero at a few hours that straddle month and season boundaries.
+    """
+    from datetime import datetime
+
+    est = pl.datetime_range(datetime(2025, 1, 1), datetime(2025, 12, 31, 23), "1h", eager=True)
+    idx = pl.Series(range(8760))
+    mc = pl.DataFrame(
+        {
+            "timestamp": est,
+            "mc_bulk_tx": idx.is_in([743, 744, 2159, 2160, 6551, 8759]).cast(pl.Float64) * 0.4,
+            "mc_dist_sub_tx": (idx % 211 == 0).cast(pl.Float64) * 0.02,
+        }
+    )
+    kwh = pl.concat(
+        [
+            pl.DataFrame({"bldg_id": b, "timestamp": est, "grid_cons_kwh": (idx % 24 + 1).cast(pl.Float64) * b})
+            for b in (1, 2)
+        ]
+    )
+    if tz_aware:
+        mc = mc.with_columns(pl.col("timestamp").dt.replace_time_zone("EST"))
+        kwh = kwh.with_columns(pl.col("timestamp").dt.replace_time_zone("EST"))
+    else:
+        kwh = kwh.with_columns(pl.col("timestamp") + pl.duration(hours=5))  # naive UTC
+    return kwh.lazy(), mc
+
+
+def test_compute_building_seasonal_mc_zone_aware_matches_legacy() -> None:
+    winter = [1, 2, 3, 12]
+    legacy = compute_building_seasonal_mc(*_seasonal_inputs(tz_aware=False), winter)
+    aware = compute_building_seasonal_mc(*_seasonal_inputs(tz_aware=True), winter)
+    key = ["bldg_id", "season"]
+    assert aware.sort(key).equals(legacy.sort(key))
+    assert legacy.filter(pl.col("season") == "winter")["mc_delivery"].sum() > 0
+
+
+def test_compute_building_seasonal_mc_rejects_mixed_inputs() -> None:
+    kwh, _ = _seasonal_inputs(tz_aware=True)
+    _, mc = _seasonal_inputs(tz_aware=False)
+    with pytest.raises(TypeError, match="Can't join"):
+        compute_building_seasonal_mc(kwh, mc, [1, 2, 12])

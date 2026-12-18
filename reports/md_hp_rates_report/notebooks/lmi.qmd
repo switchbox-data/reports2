@@ -1,0 +1,231 @@
+---
+title: "Energy burden of low-income households: BGE and Pepco"
+reference-location: margin
+fig-cap-location: bottom
+execute:
+  warning: false
+  message: false
+---
+
+This notebook asks how switching to a heat pump changes the energy burden of low-income households: the share
+of income they spend on energy (electricity plus gas, oil or propane). We count the share of households above
+a 6% burden, a common threshold for a high energy burden, in four situations:
+
+1. **Today**: the home as it is, at the default rate.
+2. **Heat pump, default rate**.
+3. **Heat pump, fair seasonal rate**, with OHEP bill credits at today's 28% participation.
+4. **Heat pump, fair seasonal rate, every eligible household enrolled** in OHEP (100% participation).
+
+The first three use OHEP credits at 28% participation, the share of income-eligible households that receive
+them today.
+
+**Low-income** here means income-eligible for Maryland's Office of Home Energy Programs (OHEP): poverty levels 1
+through 5, up to 200% of the federal poverty level. That is the group the 28% participation rate describes, and
+the group CAIRO's post-processing draws participants from.
+
+## Setup
+
+```{python}
+#| label: setup
+
+from __future__ import annotations
+
+import pickle
+from pathlib import Path
+
+import polars as pl
+import yaml
+
+from lib.quarto import display_figure
+from lib.rates_analysis.rate_case_funcs import burden_shares, load_master_bills, plot_burden_bar_by_utility, segment_name
+
+report_vars: dict = {}
+```
+
+```{python}
+#| label: params
+
+_cfg = yaml.safe_load(Path("../batch_config.yaml").read_text())
+
+STATE = _cfg["STATE"]
+BATCH = _cfg["BATCH"]
+UTILITIES = _cfg["UTILITIES"]
+YEAR = _cfg["YEAR"]
+FOSSIL = _cfg["FOSSIL_HEATING_TYPES"]
+COL_28 = _cfg["LMI_COL_CURRENT"]  # energy_total_bill_lmi_28
+COL_100 = _cfg["LMI_COL_FULL"]  # energy_total_bill_lmi_100
+
+SEGMENTS = {
+    "today": segment_name(_cfg["DEFAULT_SCENARIO"], "precalc"),
+    "hp_default": segment_name(_cfg["DEFAULT_SCENARIO"], "calibrated"),
+    "hp_fair": segment_name(_cfg["FAIR_SCENARIO"], "calibrated"),
+}
+# (situation key, segment, bill column, bar label)
+SITUATIONS = [
+    ("today", "today", COL_28, "Today"),
+    ("hp_default", "hp_default", COL_28, "Heat pump, default rate"),
+    ("hp_fair_28", "hp_fair", COL_28, "Heat pump, fair seasonal rate"),
+    ("hp_fair_100", "hp_fair", COL_100, "Heat pump, fair seasonal rate,\nall eligible enrolled in OHEP"),
+]
+
+INCOME_COL = "in.representative_income"
+RESSTOCK_INCOME_DOLLAR_YEAR = 2019  # ResStock 2024.2 incomes are in 2019 dollars (ACS 2018 vintage)
+BURDEN_THRESHOLD = 0.06
+PATH_CPI = "s3://data.sb/fred/cpi/"
+UTILITY_LABELS = {"bge": "BGE", "pepco": "Pepco"}
+
+report_vars["burden_threshold"] = BURDEN_THRESHOLD
+report_vars["ohep_participation_current"] = 0.28
+print(f"batch={BATCH}  bills={COL_28}, {COL_100}")
+```
+
+## Income in bill-year dollars
+
+ResStock's household income is in 2019 dollars, while bills are at 2025 rates. We inflate income to 2025 dollars
+with the consumer price index before dividing.
+
+```{python}
+#| label: cpi
+
+_cpi = pl.read_parquet(PATH_CPI)
+_cpi.head()
+```
+
+```{python}
+#| label: cpi-ratio
+
+INCOME_CPI_RATIO = float(_cpi.filter(pl.col("year") == YEAR)["value"][0]) / float(
+    _cpi.filter(pl.col("year") == RESSTOCK_INCOME_DOLLAR_YEAR)["value"][0]
+)
+report_vars["income_cpi_ratio"] = INCOME_CPI_RATIO
+print(f"CPI {RESSTOCK_INCOME_DOLLAR_YEAR} -> {YEAR}: x{INCOME_CPI_RATIO:.4f}")
+```
+
+## The low-income cohorts
+
+We read the cohort from today's segment, since heating type, poverty level and income describe the home as it
+is today and carry across every segment. `ohep_poverty_level` is CAIRO's OHEP poverty level (1 is the lowest
+income; null or 0 means not income-eligible). We keep homes with a positive modeled income, since burden is
+undefined otherwise.
+
+```{python}
+#| label: cohort
+
+homes = (
+    load_master_bills(STATE, BATCH, SEGMENTS["today"])
+    .filter(
+        (pl.col("month") == "Annual")
+        & ~pl.col("postprocess_group.has_hp")
+        & pl.col("postprocess_group.heating_type_v2").is_in(FOSSIL)
+        & (pl.col("ohep_poverty_level").fill_null(0).is_between(1, 5))
+        & (pl.col(INCOME_COL) > 0)
+    )
+    .select("bldg_id", "sb.electric_utility", "weight", pl.col("postprocess_group.heating_type_v2").alias("heating_type"), "ohep_poverty_level", INCOME_COL)
+    .collect()
+)
+homes.group_by("sb.electric_utility", "heating_type").agg(pl.len().alias("homes"), pl.col("weight").sum().alias("households")).sort(
+    "sb.electric_utility", "heating_type"
+)
+```
+
+The gas-heated cohorts have a few hundred sample homes per utility. Oil/propane-heated low-income homes are too
+few to report alone (Pepco has 10), so we report them only combined with gas-heated homes.
+
+## Share above the burden threshold
+
+`burden_shares` returns the weighted shares of a cohort below and above the threshold, in percent, for one bill
+column in one segment.
+
+```{python}
+#| label: burden
+
+COHORTS = {"gas": ["natgas"], "fossil": FOSSIL}
+burden: dict[tuple[str, str], dict[str, tuple[float, float]]] = {}
+for u in UTILITIES:
+    for cohort, types in COHORTS.items():
+        sub = homes.filter((pl.col("sb.electric_utility") == u) & pl.col("heating_type").is_in(types))
+        ids = sub["bldg_id"].to_list()
+        income = sub.select("bldg_id", INCOME_COL)
+        burden[(u, cohort)] = {
+            key: burden_shares(
+                load_master_bills(STATE, BATCH, SEGMENTS[seg]).filter(pl.col("sb.electric_utility") == u),
+                ids,
+                income,
+                [col],
+                BURDEN_THRESHOLD,
+                income_col=INCOME_COL,
+                income_cpi_ratio=INCOME_CPI_RATIO,
+            )
+            for key, seg, col, _ in SITUATIONS
+        }
+pl.DataFrame(
+    [{"utility": u, "cohort": c, **{k: v[1] for k, v in d.items()}} for (u, c), d in burden.items()]
+)
+```
+
+Each pair should add to 100%.
+
+```{python}
+#| label: check-burden
+
+for d in burden.values():
+    for below, above in d.values():
+        assert abs(below + above - 100) < 1e-6
+print("Shares add to 100%")
+```
+
+```{python}
+#| label: vars-burden
+
+for (u, cohort), d in burden.items():
+    for key, (_below, above) in d.items():
+        report_vars[f"share_above_burden_{key}_{cohort}_{u}"] = above / 100
+    report_vars[f"burden_change_hp_fair_100_vs_today_pts_{cohort}_{u}"] = (d["hp_fair_100"][1] - d["today"][1]) / 100
+    sub = homes.filter((pl.col("sb.electric_utility") == u) & pl.col("heating_type").is_in(COHORTS[cohort]))
+    report_vars[f"lmi_sample_homes_{cohort}_{u}"] = sub.height
+    report_vars[f"lmi_households_{cohort}_{u}"] = float(sub["weight"].sum())
+{k: round(v, 3) for k, v in report_vars.items() if k.startswith("share_above_burden") and "_gas_" in k}
+```
+
+## Charts
+
+```{python}
+#| label: burden-fn
+
+
+def burden_chart(utility: str):
+    """Share of low-income gas-heated households above the burden threshold, four situations."""
+    return plot_burden_bar_by_utility(
+        {utility: burden[(utility, "gas")]},
+        UTILITY_LABELS,
+        [utility],
+        [key for key, *_ in SITUATIONS],
+        [label for *_, label in SITUATIONS],
+        BURDEN_THRESHOLD,
+        title="",  # the chart labels the utility itself; a title would overlap it
+    )
+```
+
+```{python}
+#| label: fig-burden-gas-bge
+#| fig-cap: "Share of low-income BGE households heated with natural gas today whose annual energy bills exceed 6% of income: today, after switching to a heat pump at the default rate, at the fair seasonal rate, and at the fair seasonal rate with every eligible household enrolled in OHEP. Low-income = OHEP income-eligible (up to 200% of the federal poverty level). Bills net of OHEP credits at 28% participation unless noted; income inflated from 2019 to 2025 dollars."
+
+display_figure(burden_chart("bge"))
+```
+
+```{python}
+#| label: fig-burden-gas-pepco
+#| fig-cap: "Share of low-income Pepco households heated with natural gas today whose annual energy bills exceed 6% of income: today, after switching to a heat pump at the default rate, at the fair seasonal rate, and at the fair seasonal rate with every eligible household enrolled in OHEP. Low-income = OHEP income-eligible (up to 200% of the federal poverty level). Bills net of OHEP credits at 28% participation unless noted; income inflated from 2019 to 2025 dollars."
+
+display_figure(burden_chart("pepco"))
+```
+
+## Export report variables
+
+```{python}
+#| label: export-vars
+
+Path("../cache").mkdir(exist_ok=True)
+Path("../cache/lmi_report_variables.pkl").write_bytes(pickle.dumps(report_vars))
+print(f"Exported {len(report_vars)} report variables")
+```

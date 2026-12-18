@@ -94,6 +94,49 @@ th = SimpleNamespace(
     **pickle.loads(Path("cache/rate6_threshold_report_variables.pkl").read_bytes())
 )
 
+
+def million(x, digits=1):
+    return f"${x / 1e6:,.{digits}f} million"
+
+
+# Section VIII: revenue effect of enrolling existing heat pump customers, as
+# filed in the CLF-SC responses to CIEC-1(a), CIEC-2(d), CIEC-3(c) and CIEC-6(c).
+# mc: the Company's marginal distribution cost per kW-year (notebooks/marginal_costs.qmd).
+mc = SimpleNamespace(**pickle.loads(Path("cache/marginal_costs_vars.pkl").read_bytes()))
+c1 = SimpleNamespace(**pickle.loads(Path("cache/ciec_1_vars.pkl").read_bytes()))
+c2d = SimpleNamespace(**pickle.loads(Path("cache/ciec_2d_vars.pkl").read_bytes()))
+c3 = SimpleNamespace(**pickle.loads(Path("cache/ciec_3_vars.pkl").read_bytes()))
+c6 = SimpleNamespace(**pickle.loads(Path("cache/ciec_6_vars.pkl").read_bytes()))
+
+# Section VIII: the average fossil fuel-heated home's annual T&D bill (including
+# the customer charge) on Rate 1 before a heat pump and on Rate HP after, as in
+# CIEC-1(a); the share of residential customers who heat with fossil fuels; and
+# how much the home's November-March usage grows.
+pre_td_bill = (
+    r.all_fossil_annual_delivery_charges_after
+    - r.all_fossil_annual_delivery_charges_delta
+)
+hp_td_bill = (
+    r.all_fossil_annual_delivery_charges_after - r.all_fossil_annual_total_overcharge
+)
+pct_fossil = d.pct_customers_natgas + d.pct_customers_delivered
+winter_kwh_ratio = r.all_fossil_kwh_winter_after / r.all_fossil_kwh_winter_before
+assert 2.5 < winter_kwh_ratio < 3.5, "Section VIII says winter use roughly triples"
+assert 0.45 < c2d.nonres_kwh_share < 0.55 and 0.45 < c2d.nonres_demand_share < 0.55, (
+    "Section VIII says roughly half of a shortfall would reach non-residential classes"
+)
+
+# wp: winter-peaking sensitivity (notebooks/winter_peak_sensitivity.qmd), with
+# the notebook's "wp_" prefix dropped
+wp = SimpleNamespace(
+    **{
+        k.removeprefix("wp_"): v
+        for k, v in pickle.loads(
+            Path("cache/winter_peak_sensitivity_vars.pkl").read_bytes()
+        ).items()
+    }
+)
+
 # Section VII: Rate 6 per-kWh rates on discounted (Block 2) usage, in cents, and
 # their marginal-cost floors, from Velez Direct Table 3 (62:5-14). Distribution
 # is local facilities plus upstream distribution; Rate 6 discounts only upstream.
@@ -116,7 +159,8 @@ newly_saving_delivered = d.pct_customers_delivered * (
     d.pct_delivered_hp_bill_decrease_seasonal - d.pct_delivered_hp_bill_decrease_default
 )
 newly_saving_natgas = d.pct_customers_natgas * (
-    d.pct_natgas_hp_bill_decrease_seasonal_vs_default - d.pct_natgas_hp_bill_decrease_default
+    d.pct_natgas_hp_bill_decrease_seasonal_vs_default
+    - d.pct_natgas_hp_bill_decrease_default
 )
 newly_saving_ratio = newly_saving_natgas / newly_saving_delivered
 ```
@@ -502,8 +546,6 @@ The question is not whether a charge exceeds marginal cost, since nearly every c
 
 ## IV. The heat pump rate must be available to all residential customers who use a heat pump for heating
 
-[TBD. Table 1, rows 26–30; OCC RRU-226 on undue discrimination against gas converters.]
-
 **Q.** Who should be eligible for a heat pump rate?
 
 **A.** Every residential customer who uses a heat pump for heating.[^vii-who] Eligibility should not depend on how the customer heated before: customers who switch from delivered fuels, natural gas, or electric resistance heat should all qualify.[^vii-fuel] Nor should it depend on when the customer installed the heat pump, so customers who installed one before 2026 should qualify on the same terms as those who install one later.[^vii-date] And the heat pump need not be the customer's only or primary source of heat.[^vii-primary]
@@ -580,8 +622,6 @@ Rate 6 does not live up to the potential of a properly designed heat pump rate b
 
 ## V. Rate 6's block rate design is fundamentally flawed
 
-[TBD. Table 1, rows 9–15: block rate vs. seasonal rate; OCC agrees the 700 kWh threshold "is not based on any analysis" (Whited Direct 26:7–12) and would replace it with a seasonal rate (29:6–8); winter peaking (rows 15, 21, 25).]
-
 **Q.** How does Rate 6's 700 kWh threshold keep natural gas customers from receiving the discount?
 
 **A.** The threshold is intended to target the discount at heat pump usage only: the Company assumes that a customer uses about 700 kWh a month in winter before installing a heat pump, so any usage above 700 kWh must come from the heat pump.[^vii-r6-threshold-why] But before installing a heat pump, natural gas homes use only about `{python} f"{th.winter_kwh_mean_natgas:,.0f}"` kWh a month in winter, on average, compared with about `{python} f"{th.winter_kwh_mean_delivered:,.0f}"` kWh for delivered-fuel homes. So when a gas home adds a heat pump, much of the heat pump's usage falls below 700 kWh and is excluded from the discounted rate. For the median natural gas home, only `{python} pct(th.median_capture_rate_ng)` of its heat pump usage would receive the discounted rate. A full `{python} pct(th.pct_capture_below_05_ng)` of natural gas homes would receive essentially no discount at all.[^vii-r6-threshold] A larger discount would not change these outcomes: the same _share_ of their heat pump usage would still be excluded from the discount.
@@ -640,8 +680,6 @@ A seasonal rate like Rate HP largely achieves Rate 6's goal _without_ using a th
 
 ## VI. The heat pump rate's distribution discount must be larger
 
-[TBD. Table 1, rows 7, 16–17 and 22–25: CL&P agrees the gap should be "reduced as much as possible" (36:11–13) but defends Rate 6's Block 2 level; CIEC cites PURA's 50% rule for new load (28:4–18); raising the customer charge instead (rows 16–17).]
-
 **Q.** What is the other design choice that keeps Rate 6 from living up to the potential of a heat pump rate?
 
 **A.** The discount is far too small, and would be even if the threshold targeted heat pump load perfectly. The Company says the discounted rate can go as low as "the incremental cost of serving the additional load the converting customer adds."[^vii-r6-floor] Without the discount, Rate 6 would charge about `{python} f"{r6_dist_block1:.2f}"`¢ per kWh for distribution and `{python} f"{r6_tx_block1:.2f}"`¢ for transmission, while the marginal cost of that usage is about `{python} f"{mc_dist:.2f}"`¢ and `{python} f"{mc_tx:.2f}"`¢. By the Company's own framework, it could therefore lower the distribution rate by up to `{python} f"{r6_dist_block1 - mc_dist:.2f}"`¢ and the transmission rate by up to `{python} f"{r6_tx_block1 - mc_tx:.2f}"`¢. This combined maximum discount of `{python} f"{r6_possible_discount:.2f}"` would fully eliminate the shifting of costs onto heat pump customers (assuming the discount could be correctly targeted incremental heat pump load; see previous answers.).
@@ -659,8 +697,6 @@ Instead, the Company lowers the distribution rate by only `{python} f"{r6_dist_d
 Even if we accept the Company's premise that we must continue to shift costs onto heat pump customers by keeping the rate above marginal cost, nowhere does the Company explain why the discount could not be larger. The Company's discount covers only `{python} pct(r6_dist_discount / (r6_dist_block1 - mc_dist))` of the distance to marginal cost on distribution. A discount three times as large would still meet their stated criteria. The Company's own witness agrees that the gap "should be reduced as much as possible," and then states that "[t]he Company has undertaken that step,"[^vii-r6-def-nieto] without explaining why `{python} pct(r6_dist_discount / (r6_dist_block1 - mc_dist))` is "as much as possible."
 
 ## VII. The heat pump rate must also discount transmission charges
-
-[TBD. Table 1, rows 18–21.]
 
 **Q.** [TBD] Should the winter transmission rate also be reduced for heat pump customers?
 
@@ -724,410 +760,183 @@ Even if we accept the Company's premise that we must continue to shift costs ont
 
 ## The heat pump rate still makes sense in a winter peaking system
 
-TBD: Why a winter peaking system doesn't erase the overpayment
+**Q.** What does it mean for a distribution system to be "winter peaking"?
+
+**A.** A distribution system is built to carry its highest load. Substations and feeders are sized for the hours of the year when customers draw the most power, and the utility must add capacity when load in those hours grows beyond what the equipment can carry. Load in every other hour uses capacity that already exists.
+
+Today, the Company's highest loads occur in the summer, driven by air conditioning. That is why the Company's marginal cost study places essentially all marginal distribution cost in June through September, and why its Rates Rebuttal Panel concludes that "marginal hourly distribution costs outside of the summer months June through September are essentially zero."[^wp-clp-zero] A system becomes winter peaking when its highest loads move to cold winter mornings and evenings instead. From that point on, growth in winter load, not summer load, would determine when equipment must be upgraded. However, this would not happen all at once, but gradually: each substation and feeder has its own peak, and each would become winter peaking at a different level of heat pump adoption.[^wp-ciec9b]
+
+[^wp-clp-zero]: [Rates Rebuttal Panel](https://pub.switch.box/davis_Docket260510Exhibit_2026) at 24:5–7.
+
+[^wp-ciec9b]: [CLF-SC Response to CIEC-9(b)](https://pub.switch.box/clf_Docket260510Responses_2026), at 1 (Nov. 16, 2026) [@clf_Docket260510Responses_2026].
+
+**Q.** Does any party argue that Rate HP would stop being appropriate if the Company's system became winter peaking?
+
+**A.** Yes. CIEC witness Dauphinais argues that my conclusion "depends on CL&P's distribution system remaining summer peaking with substantial winter headroom," and that "[o]nce winter loads begin to drive distribution investment, heat pump customers would be paying winter distribution energy charges set at roughly 29% of Rate 1 levels for the load causing that investment."[^wp-dauph-claim]
+
+Mr. Dauphinais does not claim that this is happening, or that it will happen soon. He acknowledges that "CL&P does not currently project a transition to winter peaking within its ten-year forecast horizon,"[^wp-dauph-concede] and the Company's Rates Rebuttal Panel testifies that the system remains summer peaking through its study period.[^wp-clp-summer] Nor does he estimate what a heat pump customer's load would cost to serve in a winter-peaking system. He simply asserts that a rate at 29% of Rate 1 would then be too low. He cites my response to CIEC-9(c), which estimated that cost, but he does not address the estimate.[^wp-dauph-ciec9]
+
+[^wp-dauph-claim]: [Dauphinais Rebuttal](https://pub.switch.box/dauphinais_Docket260510Rebuttal_2026) at 36:11–12, 37:1–3.
+
+[^wp-dauph-concede]: _Id._ at 36:14–15.
+
+[^wp-clp-summer]: [Rates Rebuttal Panel](https://pub.switch.box/davis_Docket260510Exhibit_2026) at 24:5–14.
+
+[^wp-dauph-ciec9]: [Dauphinais Rebuttal](https://pub.switch.box/dauphinais_Docket260510Rebuttal_2026) at 37:6–9 & n.150; _see_ [CLF-SC Response to CIEC-9(c)](https://pub.switch.box/clf_Docket260510Responses_2026), at 2 (Nov. 16, 2026) [@clf_Docket260510Responses_2026].
+
+**Q.** Is Mr. Dauphinais correct?
+
+**A.** No. Rate HP would remain appropriate in a winter-peaking system, because heat pump customers would still pay far more under Rate 1 than the costs they cause. To show this, I tested a scenario that is deliberately more pessimistic than anything Mr. Dauphinais or the Company projects. It makes two assumptions.
+
+First, the system becomes entirely winter peaking, meaning every substation and feeder would peak in winter. Under those conditions, every dollar of marginal distribution cost that the Company's study places in summer hours today moves to the hours between November and March when Connecticut's electricity demand is highest: the coldest mornings and evenings of the year. Summer load no longer drives any distribution investment at all.
+
+Second, new distribution capacity becomes `{python} "three" if wp.cost_multiplier == 3 else f"{wp.cost_multiplier:g}"` times as expensive. The Company's study finds that each kilowatt of load added in the hours that drive investment costs approximately `{python} dollar(wp.dist_today_cost_kw_year)` a year.[^wp-cost] I assume that it costs approximately `{python} dollar(wp.dist_winter_x_cost_kw_year)` instead. In practical terms, the same substation upgrade or feeder upgrade that the Company builds today would cost three times as much in this scenario. I do not suggest that this will happen. I chose it so that the test would be a hard one.
+
+[^wp-cost]: This is the Company's system-wide marginal cost of distribution substations and trunkline feeders: `{python} dollar(mc.table3_mc_kw_yr, 2)` per kilowatt-year in 2026 dollars, which the Company grosses up for secondary line losses to `{python} dollar(mc.target_mc_kw_yr, 2)`. The Connecticut Light and Power Company d/b/a Eversource Energy, Exhibit CLP-MCOS-2, _Marginal Distribution Cost of Service Study 2026–2031_, at 7 (Table 3) (July 14, 2026) [@clp_Docket260510Exhibit_2026e]; CL&P Response to OCC-863, Attachment 2 (Oct. 6, 2026) [@clp_Docket260510Response_2026e]; _see_ [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 14:14–21. My scenario multiplies the loss-adjusted figure by `{python} "three" if wp.cost_multiplier == 3 else f"{wp.cost_multiplier:g}"`, to `{python} dollar(wp.dist_winter_x_cost_kw_year, 2)` per kilowatt-year.
+
+**Q.** In this full winter peaking scenario, how much distribution cost would a heat pump customer's added load cause?
+
+**A.** In this scenario, the incremental cost of head pump load would be `{python} dollar(wp.dist_winter_x_inc)` a year, compared with `{python} dollar(wp.dist_today_inc)` today.[^wp-inc-today]
+
+[^wp-inc-today]: This is the incremental marginal distribution cost: the added distribution cost that the average fossil fuel-heated home's added load causes each year after it installs a heat pump, measured with the Company's own hourly marginal distribution costs. I introduce it in Section III above. _See also_ [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 20:3–8 and Figure 10.
+
+The cost a customer causes depends on how much load the customer adds in the hours that drive investment. Today, those hours are in the summer. In them, the average fossil fuel-heated home uses approximately `{python} f"{wp.dist_today_kw_before:.1f}"` kilowatts before installing a heat pump and `{python} f"{wp.dist_today_kw_after:.1f}"` kilowatts after. It adds only about `{python} f"{wp.dist_today_kw_added:.1f}"` kilowatt, because a heat pump adds little to a home's summer electricity use. At `{python} dollar(wp.dist_today_cost_kw_year)` per kilowatt, that results in an incremental cost of `{python} dollar(wp.dist_today_inc)` a year.
+
+In the full winter peaking scenario, those hours are in the winter, when the heat pump is heating the home. The same home uses approximately `{python} f"{wp.dist_winter_x_kw_before:.1f}"` kilowatt before installing a heat pump and `{python} f"{wp.dist_winter_x_kw_after:.1f}"` kilowatts after. It adds approximately `{python} f"{wp.dist_winter_x_kw_added:.1f}"` kilowatts, as opposed to the `{python} f"{wp.dist_today_kw_added:.1f}"` incremental kilowatts in today's summer hours. And in our scenario, each of those kilowatts of capacity would costs three times as much to construct. At `{python} dollar(wp.dist_winter_x_cost_kw_year)` per kilowatt, that results in an incremental cost of `{python} dollar(wp.dist_winter_x_inc)` a year.[^wp-method]
+
+[^wp-method]: I calculated these figures with the same hourly marginal distribution costs and the same average fossil fuel-heated home as my direct testimony. I sorted the Company's hourly marginal distribution costs from highest to lowest and assigned them to the hours of November through March, ranked by 2025 hourly load in ISO New England's Connecticut load zone, so that the hour with the highest winter load carries the highest cost. I then multiplied each hour's cost by three, and by the home's added load in that hour. The kilowatt figures are the home's average load in the hours that carry cost, with each hour weighted by its share of the cost. My response to CIEC-9(c) used a more extreme assignment, which places the costs on the hours when the heat pump home itself uses the most electricity. That assumes the system's peak coincides exactly with the home's own. Under that assignment, with costs tripled, the added distribution cost would be `{python} dollar(wp.dist_own_x_inc)` a year, and the home would still overpay by `{python} dollar(wp.dist_own_x_overpay)`. _See_ [CLF-SC Response to CIEC-9(c)](https://pub.switch.box/clf_Docket260510Responses_2026), at 2 & n.10.
+
+**Q.** What would happen to the overpayment in this full winter peaking scenario?
+
+**A.** It would shrink, but most of it would remain. Under Rate 1, the heat pump customer's added load pays `{python} dollar(wp.added_dist_charges)` a year in added distribution charges. That amount would not change in the scenario, because Rate 1 charges the same price per kilowatt-hour regardless of what the load costs to serve. Today, that load causes `{python} dollar(wp.dist_today_inc)` in distribution cost, so the customer overpays by `{python} dollar(wp.dist_today_overpay)`, or `{python} pct(wp.dist_today_overpay_share, 1)` of the added charges. In the scenario, it would cause `{python} dollar(wp.dist_winter_x_inc)`, so the customer would overpay by `{python} dollar(wp.dist_winter_x_overpay)`, or `{python} pct(wp.dist_winter_x_overpay_share)` of the added charges.
+
+In other words, a system that peaks entirely in winter, with capacity that costs three times as much, would remove only `{python} pct(1 - wp.dist_winter_x_overpay / wp.dist_today_overpay)` of the distribution overpayment.
+
+**Q.** Why would so much of the overpayment remain?
+
+**A.** Because the overpayment was never primarily caused by the season in which the system peaks. It is caused by recovering fixed costs through a per-kWh charge.
+
+As I explained in Section III, Rate 1's distribution charge recovers the cost of the entire existing system, spread over every kilowatt-hour sold. A home that installs a heat pump adds approximately `{python} comma(r.all_fossil_annual_kwh_delta)` kWh a year, and every one of them pays that full charge. But the cost the home causes is far narrower: only the new capacity needed to serve its load in the hours that drive investment. Even in the scenario, that is `{python} f"{wp.dist_winter_x_kw_added:.1f}"` kilowatts of capacity at `{python} dollar(wp.dist_winter_x_cost_kw_year)` a year. Moving the peak to winter raises that cost. It does not bring it anywhere near the `{python} dollar(wp.added_dist_charges)` that Rate 1 collects.
+
+For the overpayment to disappear, new distribution capacity would have to cost approximately `{python} dollar(wp.dist_break_even_kw_year)` per kilowatt a year, with all of it driven by winter load. That is about `{python} f"{wp.dist_break_even_multiple:.0f}"` times the cost that the Company's own study finds.
+
+**Q.** How would Rate HP be adjusted if the Company's system became winter peaking?
+
+**A.** The same way it was designed. Rate HP's winter distribution rate is set so that the average heat pump customer pays the distribution bill it paid before installing a heat pump, plus the distribution cost its added load causes.[^wp-design] If that cost rises, the rate rises with it. This is why I recommended that Rate HP be recalibrated in subsequent rate cases, and why I do not support its automatic expiry as the distribution system starts to become winter peaking.[^wp-recal]
+
+In the scenario, the average heat pump customer's cost-based distribution bill would rise from `{python} dollar(wp.dist_today_fair_dist_bill)` a year to `{python} dollar(wp.dist_winter_x_fair_dist_bill)`. Under Rate 1, the same customer would pay `{python} dollar(wp.dist_after_rate_1)`. To collect the higher amount, Rate HP's winter distribution energy charge would rise from `{python} cents(wp.dist_today_winter_charge)` per kWh to `{python} cents(wp.dist_winter_x_winter_charge)`, compared with `{python} cents(wp.rate_1_dist_charge)` under Rate 1. It would be `{python} pct(wp.dist_winter_x_winter_charge_share)` of the Rate 1 charge, instead of `{python} pct(wp.dist_today_winter_charge_share)`.
+
+A full winter-peaking system with triple the capacity upgrade costs would therefore call for a modest adjustment to Rate HP, not for its elimination.
+
+[^wp-design]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 85:2–7.
+
+[^wp-recal]: _Id._ at 7:9–12; [CLF-SC Response to CIEC-9(c)](https://pub.switch.box/clf_Docket260510Responses_2026), at 2.
+
+**Q.** Mr. Dauphinais argues that recalibration "does not address the costs that would be shifted in the interim." How do you respond?
+
+**A.** The cost shift he describes is small, and it is far smaller than the one Rate 1 causes today.[^wp-interim] Suppose the Company's system reached the scenario I describe before Rate HP had been recalibrated. The average heat pump customer would then pay approximately `{python} dollar(wp.dist_winter_x_fair_dist_bill - wp.dist_today_fair_dist_bill)` a year less than its cost-based distribution bill. Under Rate 1, the same customer overpays by `{python} dollar(wp.dist_today_overpay)` a year today, and would still overpay by `{python} dollar(wp.dist_winter_x_overpay)` in the scenario. Mr. Dauphinais would have the Authority accept the larger cost shift, which is occurring now, in order to avoid a smaller one that, by his own account, is not projected within the Company's ten-year forecast horizon.
+
+Nor would such a shift arrive without warning. Under my recommendation, the Company would update its marginal cost study in each rate case, and it already plans to begin forecasting winter peak loads at the substation level with its 2028 forecast.[^wp-forecast] The Authority would see winter costs rising long before they approached the levels in my scenario, and could reset the rate accordingly.
+
+[^wp-interim]: [Dauphinais Rebuttal](https://pub.switch.box/dauphinais_Docket260510Rebuttal_2026) at 37:3–5.
+
+[^wp-forecast]: _Id._ at 36:15–17 (citing CL&P Response to CIEC-051(a) and (b)).
 
 ## Auto-enrollment
 
-TBD: why HP customers old and new need to be auto-enrolled
+**Q.** How should customers be enrolled in the heat pump rate?
+
+**A.** Automatically. The Company should enroll every customer who installs a heat pump at the time of installation, through Energize CT or the New England Heat Pump Accelerator. It should also enroll the customers it knows to have already installed heat pumps, starting with those who received a rebate through Energize CT. Any enrolled customer could return to Rate 1.[^ae-how]
+
+[^ae-how]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 93:1–13.
+
+**Q.** Why should new heat pump customers be enrolled automatically?
+
+**A.** Because otherwise the rate will not solve the problem it was created to solve. Rates that customers must find and apply for on their own attract very few of them, as opt-in heat pump rates in Maine and New York have shown.[^ae-optin] A heat pump rate that few heat pump customers are on leaves the overpayment in place for nearly all of them.
+
+[^ae-optin]: _Id._ at 93:16–94:9.
+
+That is also why Rate HP only lowers winter volumetric rates and leaves the customer charge unchanged. No heat pump customer would pay more on Rate HP than on Rate 1, so every one of them can be enrolled without risk of a higher bill.[^ae-safe]
+
+[^ae-safe]: _Id._ at 95:1–10.
+
+**Q.** Does the Company disagree?
+
+**A.** Not with the premise. The Rates Rebuttal Panel states that automatic enrollment "warrants consideration because it could increase participation and reduce the risk that eligible customers fail to receive the rate." Its reservation is about implementation: "the Company's experience through its other operating companies indicates that automatic enrollment can present data-matching, systems, customer-service, and resource challenges that may be time-consuming and costly to resolve."[^ae-clp]
+
+[^ae-clp]: [Rates Rebuttal Panel](https://pub.switch.box/davis_Docket260510Exhibit_2026) at 29:13–30:2.
+
+**Q.** Is that a reason not to require automatic enrollment?
+
+**A.** No. That experience shows that it can be done. Eversource's Massachusetts electric company, NSTAR Electric, automatically enrolled every customer who had received a Mass Save heat pump rebate since 2019 before its heat pump rate took effect on November 1, 2025, and 71,490 customers were on the rate in its first month.[^ae-nstar] Whatever challenges automatic enrollment presented, Eversource capably resolved them in Massachusetts a year ago. I am confident it can do so in Connecticut, with the benefit of that experience.
+
+[^ae-nstar]: D.P.U. 25-08, [NSTAR Electric Company Response to Information Request DPU-2-4](https://pub.switch.box/nstarelectric_Docket2508Response_2026) (Jan. 23, 2026) ("Before the launch of the rate on November 1, 2025, the Company automatically enrolled all customers who had received a heat pump from a Mass Save Sponsor after January 1, 2019.") [@nstarelectric_Docket2508Response_2026]; D.P.U. 26-143, NSTAR Electric Company d/b/a Eversource Energy, [Revenue Decoupling Adjustment Factor Filing for Effect January 1, 2027](https://pub.switch.box/nstarelectric_Docket26143Revenue_2026), at 6 (Oct. 30, 2026) (net enrollment of 71,490 in November 2025) [@nstarelectric_Docket26143Revenue_2026].
+
+**Q.** Why should existing heat pump customers also be enrolled automatically?
+
+**A.** Because they are the customers already bearing the cost shift. As I explained in Section IV, fixed costs that other customers used to pay were shifted onto these customers when they installed their heat pumps, and extending the rate to them undoes that shift. But eligibility alone would undo little of it, for the same reason as with new customers: few would enroll on their own. Enrolling only new customers would stop the cost shift from growing, while leaving most of what has already built up in place.[^ae-existing] I address what this means for other customers' bills in Section VIII.
+
+[^ae-existing]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 96:1–12.
 
 
 ## VIII. Revenue Shortfalls
 
-[TBD. Table 1, rows 31–33; Whited's definition of revenue neutrality in OCC Response to RRU-221 (measured before heat pump adoption).]
+**Q.** If heat pump customers receive a discount, does that mean other customers must pay more?
 
-TBD: why auto-enrolling new customers doesn't lower revenue / therefore Rate HP is revenue neutral actually
+**A.** No, not for customers who have yet to install a heat pump, and about `{python} pct(pct_fossil)` of the Company's residential customers still heat with fossil fuels.[^rs-fossil] The word "discount" suggests that the Company would collect less from these customers than it does today. It would not. The average fossil fuel-heated customer pays about `{python} dollar(pre_td_bill)` a year in T&D charges on Rate 1. After installing a heat pump and enrolling in Rate HP, that customer would pay about `{python} dollar(hp_td_bill)`.[^rs-bills] The Company would collect slightly more from the customer than before, so there would be nothing for other customers to make up. That holds for every customer who installs a heat pump from now on.
 
-TBD: why auto-enrolling old customers does lower revenue / why that's the point / how to recover it from residential customers only without it leaking to other customers.
+[^rs-fossil]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 35:16, 41:9.
+
+[^rs-bills]: [CLF-SC Response to CIEC-1(a)](https://pub.switch.box/clf_Docket260510Responses_2026), at 1–3 (Nov. 16, 2026) [@clf_Docket260510Responses_2026].
+
+**Q.** How can a customer on a lower rate pay the Company more?
+
+**A.** Because the customer buys much more electricity. Rate HP lowers the price of winter T&D service, but a heat pump roughly triples the home's winter electricity use. The lower price and the higher usage net out to a slightly _higher_ bill. That is by design: Rate HP's winter rates are set so that the average heat pump customer pays what it paid before the heat pump, plus the roughly `{python} dollar(c1.inc_total)` a year in new T&D costs the heat pump causes.[^rs-design] Rate HP is a "discount" only in comparison with what the customer would pay if it installed a heat pump and stayed on Rate 1, _which is revenue the Company does not collect today_.
+
+[^rs-design]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 85:2–7.
+
+**Q.** Is there any case in which other customers would pay more?
+
+**A.** Yes, one: customers who already have a heat pump and are on Rate 1 today. Their electricity use would not change when they move to Rate HP. They would pay a lower winter rate on the same usage, an average of `{python} dollar(c1.dec_total)` a year less, and that revenue would be recovered from other residential customers.[^rs-existing] As I explained in Section IV, that is the point: those are fixed costs that other residential customers paid until heat pump customers took them on, and returning them is what it means to unwind the cost shift in order to restore intra-class equity.
+
+[^rs-existing]: CLF-SC Response to CIEC-1(a), at 2; CLF-SC Response to CIEC-2(b), at 1.
+
+**Q.** How large would the effect be on revenue, rates and bills?
+
+**A.** If the Authority directs the Company to automatically enroll the roughly `{python} comma(c1.existing_customers)` customers who have received a heat pump rebate through Energize CT, as I recommend, the Company would collect about **`{python} million(c2d.annual_total_shortfall)`** a year less from them: `{python} million(c2d.annual_dist_shortfall)` in distribution and `{python} million(c2d.annual_tx_shortfall)` in transmission. Recovering that amount from other residential customers would raise Rate 1's distribution rate by about **`{python} cents(c3.ceiling_per_kwh["dist"], 2)` per kWh** and its transmission rate by about **`{python} cents(c3.ceiling_per_kwh["tx"], 2)` per kWh**. Together, that is `{python} cents(c3.ceiling_per_kwh["total"], 2)` per kWh, or `{python} pct(c3.ceiling_per_kwh["pct_of_td"], 1)` of Rate 1's delivery rate, which is about **`{python} dollar(c6.ceiling_mean_monthly, 2)` a month** for the average residential customer not on Rate HP.[^rs-size] This is a one-time adjustment. It would not grow as more customers install heat pumps, because new heat pump customers do not reduce revenue.
+
+[^rs-size]: CLF-SC Response to CIEC-1(a), at 1–2; CLF-SC Response to CIEC-3(c), at 1–2; CLF-SC Response to CIEC-6(c), at 2.
+
+**Q.** What if the Authority does not want to make that adjustment all at once?
+
+**A.** There is a middle option between auto-enrolling existing heat pump customers automatically and excluding them entirely from the rate: make them eligible, and leave enrollment up to them. Because few customers enroll in optional rates on their own, enrollment would be far lower and more gradual, and I would expect the effect on other customers' rates and bills to be roughly an order of magnitude smaller.[^rs-middle] The trade-off is that most existing heat pump customers would keep overpaying.
+
+[^rs-middle]: CLF-SC Response to CIEC-3(c), at 2.
+
+**Q.** How would the reduced revenue from existing heat pump customers be recovered?
+
+**A.** That depends on when they enroll. If they enroll between rate cases, after rates have been set, the Company recovers the shortfall through its reconciling mechanisms: the Revenue Decoupling Mechanism (RDM) for distribution and the Transmission Adjustment Clause (TAC) for transmission. In a rate case, rates are instead set with these customers' usage counted on Rate HP, and Rate 1's rates are calculated to recover the difference from the residential customers who remain on it. For a full discussion of these mechanisms, see my response to CIEC-2(d).[^rs-recovery]
+
+[^rs-recovery]: CLF-SC Response to CIEC-2(d), at 2–5.
+
+**Q.** Between rate cases, would part of the shortfall be recovered from non-residential customers?
+
+**A.** Yes, unless the Authority acts. Mr. Dauphinais is correct on this point.[^rs-dauph] The RDM recovers a distribution shortfall through a single per-kWh charge on every rate class, and the TAC spreads a transmission shortfall across every rate class as well, so roughly half of the shortfall would fall on non-residential customers until the next rate case.[^rs-leak] I agree with him that it should not. The cost shift is within the residential class, and undoing it should stay within the residential class.
+
+[^rs-dauph]: [Dauphinais Rebuttal](https://pub.switch.box/dauphinais_Docket260510Rebuttal_2026) at 32:9–33:16.
+
+[^rs-leak]: CLF-SC Response to CIEC-2(d), at 3.
+
+**Q.** How can the Authority prevent that?
+
+**A.** The simplest way is to do in this rate case what would otherwise wait for the next one. If the Authority authorized the one-time, en masse auto-enrollment of existing heat pump customers, it should set Rate 1 and Rate HP in this proceeding with those customers' expected usage already counted on Rate HP instead of Rate 1. Rate 1's rates would then recover the difference from residential customers from the first day, and no shortfall from these customers would reach the RDM or the TAC. If a shortfall does arise between rate cases, the Authority can direct the Company to identify it and recover it from residential customers only. My response to CIEC-2(d) describes how.[^rs-fix]
+
+[^rs-fix]: CLF-SC Response to CIEC-2(d), at 4–5.
 
 
 ## IX. Recommendations
 
-[TBD. Table 1, row 34: reject Rate 6 as proposed.]
 
 **Q.** [TBD] What do you recommend?
 
 **A.** [TBD]
-<!--
-**[Working notes, not for filing]**
-
-- Agree that "revenue-neutral with Rate 1" is not necessary
-
-- NG CUSTOEMRS ELIGIBLE
-- Their argument: "the rate, which is intended to lower heat pumps bills, should only go towards the people who can already cut their energy bills by switching to heat pumps"
-- This already doesn't make sense: if you want to target, shouldn't you target it to those who CAN'T currently save?
-- Even if you wanted this conservative approach, the correct thing to look at is to TARGET THE RATE IT TO PEOPLE WHO WOULD SAVE WITH HEAT PUMPS AND THE RATE
-- And if you do that, and you set the rate so that you don't shift fixed costs away from fossil heating customers to heat pump customers, then nearly all of them DO SAVE.
-- In other words: the entire reason they don't save is because you overcharge them. So you should really target the rate to people who would save with heat pumps if they got the rate. And that includes nearly all heat pump customers, if you choose the rate that doesn't shift significant costs onto them!
-
-- "NG customers have other kinds of support like upfront discounts"
-- tease out how illogical this is.
-
-- LARGER DISTRIBUTION DISCOUNT
-- "it needs to be above marginal costs because we don't want cost-shifting"
-- "but it can't be at marginal costs because we do want cost-shifting"
-- even though they don't use the exact word, they do describe it as cost-shifting!!
-- they don't say why one kind of cost-shifting is extremely bad while the other kind is good.
-- and actually, the other kind is very bad: the state wants everyone to move to heat pumps, but the cost-shift is single handled making it so ng / most customers can't afford to move to heat pumps!
-- even if you accept the premise that despite these conditions, cost-shifts from HP to non-HP are very bad, but cost-shifts from non-HP to HP are desirable, THEY GIVE NO REASON WHY THE DISCOUNT COULDN'T BE LARGER.
-- They've only cut TK% of the space between current and marginal cost. Anything above 0% would still "put downward pressure on the amount of fixed costs that must be recovered from other customers"
-- So then why keep most of the overpayment? No reason given.
-- Why keep most of the overpayment when the overpayment is what doesn't allow NG to save, which is the stated reason that the discount shouldn't be offered to NG? No reason given.
-- NIETO TAKE
-- Agrees that gap should be "reduced as much as possible," the company has done so with winter block 2 of Rate 6, I think it shoul be lowered more to blah blah.
-- my overpayment is "a measure of the expected contribution of additional heat pump usage to the recovery of the costs of the existing system."
-- she doesn't say if she agrees or not. she just says: "even if setting lower rates closer to time-differentiated per-kWh marginal costs, charges would still need to recover a share of the overall allocated distribution revenue requirement for past increments, which should not only be allocated to summer months, but acoss all hours of the year."
-- she says just "even if you lower than, you shouldn't lower them all the way"
-- why? because "they still need to recover a share of the overall allocated distribtuon revenue requirement for past investments"
-- This doesn't make sense. Whether Rate 6 or Rate HP, they still both do that based on base load. You haven't explained why incremental load necessarily also needs to recover a share of the overall allocated RR, you've just stated it."
-- Nor have you admitted that it causes a cross-subsidy, which it clearly does.
-- So in actuality, it's a policy choice how much of other people's sunk costs you want to pay for with incremental hp loads. Because that's what you're doing. And there's no natural law that says it can't be zero.
-
-- NIETO ON my claim that HP load does not increase local facilities capacity require, so block 2 charge should not include "such a component"
-- This isn't what I said. I said "the comapny didnt supply any evidence that it does"
-- she agrees that because usage doewsnt drive these costs, it should ideally be a fixed charge. but when tit isn,t then "it must be recovered in the kWh charge"—sure, but the question is what rate is approprite for their usage level.
-
-- customer charge should recover sunk costs, but if you can't, then volumetric charge must continue to recover those costs. And that means that higher-than-average usage customers pay a higher share of embedded costs.
-
-
-- INCLUDE TRANSMISISON RATE
-- "Any differentiation between transmission and distribution rate components should reflect how the Company incurs the underlying costs"
-"Aligning the rate design with the applicable cost drivers promotes a more accurate price signal and reduces the risk that the discount will encourage usage during periods that create additional costs for the Company."
-- (I mean, the distribution one already will. But you can argue that you don't want it to go further.)
-- "the rate should be aligned with how ISO-NE allocates costs based on 12-CP"
-- "we developed transmission portion of Rate 6?? based on HP class?? monthly coincident peak and the rates charged to the Companh for transmission services, consistent with ISONE RNS transmission obglitation."
-- AND AGIAN IN NEITO
-- she acks the our method is good at calculating incremental cost
-- "The cost basis that is relevant for purposes of calculating the12
-marginal transmission component should be based on what drives the payment that the13
-Company makes to ISO-NE for transmission service as part of RNS tariff, not the14
-“resource” marginal cost approach that would normally be helpful to consider value of15
-peak-load shaving resources to the transmission system."
-- the actual issue is that ISO-NE has weird charging that doesnt' reflect marginal costs though it hsould.
-- "This2 avoided cost estimate is inconsistent with the financial marginal transmission cost that3
-the Company faces as an unbundled utility, which is essentially the RNS rate, which4
-does not change by month. To find alignment between transmission payments to ISO-5
-NE, the applicable probability of peak should estimate how likely each hour of the6
-month is to include the month’s peak load and hourly factors would apply to the7
-monthly RNS rate.""
-- Nieto claims that the financial margina cost the Company faces is "essentially the RNS rate, which does not change by month." But is that actually true? I don't think it is, right?
-- "To find alignment between transmission payments to ISO-5
-NE, the applicable probability of peak should estimate how likely each hour of the6
-month is to include the month’s peak load and hourly factors would apply to the7
-monthly RNS rate."
-- HERE IS THE ACTUAL CONCERN, OF INTRA-CLASS CROSS-SUBSIDIES: "f customers using heat pumps for10
-space heating were to drive up the month’s transmission system peak, it would affect11
-the corresponding ISO-NE payment. If they pay transmission charges set at the near-12
-zero winter resource marginal transmission cost, the net revenue shortfall incurred by13
-the Company would need to be recovered from all customers to keep the Company14
-whole." BUT IS IT TRUE
-
-
-WEIRD BUT IMPORTANT NIETO ON MY DEF OF CROSS-SUBSIDIES
-- um is here argument actually:
-"However, for optional rates to be revenue-neutral, the class allocation3
-of revenue requirement is based on overall Rate 1 charge. Over time, when the optional4
-heat pump rate has customers on it, the revenue target will specifically be established5
-for that optional rate, and it will likely have a lower per-kWh embedded cost allocation6
-relative to Rate 1 which would retain lower usage customers.""
-- like i dont think its revenue neutral in practice. but what is she claiming and why??
-
-
-
-
-- LEVEL FOR BLOCK 2?
-- "Using 700 kWh as the threshold is reasonable because it applies to a class-based
-benchmark rather than requiring an individualized calculation for every participating
-customer."
-- "This approach is consistent with common ratemaking practice and makes the rate easier for customers and the Company to understand and administer."
-- They're saying we want individual thresholds through meters, monitors, and software—but that this is unreasonable.
-- That's totally misleading.
-- We spent TK pagds showing why even though targeting the discount to incremental load is desirable in theory, using a single threshold in practice is a very bad idea because it introduces two big disortions since the threshold is not individualized.
-- We talked about ways to make it individualized precisely to show that they are impractical and therefore that a seasonal rate is superior, because it acehives the same ultimate goal that BGE is going for—lower bills for HP customers that reflect a TK% discount on their incremental load—but WITHOUT THE DISTORTIONS.
-- They don't engage with our points at all.
-- This is a strawman: our entire testimony is about how despite the fact that incremental load targeting is good in theory, using a single 700kWh is actually highly problematic, and because you can't practically target incremental load, you should do a seasonal rate because it achieves the same goal without the distortions. Eversource just ignores all this, falsely claiming that we are proposing individualized thresholds so as to double down on their approach without engaging with our actual points.
-- Low-income: "no they are not disadvantaged"
-- Even though they receive a lower discount (They admit it!)
-- They are not disadvantaged because they wouldn't pick it.
-- They wouldn't pick it because, if they got heat pumps, they'd "qualify for the low income rate" and receive a discount on all usage, not just the heat pump rate.
-- Three problems:
-- 1. The question is whether the design of the rate structurally disadvantages low-income customers or not. It does, they admit it.
-- 2. They are claiming that it wouldn't matter in practice because LMI customers installing heat pumps would just get the low-income rate.
-- 3. It shouldn't be an either-or, they should stack.
-- 4. But more to the point: there is no mechanism in place to ensure this is the case. And that super matters because right now only TK% of eligible customers are on the discounts. (Nor have they analyzes whether the discount would lead their bills to go up)
-
-- Totally ignore the other point, which is high income customers GETTING MORE BENEFIT. They need it less and they get more.
-- Also ignore the point that they can reach the same goal WITHOUT THE BLOCK.
-- Also ignore the NG point.
-
-- "The Company decided to adopt a block energy rate structure which is effectively a seasonal rate, except that instead of a discounted rate to the entire usage of the customer in those winter months, with the proposed structure, only the customer usage in the second block faces a winter-specfici price "discount".
-
-- Why block: "The benefit of a block structure is10
-that it ensures recovery of the majority of existing costs of the system in the initial or
-baseline monthly usage, while the second winter block is lowered to reflect more12
-closely the incremental costs in the winter. This helps encourage customer heat pump13
-adoption and improve system utilization in winter months."
-- This is the core: they pay what they paid before on the load they had before. And the incremental load is discounted to "reflected more closely the incremental costs in winter"
-
-
-- WHY NOT TOU FOR HP
-- "If the Company were to propose a rate without a block structure intended to encourage12
-beneficial electrification, it would require shifting a much larger share of the class13
-revenue target to the fixed component of the rate, so that the TOU per-kWh charges14
-can be further lowered towards distribution and transmission marginal costs. A higher15
-customer charge might make the rate unappealing to the average customer"
-- " This was a16
-major factor that drove the Company not to propose an unblocked TOU rate at this17
-stage. In the future, once more heat pumps have been adopted and it has its own class18
-revenue target, it may be possible to consider offering an alternative rate TOU19
-differentiation."
-
-- Why block instead of seasonal: to target "heat pump load will drive the customer monthly7
-usage above the average winter consumption typical of non-electric customers, which8
-is about 700 kW/month per month. The lower winter price applies to monthly usage9
-above 700 kWh, which would effectively include added winter electrification loads."
-- Effectively, they think their load looks like this. But it's way wider.
-- But it doesn't actually target, because almost nobody is near the mean. So instead you end up applying discounts to non-kWh anyway, but in a way that is systematically biased.
-- "This lower price signal encourages usage". Yes, it would do so in a seasonal price as well. "Even if other added winter usage benefits from the lower price, the rate incentivizes expansion of load and beneficial electrificaiton takes place, even if the lower price affects more than just electric space heating." IF THEYRE OKAY WITH THIS, THEYRE OKAY WITH SEASONAL, BECAUSE THIS APPLIES JUST AS WELL FOR SEASONAL.
-- So they're okay with leakage. Why then wouldn't they go for a rate that isn't systematically biased in favor of the rich against the poor, and DF over NG?
-- To go through the pantomime that they are targetting, when they are really not? At hwatever price?
-
-- NIETO TOU COST ANALYSIS VS. WHITED TOU RATE
--
-
-
-AUTO-ENROLLMENT
-- It's interesting because then people would use the rate
-- But it's takes time and work to do!
-- Yes, everything does. You figured it out in Mass.
-
-
-- Whi
-
-
-
-THINGS THEY IGNORED
-- Default rate / pricing incremental load above marginal cost SHIFTS COSTS FROM FOSSIL HEATING CUSTOEMRS TO HEAT PUMP CUSTOMERS
-  - They pay $TK more after they switch. Those are all costs they're grabbing from fossil-heating customers. Explain two mechanisms.
-- The idea that you shouldn't offer a lower rate to NG customers because they lose money when they switch to heat pump on the not-lower rate is 1. bad methodology (it should be if they lower bills WITH THE DISCOUNT) and 2. ignores the fact that the only reason they don't save money IS BECAUSE OF THE COST SHIFT ABOVE (if you price at marginal cost, most of them save. and you can't do that with a tiered design, because you structurally exclude NG customers)
-
-
-
-
-CIEC
-
-- Is the overcharge actually an overcharge?
-- No.
-- Rates are set to recover embedded cost revenue requirement, which is predominantly of fixed costs of facilities already in service.
-- Just because embedded cost-based rates are higher than marginal cost based rates "does not mean these customers are being overcharged. It means their usage is controbting the recovery of existing fixed costs that would otherwise have to be recovered from other customers."
-- This gets the causality backwards: when they increase their usage under fixed charge, they take fixed charges from other people. That is precisely the consequence of their kwh "putting downward pressure on rates."
-- NOT A CROSS-SUBSIDY
-- "pricing above marginal cost  places “downward pressure on average rates for all." "customers over time” by “spreading fixed costs over a larger sales base." that is a benefit of load growth that is shared with all customers, not an inequitable cross-subsidy"
-- "he same excess of18
-charges over marginal cost cannot be a legitimate contribution to fixed costs before a19
-customer installs a heat pump and an “overcharge” afterward.""yes it can, because the latter is shifting costs onto heat pump customers, and it is doing so in a systematic and signifiant way.
-- it's one and the same thing. It is 100% a cost-shift. The question is whether this is desirable or not.
-
-
-INREMENTAL LOAD SHOULD NOT BE SET AT MC
-- Correct: "e. It treats marginal cost as the full14
-measure of what heat pump load should pay for distribution and transmission, so that15
-load would make essentially no contribution to CL&P’s embedded costs"
-- marginal costs should "inform rate design" and "Server as a floor"
-- should not "determine how embedded costs are allocated" or "how much of these costs any group of customers pays"
-- THIS GOES AGAINST THE UTILITY'S OWN PRACTICE, because rate 6 definitely deos this.
-- authority should not use mcos to "Exempt any customers load from contributing to them"
-- we are not exempting a customers load, only their incremental load.
-- Doesn't say why.
-- In reality, the allocation of fixed costs is a choice.
-- PROBABLY SKIP
-
-- COMPARISON OF RATE 6 and RATE HP
-- incrementa charges = mc vs. > mc
-- only applies to customers who add new hp load vs. existing ones
-- we also do transmission
-
-- ON EXISTING CUSTOMERS
-- existing customer = not new load, just lower costs.
-- assumption: if your load is already under a rate, then you need to show that discount is needed to cause or retain any load
-
-- FOR INDUSTRIAL CUSTOMRS THEY SAID IT NEEDS TOBE 50/50
-
-- STRAW MAN ON "SOME MUST PAY MORE"
-- "The residential class’s share of CL&P’s revenue14
-requirement is determined through the ACOSS and revenue allocation, and does not15
-decline because some residential customers are placed on Rate HP""
-- "If heat pump customers pay less, other customers must pay more"
-- Willfully ignoring my point made extensively.
-- NEW: pay more than before
-- aa this is not true going forward, and CLP agrees.
-- OLD: pay less so others pay more. You end up in the same exact place as "rebalancing cost recovery with  within the class from usage charges towards fixed charges" but with WAY FEWER SECONDARY IMPACTS.
--  aka It is only true for HP customers already on the rate.
-- But if you think its legitimate for new HP customers to pay less, then what reasoning do you have for not allowing existing customers to do the same????
-
-
-- ON SHORTFALL
-- pretty much accurate, but he ignores the most obvious mechanism for solving the problem
-- since this mostly a problem for auto-enrollment en mass, you can just move the kwh out of the denominator from the get go, and the equivalent thing for transmisison.
-- it doens't requroe new commisiso naction, it just requries doing a thing in this rate case.
-
-
-- TRANSMISSION
-- CLARIFY: this is endemic to heat pump adoption full stop.
-- HP load in winter months inreases CL&Ps monthly peak loads in the winter therefore increases the tarnsmission costs allocated to CL&P.
-- CL&P says "each 1 MW increase in tht load increased its 2026 RNS charges by 14K per month"
-- he claims I say: ",” and that if CL&P’s load in a6
-January peak hour rises, CL&P “pays a larger share” of regional transmission costs. 138""
-- HE MISCHARACTERIZES ME, claiming that i think HP adoption -> higher peak -> higher cost. But my point if that is only true if higher peak -> higher share -> higher cost. And that this is unlikely.
-- SUM: Nevertheless, fine. Do it on marginal financial cost instead of marginal resource cost. Holding everyone else still, that still leaves an overpayment of TK. And that's unlikely.
-
-
-- winter: "S IT REASONABLE TO ASSUME THAT WINTER HEAT PUMP LOAD . "Mr. Velez’s conclusion depends on CL&P’s distribution system remaining summer11
-peaking with substantial winter headroom. 1""
-- i dont assumme that, and my conclusion doesnt depend on it.
-- "Once winter load begins to drive distribution investment, heat pump customers woudl be paying winter distribution energy charges set at roughly 29% of Rate 1 levels for the load causing that investment"
-- recalibrate later—what about costs shifted in the interim?
-- this makes it seems like it's going to happen all at once, and then be stuck for years driving significant cost-shifts.
-- that's not it at all. it'll happen pretty gradually. and investments  are always set on FORECASTS. so once the forecasts start to trigger winter investment, move the rates. voila. no cost shifting, do it ahad of time.
-- also wow now you hcare about cost shifts
-- "i have not analyzed winter" -> cause i couldn't.
-
-- conclusion
-- totally agree with all three.
-- i explain how to do i, ii, and iii! -->
-
-
-## X. Conclusion
-
-**Q.** Does this conclude your surrebuttal testimony?
-
-**A.** Yes, it does.
-
-<!-- ===================================================================
-READING NOTES. The content-hidden div below never renders (HTML or Word).
-Delete it, or move what survives into the testimony, before filing.
-Each heading mirrors the document's own sections; extracts are in
-context/sources/ct_hp_rates/. Pinpoints: just sources-cite <extract.md> "<quoted words>"
-==================================================================== -->
-
-::: {.content-hidden}
-
-# Dauphinais rebuttal (CIEC), Nov. 18, 2026
-
-PDF: inbox/2026-12-07_ct_260510_rebuttals/26-05-10_CIEC_Rebuttal_Testimony_and_Exhibit_of_James_R._Dauphinais.pdf
-Extract: pura_260510_rebuttal_testimony_ciec_dauphinais.md · Cite as "Dauphinais Rebuttal" · https://pub.switch.box/dauphinais_Docket260510Rebuttal_2026
-
-## III. Response to CLF-SC witness Velez
-
-### A. Proposed Rate HP
-
-### B. The claimed "overcharge" is a contribution to embedded costs
-
-### C. Rate HP is not revenue neutral
-
-### D. Winter load affects CL&P's transmission costs
-
-### E. Winter distribution costs will not remain near zero
-
-### F. Recommendations
-
-
-
-# Rates Rebuttal Panel (CL&P: Davis, Parsons, Nieto), Nov. 18, 2026
-
-PDF: inbox/2026-12-07_ct_260510_rebuttals/Exhibit_CLP-RATES-REBUTTAL-1.pdf
-Extract: exhibit_clp_rates_rebuttal_1.md · Cite as "Rates Rebuttal Panel" · https://pub.switch.box/davis_Docket260510Exhibit_2026
-
-
-## III. Proposed Rate 6 (eligibility, revenue neutrality, discount design, Block 2, enrollment, TOU costs, marginal cost vs. cross-subsidy)
-- they said people support, but differ on discount, transmission in scope, cutoff, opt-out vs. auto-enroll, eligibility
-- Whited:
-    - reject proposed Rate 6 and adopt "cost-based, seasonal opt-in TOU" with seasonal and 4.3:1 summer and 1.7:1 winter.
-    - Rate 6 does not incentivize shifting electricity usage to off-peak periods
-    - should be revenue neutral with rate 1, reflect seasonality of costs, provide price signals for customers to shift costs out of peak hours
-    - both NG and ER
-- why no seasonal tou
-  - she dismissed existing tou Rate 7, even though it is "time-varying and cost-based" with significant differentials applied to all charges
-  - she wants her thing to be opt-out
-  - we could just update rate 7
-  - "whited ignores practical considerations for actually implementing rates" .. why are?
-  - IMPORTANT LANGUAGE "While Rate 6 is designed to target incremental heating load, while avoiding overt20
-discounts and cost shifting"
-  - she doesnt say how this target incremental heating load
-  - "We are proposing Rate 6 as an alternative, opt-in space heating rate that is cost-based14
-(for all components of distribution service), provides a seasonal TOU characteristic,15
-and provides a targeted incentive rate for new, incremental heat pump load. Its design16
-is economically efficient, and simple to understand."
-    - HOW THE FUCK ARE THEY DEFINING ALL THIS
-  - ** "Rather than focusing on TOU prices for distribution, the Company achieves implicitly18
-similar incentives to expand usage through its proposed block rate structure. Rate 619
-lower distribution cost component in block 2 encourages adding load in winter months20
-relative to the summer season. There is not a meaningful cost-based justification for2
-time-of-day differentiation in distribution charges in the winter
-
-  - ** GOOD QUOTES: "As explained in Ms. Nieto’s direct testimony, the distribution hourly loads result in5
-almost zero probability of peak in the winter. Thus, marginal hourly distribution costs6
-outside of the summer months June through September are essentially zero... The upstream distribution summer peak loads will continue to drive investment12
-needs during that period and beyond."
-  - TOU IN WINTER IS NOT COST BASED BECAUSE MARGINAL TOU COSTS IN WINTER ARE ZERO
-
-  - why is it unnecessary for the HP rate to be revenue neutarl with rate 1?
-  - "these is no evidence that cost under-recovery will occur". In other words: if cost under-recovery where to occur under the HP rate, it would be necessary for it to "be revenue neutral with rate 1." This is pretty incoherent: if cost under-recovery does not occur, then the rate IS revenue neutral or revenue-positive with respect to rate 1, which is true in the new HP customer scenario.
-  - Usage below and up to 700 kWh remains at the "revenue neutral tier 1 volumetric rate". The rate is no longer "revenue neutral" in this case...
-  - super super confused, but likely not worth picking a fight about
-  - CLP claims that Synapse designed a revenue neutral rate on only usage prior to added load
-  - CLP doesn't like that Synapse's rate can't specifically differentiate heat pump from any other incremental, new load (but same for Rate 6??)
-  - this whole section is mostly totally insctrutable
-
-  - Shoud NG customer be eligible for the heat pump rate.
-  - "No, the Company specifically excluded natural gas customers from the heat pump rate
-due to potential adverse financial consequences for customers"
-  - "One of the principal16
-considerations in developing the rate was to focus eligibility on customers who are most likely to achieve a favorable financial outcome from electrifying their heating load, which are delivered fuel customers."
-  - "This targeting is intended to avoid encouraging conversions that may not reduce a customer’s overall energy costs, which20
-is more likely with gas conversions."
-  - AKA we won't let NG customer pay less if they get heat pumps because we're concerned if they get heat pumps that they'll pay more.
-  - This is incredibly stupid because it doesn't take into account THE EFFECT OF THE DISCOUNT ON WHETHER THEY SAVE AFTER THEY CONVERT.
-  - "We do not have evidence that customers converting from NG heating to a heat pump would be financially better off"
-  - "Direct the rate toward customers that are more likely to gain an affordability benefit by converting to heat pumps"
-  "We want to give the rate to people who already save when they get heat pumps."
-  Not: "we want to give the rate to people who save if they get heat pumps AND THE RATE."
-
-- "Are there other funding mechanisms available to customers with natural gas4
-heating that wish to install heat pumps?"
-- It's okay that we're not offering the rate that doesn't overcharge heat pump customers to natural gas customers because those customers can get upfront discounts.
-- Make no sense at all.
-- First off, a HP rate isn't a funding mechanism. It's a correction to you use heat pump customers as a piggy bank to move fixed costs of other people.
-- second off, OMG!!!!!
-
-- Should the discount be larger?
-- the rate should be above marginal cost so that they cover incremental costs of their usage rather than shifting these costs to nonparticipants
-- AGREE
-
-- BUT: "for the rate to contribute meaningfully to affordability beyond the participating customers" the usage should recover MORE than these costs and "make a reasonable contribution toward fixed system costs"
-- "that contribution can place downward pressure on the amnount of fixed costs that much be recveored from other usage and customers"
-
-- So they're saying: we must absolutely not shift costs from heat pump customers to non-heat pump customers. But it is desirable to shift costs from non-heat pump customers to heat pump customers.
-- 1. This inconsistent. If it's very bad to shift costs from heat pump customers to non-heat pump customers, why is it good to shift them from non-heat pump customers to heat pump customers?
-- 2. Given that 1. the state is trying to get everyone to adopt heat pumps and 2. the cost-shift is single handedly responsible making heat pumps not work for most people. It doesn't make sense.
-- 3. But even if you want to leave some cost-shift in there, it should be _much_ closer to eliminating it than where it is now.
-
-
-# Whited direct (OCC / Synapse), Oct. 21, 2026
-
-PDF: inbox/2026-12-07_ct_260510_rebuttals/Synapse - Eversource COS and Rate Design Testimony Final.pdf
-Extract: pura_260510_direct_testimony_occ_whited.md · Cite as "Whited Direct" · https://pub.switch.box/whited_Docket260510Prefiled_2026
-Related notebook: notebooks/synapse_tou.qmd
-
-## II. Summary of conclusions and recommendations
-
-## V.A. Rate 6 will result in cost shifting
-
-## V.B. Rate 6 eligibility undermines its objectives
-
-## V.C. Cost-based seasonal TOU electrification rate (her proposal)
-
-# Cross-cutting: possible surrebuttal themes
-
-:::
-
-k

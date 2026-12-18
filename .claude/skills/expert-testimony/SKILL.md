@@ -208,10 +208,15 @@ def pct(x, accuracy=0):
 
 From the report directory:
 
-- `just testimony` — Renders `expert_testimony.qmd` to the standard testimony Word file: cover page, running header, per-page line numbers, Times New Roman 12 pt, double-spaced Q/A.
+- `just testimony` — Renders `expert_testimony.qmd` to the testimony Word file: cover page, per-page line numbers, page numbers, Times New Roman 12 pt, double-spaced Q/A.
 - `just typeset expert_testimony.qmd` — Renders to ICML for InDesign.
 
-There is **one** testimony format for every commission; only the docket details change. Those details live in a `testimony:` block in the `.qmd` frontmatter. `just testimony` checks the block first and stops with a plain-English list of anything missing, misspelled, or still a `[PLACEHOLDER]`.
+There are **two** Word layouts, each copied from a filing the commission accepted, and `testimony.format` picks one:
+
+- `md` (the default): the Maryland PSC filing (CCAN, Case No. 9888). "BEFORE THE" cover with a docket caption, three-line running header, `Q.`/`A.` in their own 0.5" column, section titles with the words underlined, 9 pt between paragraphs, 11 pt footnotes.
+- `ct`: the Connecticut PURA filing (Velez Direct, Docket No. 26-05-10, `reports/ct_hp_rates/expert_testimony_20261020.docx`). "STATE OF CONNECTICUT" cover, then a table of contents page; no running header; `Q. …` and `A. …` inline at the margin; section titles capitalized (`I. INTRODUCTION`); no space between paragraphs, follow-on paragraphs indented 0.5"; bold-italic figure and table titles; 10 pt footnotes. The contents is a Word field: the render fills in its page numbers from a LibreOffice layout, and Word recomputes them when the file is opened (it asks to update fields; say yes).
+
+Only the docket details change between filings in the same layout. Those details live in a `testimony:` block in the `.qmd` frontmatter. `just testimony` checks the block first and stops with a plain-English list of anything missing, misspelled, or still a `[PLACEHOLDER]`.
 
 ```yaml
 testimony:
@@ -229,12 +234,15 @@ testimony:
   on_behalf_of: Chesapeake Climate Action Network
   date: 2026-09-22
   # version_label: PUBLIC VERSION        # optional
+  # format: ct                           # optional: md (default) or ct
 ```
+
+Review the Word file in Word, or a PDF made from Word. Google Docs draws Word line numbers small, blue and against the text, and numbers the lines of footnotes; the filed CT direct testimony shows all of this in Google Docs too, so it says nothing about the file.
 
 For a plain-language walkthrough aimed at the person writing the testimony, see [`context/code/expert_testimony_user_guide.md`](../../../context/code/expert_testimony_user_guide.md).
 
 To start a new testimony, run `just new-testimony <path>.qmd` from the repo root: it writes a file with every field present as a `[PLACEHOLDER]`. `just check-testimony <path>.qmd` validates without rendering.
 
-Write headings with typed numerals (`## I. Introduction`, `### A. Subtopic`); the filter underlines only the words, not the numeral. Questions and answers are `**Q.**` / `**A.**` paragraphs.
+Write headings with typed numerals (`## I. Introduction`, `### A. Subtopic`) in ordinary case; in `md` the filter underlines only the words, not the numeral, and in `ct` it capitalizes top-level titles. Questions and answers are `**Q.**` / `**A.**` paragraphs.
 
-Implementation: `lib/just/testimony.py` (fields and validation), `lib/just/templates/filters/testimony.lua` (cover page and Q/A layout), and the model Word file built by `lib/just/templates/build_expert_testimony.py` (rebuild with `uv run python -m lib.just.templates.build_expert_testimony` after changing it, and commit the `.docx`).
+Implementation: `lib/just/testimony.py` (fields and validation), `lib/just/templates/filters/testimony.lua` (cover page and Q/A layout), and the model Word files built by `lib/just/templates/build_expert_testimony.py` (rebuild with `uv run python -m lib.just.templates.build_expert_testimony` after changing it, and commit both `.docx` files).

@@ -78,6 +78,7 @@ testimony:
 | `and_exhibits`     | no       | `true` if exhibits are filed with the testimony. Defaults to no.                                                 | Adds "AND EXHIBITS" to the cover title                |
 | `witness_title`    | no       | A line under the witness name, e.g. `Executive Director, Switchbox`. Delete the line if you do not want one.     | Cover page                                            |
 | `version_label`    | no       | An extra cover line such as `PUBLIC VERSION`                                                                     | Cover page                                            |
+| `format`           | no       | `md` (the Maryland PSC layout, the default) or `ct` (the Connecticut PURA layout). See below.                    | The whole file                                        |
 
 Tips:
 
@@ -169,7 +170,7 @@ To read what you've written while you write it, run `just render expert_testimon
 
 ## What the Word file looks like
 
-The format follows the Maryland PSC filing, and is the same for every commission.
+There are two layouts, each copied from a filing the commission accepted. `format: md` (the default) follows the Maryland PSC filing and is described first; `format: ct` follows the Connecticut PURA filing and is described after it.
 
 **Cover page** (no line numbers, no header or footer): "BEFORE THE" and the commission name; the docket caption on the left with the case number on the right, and the rules around it; then "DIRECT TESTIMONY AND EXHIBITS OF", the witness name and title, "ON BEHALF OF" the party, any version label, and the date.
 
@@ -183,9 +184,19 @@ The format follows the Maryland PSC filing, and is the same for every commission
 - **Headings** bold, with the words underlined and the numeral not.
 - **Footnotes** in 11 point, without line numbers.
 
+**The Connecticut layout** (`format: ct`) copies Velez Direct in PURA Docket No. 26-05-10 (`reports/ct_hp_rates/expert_testimony_20261020.docx`). It differs from the above in these ways:
+
+- **Cover page:** "STATE OF CONNECTICUT" over the rest of the commission name, the docket number, the caption as one centered paragraph, then "SURREBUTTAL TESTIMONY", "OF", the witness, "ON BEHALF OF", the party and the date, all in capitals. The witness title is not printed.
+- **Table of contents** on the second page, listing each top-level section and its page. It is a Word field: the render fills in page numbers from a LibreOffice layout of the file, and Word asks to update fields when the file opens, which recomputes them with Word's own page breaks. Say yes.
+- **No running header.** Page numbers are centered at the bottom.
+- **Questions** start "Q." at the margin and are bold throughout; answers start with a bold "A." at the margin. There is no space between paragraphs, and a follow-on paragraph of an answer starts with a 0.5" indent.
+- **Headings** bold and capitalized ("I. INTRODUCTION"), with no underline.
+- **Figure and table titles** bold italic and double-spaced, without line numbers. **Footnotes** in 10 point.
+
 ## Handing it off
 
 - **Send the `.docx` itself.** Don't open it in Google Docs and re-export it. Google Docs drops the fonts and may drop the line numbers, which is the problem this tool exists to solve.
+- **Judge the layout in Word, not Google Docs.** Google Docs shows a Word file's line numbers small, blue and pressed against the text, and numbers the lines of footnotes. It does this to the filed Connecticut testimony too, so none of it is a problem with the file.
 - **Open it once in Word and look it over** before filing: check the cover page, flip through a few pages, and check that tables and figures sit where you expect. Small adjustments in Word (such as moving a page break) are fine; fix wording in the `.qmd` and re-render so the two stay in sync.
 - Re-rendering always produces the whole file again. Edits made directly in Word are lost the next time you run `just testimony`.
 
@@ -206,6 +217,6 @@ You don't need these to write testimony. They are for whoever maintains the tool
 - [`lib/just/testimony.py`](../../lib/just/testimony.py): the form's fields, the checks, `new-testimony`, `check-testimony`.
 - [`lib/just/draft.py`](../../lib/just/draft.py): runs the render.
 - [`lib/just/templates/filters/testimony.lua`](../../lib/just/templates/filters/testimony.lua): builds the cover page and lays out the questions, answers, and headings.
-- [`lib/just/templates/build_expert_testimony.py`](../../lib/just/templates/build_expert_testimony.py): builds the Word model file (fonts, spacing, line numbers, header) that `expert_testimony.docx` in the same folder is saved from. Re-run it after changing the format, and commit the new `.docx`.
+- [`lib/just/templates/build_expert_testimony.py`](../../lib/just/templates/build_expert_testimony.py): builds the Word model files (fonts, spacing, line numbers, header) that `expert_testimony.docx` (md) and `expert_testimony_ct.docx` (ct) in the same folder are saved from. Re-run it after changing a layout, and commit both `.docx` files.
 - [`tests/just/test_testimony.py`](../../tests/just/test_testimony.py): the tests.
 - The writing skill: [`.claude/skills/expert-testimony/SKILL.md`](../../.claude/skills/expert-testimony/SKILL.md).

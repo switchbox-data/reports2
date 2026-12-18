@@ -422,6 +422,73 @@ def test_plain_tables_for_google_strips_the_table_style_formatting(tmp_path):
     assert 'w:styleId="CaptionLead"' in styles  # everything else is untouched
 
 
+def test_markdown_title_is_the_yaml_title_else_the_first_h1_outside_code():
+    assert hs.markdown_title('---\ntitle: "Rate memo"\nauthor: X\n---\n# Other\n') == "Rate memo"
+    assert hs.markdown_title("```\n# not this\n```\n## Intro\n# The *real* [title](https://x.org) {#t}\n") == (
+        "The real title"
+    )
+    assert hs.markdown_title("## No top heading\n") is None
+
+
+def test_reference_doc_footer_has_the_rule_logo_title_and_page_number_and_the_title_fills_in(tmp_path):
+    with zipfile.ZipFile(hs.REFERENCE_DOCX) as z:
+        footer = z.read("word/footer1.xml").decode()
+        assert "word/media/switchbox_logo.png" in z.namelist()
+    assert footer.count("<w:tc>") == 3 and footer.count(hs.FOOTER_RULE.lstrip("#")) == 3
+    assert hs.FOOTER_TITLE_PLACEHOLDER in footer and " PAGE " in footer and "NUMPAGES" not in footer
+    path = tmp_path / "x.docx"
+    path.write_bytes(hs.REFERENCE_DOCX.read_bytes())
+    hs.fill_footer_title(path, "Gas & electric rates")
+    with zipfile.ZipFile(path) as z:
+        footer = z.read("word/footer1.xml").decode()
+    assert "Gas &amp; electric rates" in footer and hs.FOOTER_TITLE_PLACEHOLDER not in footer
+
+
+def _house_footer(title_style: dict[str, Any], page_style: dict[str, Any], *, logo: bool = True) -> dict[str, Any]:
+    def cell(*elements: dict[str, Any]) -> dict[str, Any]:
+        return {"content": [{"paragraph": {"elements": list(elements)}}]}
+
+    first = {"startIndex": 4, "endIndex": 5, "inlineObjectElement": {}} if logo else {"startIndex": 4, "endIndex": 5}
+    table = {
+        "columns": 3,
+        "tableRows": [
+            {
+                "tableCells": [
+                    cell(first),
+                    cell(
+                        {
+                            "startIndex": 7,
+                            "endIndex": 18,
+                            "textRun": {"content": "Rate memo\n", "textStyle": title_style},
+                        }
+                    ),
+                    cell(
+                        {
+                            "startIndex": 20,
+                            "endIndex": 21,
+                            "autoText": {"type": "PAGE_NUMBER", "textStyle": page_style},
+                        },
+                        {"startIndex": 21, "endIndex": 22, "textRun": {"content": "\n", "textStyle": {}}},
+                    ),
+                ]
+            }
+        ],
+    }
+    return {"footers": {"kix.f": {"content": [{"startIndex": 1, "endIndex": 23, "table": table}]}}}
+
+
+def test_the_house_footer_gets_semibold_title_and_medium_page_number_and_other_footers_are_left_alone():
+    imported = _house_footer({"bold": True, "weightedFontFamily": hs._font(400)}, {"weightedFontFamily": hs._font(400)})
+    plan = hs.house_style_requests(imported, {})
+    weights = [r["updateTextStyle"]["textStyle"]["weightedFontFamily"]["weight"] for r in plan.requests]
+    assert plan.counts["footer"] == 2 and weights == [600, 500]
+    assert all(r["updateTextStyle"]["range"]["segmentId"] == "kix.f" for r in plan.requests)
+    done = _house_footer({"weightedFontFamily": hs._font(600)}, {"weightedFontFamily": hs._font(500)})
+    assert hs.house_style_requests(done, {}).counts["footer"] == 0
+    no_logo = _house_footer({"bold": True}, {}, logo=False)
+    assert hs.house_style_requests(no_logo, {}).counts["footer"] == 0
+
+
 # --- create_doc ------------------------------------------------------------------------------------------------
 
 

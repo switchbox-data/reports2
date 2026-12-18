@@ -12,6 +12,10 @@ The styles come from **Switchbox Document Template** (Admin shared drive; see :m
   underlined), footnote numbers (CARROT, bold Plex), the "Caption Lead" character style (CARROT, applied by
   ``filters/switchbox_doc.lua`` to "Table 1:" / "Figure 1:"), the "Source" paragraph style (Plex 8, grey), footnote text (Plex 8 pt, grey #999999 like Source lines, 4 pt apart), Heading 5 captions at 10 pt
   (:data:`lib.data.house_style.NAMED_STYLE_OVERRIDES`) and the Table style (Plex 9, 2.25 pt rule above the header, 0.5 pt rules below it and between rows, no vertical rules).
+* The footer on every page, as in the template's: under a 0.5 pt grey rule, the Sky "conjoined" logo
+  (``switchbox_logo_conjoined_sky.png``), the document title (bold Plex 9, grey; a placeholder that
+  :func:`lib.data.gdrive.create_doc` fills in) and the page number (Plex 9, grey), centered against each other in a
+  three-cell table. Unlike the template, page 1 has the footer too: a document made from Markdown has no cover logo.
 
 Fonts are named, not embedded: Word users need Lora and IBM Plex Sans installed (free, from Google Fonts). Google Docs
 has both, and :func:`lib.data.house_style.apply_house_style` finishes the job there.
@@ -254,8 +258,130 @@ def patch_theme_xml(xml: str) -> str:
     return re.sub(r'(<a:minorFont>\s*<a:latin typeface=")[^"]*', r"\g<1>Lora", xml)
 
 
+# Footer, as in the template's: under a 0.5 pt grey rule, the Sky "conjoined" logo (Brand Identity › Canonical Assets ›
+# Conjoined › SVG › conjoined-sky.svg, rendered to PNG at 3x because Google Docs cannot show SVG), the document title
+# (:data:`lib.data.house_style.FOOTER_TITLE_PLACEHOLDER`, which ``create_doc`` fills in) and the page number, in a
+# three-cell table with the cells centered vertically. A table, not tab stops, because only a table cell centers text
+# against the logo: in a line of text an image sits on the baseline. Pandoc copies the reference doc's footer into
+# every document it writes, and Google's importer keeps the table, the rule, the image and the page-number field.
+LOGO_PNG = HERE / "switchbox_logo_conjoined_sky.png"
+LOGO_WIDTH_EMU = 914_400  # 1 inch
+LOGO_HEIGHT_EMU = LOGO_WIDTH_EMU * 120 // 340  # the SVG's 340 x 120 view box
+FOOTER_REL_ID = "rIdSbFooter"
+FOOTER_FONT_HALF_POINTS = 18  # 9 pt
+FOOTER_COLUMNS_DXA = (1680, 7170, 510)  # the template's 84 / 358.5 / 25.5 pt, a 6.5 in text width
+FOOTER_RULE_EIGHTHS = 4  # 0.5 pt
+FOOTER_PADDING_TOP_DXA = 80  # 4 pt between the rule and the footer's contents
+
+_W_NS = (
+    'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+    'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" '
+    'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+    'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"'
+)
+_NO_BORDER = "".join(f'<w:{side} w:val="nil"/>' for side in ("top", "left", "bottom", "right", "insideH", "insideV"))
+_TIGHT = '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>'
+
+
+def _footer_rpr(*, bold: bool = False) -> str:
+    return (
+        f'<w:rPr>{_fonts(hs.SANS)}{"<w:b/><w:bCs/>" if bold else ""}<w:color w:val="{hs.GREY_RULE.lstrip("#")}"/>'
+        f'<w:sz w:val="{FOOTER_FONT_HALF_POINTS}"/><w:szCs w:val="{FOOTER_FONT_HALF_POINTS}"/></w:rPr>'
+    )
+
+
+_FOOTER_RPR = _footer_rpr()
+
+
+def _footer_run(text: str, *, bold: bool = False) -> str:
+    return f'<w:r>{_footer_rpr(bold=bold)}<w:t xml:space="preserve">{text}</w:t></w:r>'
+
+
+def _fld_char(kind: str) -> str:
+    return f'<w:r>{_FOOTER_RPR}<w:fldChar w:fldCharType="{kind}"/></w:r>'
+
+
+def _footer_field(instr: str) -> str:
+    """A page-number field in Word's long form, with the footer font on every run (Google ignores a short field's)."""
+    instr_run = f'<w:r>{_FOOTER_RPR}<w:instrText xml:space="preserve"> {instr} </w:instrText></w:r>'
+    return _fld_char("begin") + instr_run + _fld_char("separate") + _footer_run("1") + _fld_char("end")
+
+
+def footer_xml() -> str:
+    """The footer part: logo, title placeholder and page number under a grey rule, in a table with centered cells."""
+    logo = (
+        "<w:r><w:drawing><wp:inline>"
+        f'<wp:extent cx="{LOGO_WIDTH_EMU}" cy="{LOGO_HEIGHT_EMU}"/><wp:docPr id="9001" name="Switchbox logo"/>'
+        '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>'
+        '<pic:nvPicPr><pic:cNvPr id="9001" name="switchbox_logo.png"/><pic:cNvPicPr/></pic:nvPicPr>'
+        '<pic:blipFill><a:blip r:embed="rIdSbLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+        f'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{LOGO_WIDTH_EMU}" cy="{LOGO_HEIGHT_EMU}"/></a:xfrm>'
+        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
+        "</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>"
+    )
+    rule = f'<w:top w:val="single" w:sz="{FOOTER_RULE_EIGHTHS}" w:space="0" w:color="{hs.FOOTER_RULE.lstrip("#")}"/>'
+
+    def cell(width: int, paragraph: str) -> str:
+        return (
+            f'<w:tc><w:tcPr><w:tcW w:w="{width}" w:type="dxa"/><w:tcBorders>{rule}</w:tcBorders>'
+            f'<w:tcMar><w:top w:w="{FOOTER_PADDING_TOP_DXA}" w:type="dxa"/></w:tcMar><w:vAlign w:val="center"/>'
+            f"</w:tcPr>{paragraph}</w:tc>"
+        )
+
+    logo_w, title_w, page_w = FOOTER_COLUMNS_DXA
+    title = f"<w:p><w:pPr>{_TIGHT}{_footer_rpr(bold=True)}</w:pPr>{_footer_run(hs.FOOTER_TITLE_PLACEHOLDER, bold=True)}</w:p>"
+    page = f'<w:p><w:pPr>{_TIGHT}<w:jc w:val="right"/>{_FOOTER_RPR}</w:pPr>{_footer_field("PAGE")}</w:p>'
+    # Google opens a footer with a paragraph before any table; supply a 1 pt one, or it adds a full-size empty line.
+    tiny = f'<w:p><w:pPr>{_TIGHT}<w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>'
+    return (
+        f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr {_W_NS}>{tiny}'
+        f'<w:tbl><w:tblPr><w:tblW w:w="{sum(FOOTER_COLUMNS_DXA)}" w:type="dxa"/>'
+        f'<w:tblBorders>{_NO_BORDER}</w:tblBorders><w:tblLayout w:type="fixed"/>'
+        '<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr>'
+        "<w:tblGrid>"
+        + "".join(f'<w:gridCol w:w="{w}"/>' for w in FOOTER_COLUMNS_DXA)
+        + "</w:tblGrid><w:tr>"
+        + cell(logo_w, f"<w:p><w:pPr>{_TIGHT}</w:pPr>{logo}</w:p>")
+        + cell(title_w, title)
+        + cell(page_w, page)
+        + "</w:tr></w:tbl>"
+        # Word needs a paragraph after a table; keep it 1 pt so it adds no height.
+        f"{tiny}</w:ftr>"
+    )
+
+
+FOOTER_RELS = (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    '<Relationship Id="rIdSbLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" '
+    'Target="media/switchbox_logo.png"/></Relationships>'
+)
+
+
+def patch_for_footer(filename: str, xml: str) -> str:
+    """Wire the footer part into document.xml, its relationships and the content types; other parts unchanged."""
+    if filename == "word/document.xml":
+        return xml.replace("<w:sectPr>", f'<w:sectPr><w:footerReference w:type="default" r:id="{FOOTER_REL_ID}"/>', 1)
+    if filename == "word/_rels/document.xml.rels":
+        rel = (
+            f'<Relationship Id="{FOOTER_REL_ID}" '
+            'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>'
+        )
+        return xml.replace("</Relationships>", rel + "</Relationships>")
+    if filename == "[Content_Types].xml":
+        extra = (
+            '<Override PartName="/word/footer1.xml" '
+            'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>'
+        )
+        if 'Extension="png"' not in xml:
+            extra = '<Default Extension="png" ContentType="image/png"/>' + extra
+        return xml.replace("</Types>", extra + "</Types>")
+    return xml
+
+
 def build(output: Path = OUTPUT, named: dict[str, dict[str, Any]] | None = None) -> Path:
-    """Build the reference doc by patching Pandoc's default one with the house styles."""
+    """Build the reference doc by patching Pandoc's default one with the house styles and the logo footer."""
     named = named or hs.template_named_styles()
     tmp = Path(tempfile.mkdtemp(prefix="switchbox_doc_ref_"))
     base = tmp / "_pandoc_default.docx"
@@ -269,8 +395,13 @@ def build(output: Path = OUTPUT, named: dict[str, dict[str, Any]] | None = None)
                 dst.writestr(item, patch_styles_xml(data.decode("utf-8"), styles))
             elif item.filename == "word/theme/theme1.xml":
                 dst.writestr(item, patch_theme_xml(data.decode("utf-8")))
+            elif item.filename in ("word/document.xml", "word/_rels/document.xml.rels", "[Content_Types].xml"):
+                dst.writestr(item, patch_for_footer(item.filename, data.decode("utf-8")))
             else:
                 dst.writestr(item, data)
+        dst.writestr("word/footer1.xml", footer_xml())
+        dst.writestr("word/_rels/footer1.xml.rels", FOOTER_RELS)
+        dst.write(LOGO_PNG, "word/media/switchbox_logo.png")
     shutil.rmtree(tmp, ignore_errors=True)
     print(f"✅ Wrote {output} ({output.stat().st_size:,} bytes) from {hs.TEMPLATE_URL}")
     return output

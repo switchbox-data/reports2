@@ -66,6 +66,14 @@ Doc indistinguishable from one made natively. One Markdown source then serves bo
 - **Notes to the reader or missing data** go in [square brackets], never in italics or highlight.
 - Headings: `#` for the document title (Heading 1), `##` sections, `###` subsections. Use `####` only if needed; never
   use `#####` for anything but table and figure titles.
+- **Page breaks.** A section that should start on a new page gets this raw block directly above its heading. It
+  survives the .docx build and Google's import as a real page break:
+
+  ````markdown
+  ```{=openxml}
+  <w:p><w:r><w:br w:type="page"/></w:r></w:p>
+  ```
+  ````
 
 ## Writing rules (from the template's style guide)
 
@@ -77,6 +85,10 @@ Doc indistinguishable from one made natively. One Markdown source then serves bo
 - Keep the data behind every table and chart available (a Google Sheet or Excel file), so it can be remade in the
   report style later.
 - Links are written as normal Markdown links; the tools color them.
+- A section that should start on a new page gets a page break directly above its heading (in the Doc: Insert › Break ›
+  Page break, or Ctrl+Enter), never empty lines or empty headings. Blank lines push a heading to the next page only
+  while everything above it stays exactly the same length, so any later edit leaves the heading halfway down a page
+  under a block of white space.
 
 ## What the tools do
 
@@ -96,9 +108,18 @@ that is safe (below). It is idempotent: a second run reports "ALREADY IN HOUSE S
 | Footnote numbers      | CARROT, IBM Plex Sans SemiBold. Footnote text IBM Plex Sans 8 pt, grey #999999 as in Source lines, links SKY and not underlined (the web reports' margin-note style), single-spaced, 4 pt between notes. The number at the head of each footnote matches the body's (CARROT, Plex SemiBold): Google draws it in the style of the note's first character, so that character is styled. |
 | Lists                 | 6 pt between items, 12 pt after the last. Bullets and numbers SKY (#68BED8): set in the .docx before import for new Docs; for an existing Doc, by the Word round trip below.                                                                                                                                                                                                          |
 | Callouts              | A one-column table is a callout (the template's Note box): title row #C0D9EA, bold Plex; body #F2F7FA, body text as usual; 1 pt SKY frame; 5 pt padding; full width; rows never split across pages; 12 pt above the text after it. No icon.                                                                                                                                           |
+| House footer          | Only the footer's three-cell table with the logo in its first cell: title IBM Plex Sans SemiBold, page number Plex Medium, as in the template (Word can only carry them as bold and regular). The pass does not add a footer.                                                                                                                                                         |
 
 The Word side (`lib/just/templates/switchbox_doc.docx`, built by `build_switchbox_doc.py`, plus
-`filters/switchbox_doc.lua` for caption leads and Source lines) carries the same styles. Word users need Lora and IBM
+`filters/switchbox_doc.lua` for caption leads and Source lines) carries the same styles, plus the house footer. It is
+the template's footer: under a 0.5 pt grey rule (#B7B7B7), a three-cell table holds the Sky "conjoined" logo, the
+document title (grey Plex 9) and the page number (grey Plex 9, right-aligned), centered against each other. A table,
+because an image in a line of text sits on the baseline and the text would line up with the logo's bottom edge. The
+template leaves page 1 without a footer because its first page carries the large stacked logo; a Doc made from
+Markdown has no such logo, so its footer runs on every page. In the reference doc the title cell reads
+`[Document Title / Date]`; `just drive-create-doc` replaces it with the Markdown's YAML `title:` or first `#` heading
+before the import (`fill_footer_title`), and the formatting pass then sets the footer's weights. Tested through
+Google's import: the rule, logo, column widths, centering and live page numbers all survive. Word users need Lora and IBM
 Plex Sans installed (free from Google Fonts); Word shows weights of 600+ as bold. Google gets a copy of the .docx with a
 plain table style (`plain_tables_for_google`), because Google hides an imported Word table style from the API, and
 with SKY list markers (`color_list_markers`), because the Docs API cannot change list formatting but Google keeps a
@@ -129,6 +150,11 @@ the version before the round trip.
    conventions: unnumbered table titles, missing Source lines, whole italic paragraphs, ALL CAPS, Heading 5 used for
    anything else, notes not in brackets. Fix text with `just doc-edit replace` / `insert-after-heading` (dry run first).
    A table title that is not Heading 5 needs its paragraph style changed by hand, or the Doc regenerated from Markdown.
+   A run of empty paragraphs or empty headings above a heading is the author's way of starting a new page: never
+   delete it on your own. Ask, then replace the run with one page break: delete the empty paragraphs, send the Docs
+   API's `insertPageBreak` into the empty paragraph just above the heading, and delete the extra empty paragraph it
+   leaves between the break and the heading. Then check in a PDF export (`just drive-get <doc> --format pdf --out ...`)
+   that the heading sits at the top of a page.
 5. For a Doc that you generated and nobody has touched (check comments), regenerating from fixed Markdown with
    `just drive-create-doc <folder> <file.md> --update` is simpler and keeps the link.
 
@@ -142,4 +168,18 @@ document that is filed or under review in Word. For a .docx we render ourselves,
   lose them, so it is skipped; color the lists by hand.
 - **Quote blocks, image placeholders and the callout icon**: copy them from the template Doc.
 - **Page vs pageless** is left as the Doc has it.
+- **The house footer on an existing Doc.** The Docs API cannot insert page-number fields or set tab stops, and an
+  image needs a public link: insert the logo (`lib/just/templates/switchbox_logo_conjoined_sky.png`, 72 pt wide)
+  from a temporary link-shared Drive copy that you trash afterwards. Columns of 84, 358.5 and 25.5 pt; every cell
+  middle-aligned, 4 pt padding on top, no other padding, and a 0.5 pt #B7B7B7 top border; paragraphs single-spaced
+  with no space above or below. Then run `just doc-style` for the fonts.
+  - A Doc made from the template already has its two-cell footer (`Switchbox • title` | page number): insert a
+    column on the left with `insertTableColumn`, put the logo in it, and delete `Switchbox •` from the title.
+  - Any other Doc: insert a 1×3 table in the footer with the API, the logo in the first cell and the title in the
+    second. The user then cuts the existing page number into the third cell. Set that cell back to right alignment
+    after the paste, because pasting brings the old paragraph's alignment along. Shrink the empty paragraphs Google
+    keeps around the table to 1 pt.
+    A Doc without comments or suggestions can instead be regenerated from Markdown.
+- **Page breaks**: the formatting pass neither adds nor removes them. Replacing blank-line spacers with page breaks is
+  part of the writing-rules review above.
 - Cross-references to tables and figures are plain text; keep the numbers right when tables move.

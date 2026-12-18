@@ -444,7 +444,8 @@ def create_doc(
 
     With ``house_style`` (the default) the Doc is in Switchbox house style: pandoc uses the house reference doc and
     filter (``lib/just/templates/switchbox_doc.*``), then :func:`lib.data.house_style.apply_house_style` sets the
-    template's named styles and formats tables, captions, Source lines, links and footnote numbers. ``reference_doc``
+    template's named styles and formats tables, captions, Source lines, links and footnote numbers. The house footer
+    shows the document's title: its YAML ``title:``, else its first ``#`` heading, else ``name``. ``reference_doc``
     replaces the house reference doc (the Google-side formatting still runs unless ``house_style=False``). Column
     widths follow pandoc's rule: in a table with a line over 72 characters, the dashes under each header set its
     relative width. The existing-file rules are those of :func:`upload_file`.
@@ -476,6 +477,8 @@ def create_doc(
         if house_style:
             hs.plain_tables_for_google(docx)
             hs.color_list_markers(docx)
+            title = hs.markdown_title(source.read_text(encoding="utf-8")) or name or source.stem
+            hs.fill_footer_title(docx, title)
         doc = upload_file(docx, folder, name=name or source.stem, on_exists=on_exists, share=share, convert_to="doc")
     if house_style:
         hs.apply_house_style(doc.id)

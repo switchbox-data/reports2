@@ -1,0 +1,304 @@
+---
+title: "Incremental delivery overpayment when a home switches to a heat pump: BGE and Pepco"
+reference-location: margin
+fig-cap-location: bottom
+execute:
+  warning: false
+  message: false
+---
+
+This notebook measures how much more a household would pay for electric delivery after switching to a heat
+pump than the delivery cost its switch adds. It looks at future adopters: homes heated today by natural gas or
+by delivered fuels (oil or propane), which is the population the fair seasonal rate was designed on. For each
+such home:
+
+$$
+\text{overpayment} = \underbrace{(B_{\text{after}} - B_{\text{before}})}_{\text{incremental delivery bill}} - \underbrace{(C_{\text{after}} - C_{\text{before}})}_{\text{incremental delivery cost}}
+$$
+
+where $B$ is the home's annual electric delivery bill and $C$ its annual delivery marginal cost: the sum, over
+the 8,760 hours of 2025, of its electricity use times the hourly marginal cost of bulk transmission and of
+distribution and sub-transmission (see the `marginal_costs` notebook). "Before" is the home today at the
+default rate; "after" is the same home with a heat pump, at the default rate or at the fair seasonal rate.
+
+No share of the utility's other (residual) costs enters this calculation, and neither does any allocation of
+cost of service between groups of customers. The fixed monthly charge is the same before and after, so it drops
+out of the difference.
+
+## Setup
+
+```{python}
+#| label: setup
+
+from __future__ import annotations
+
+import pickle
+from pathlib import Path
+
+import polars as pl
+import yaml
+from plotnine import aes, element_blank, facet_wrap, geom_col, geom_histogram, geom_text, geom_vline, ggplot, labs, scale_fill_manual, scale_x_continuous, scale_y_continuous, theme
+
+from lib.plotnine import SB_COLORS, theme_switchbox
+from lib.quarto import display_figure
+from lib.rates_analysis.rate_case_funcs import bat_component_delta, segment_name, weighted_quantile
+
+report_vars: dict = {}
+```
+
+```{python}
+#| label: params
+
+_cfg = yaml.safe_load(Path("../batch_config.yaml").read_text())
+
+STATE = _cfg["STATE"]
+BATCH = _cfg["BATCH"]
+UTILITIES = _cfg["UTILITIES"]
+FOSSIL = _cfg["FOSSIL_HEATING_TYPES"]  # natgas, delivered_fuels
+
+SEG_BEFORE = segment_name(_cfg["DEFAULT_SCENARIO"], "precalc")
+SEG_AFTER = {
+    "default": segment_name(_cfg["DEFAULT_SCENARIO"], "calibrated"),
+    "fair": segment_name(_cfg["FAIR_SCENARIO"], "calibrated"),
+}
+RATE_LABELS = {"default": "Default rate", "fair": "Fair seasonal rate"}
+UTILITY_LABELS = {"bge": "BGE", "pepco": "Pepco"}
+GROUP_LABELS = {"natgas": "Natural gas", "delivered_fuels": "Oil/propane", "fossil": "Gas or oil/propane"}
+
+print(f"batch={BATCH}  before={SEG_BEFORE}  after={SEG_AFTER}  population={FOSSIL}")
+```
+
+## Load per-home delivery bills and marginal costs
+
+The two quantities come from CAIRO's per-home annual table (`cross_subsidization_BAT_values` in the master
+tables). We read only two of its columns:
+
+| Column | Meaning |
+|---|---|
+| `annual_bill_delivery` | Annual electric delivery bill: delivery kWh charges plus the fixed charge |
+| `economic_burden_delivery` | Annual delivery marginal cost: hourly kWh × hourly marginal cost, summed over the year |
+
+`bat_component_delta` joins a "before" and an "after" segment on `bldg_id` and returns each column before, after,
+and the difference (`delta_...`). It drops homes that already have a heat pump.
+
+```{python}
+#| label: load-deltas
+
+raw = {
+    (u, rate): bat_component_delta(STATE, BATCH, SEG_BEFORE, seg, utility=u).filter(pl.col("heating_type_v2").is_in(FOSSIL))
+    for u in UTILITIES
+    for rate, seg in SEG_AFTER.items()
+}
+raw[("bge", "default")].head()
+```
+
+We put both rates side by side, one row per home, and compute the overpayment under each.
+
+```{python}
+#| label: per-home
+
+per_home = {}
+for u in UTILITIES:
+    d, f = raw[(u, "default")], raw[(u, "fair")]
+    assert d["bldg_id"].sort().equals(f["bldg_id"].sort()), f"{u}: different homes"
+    df = d.select(
+        "bldg_id",
+        "weight",
+        "heating_type_v2",
+        pl.col("delta_economic_burden_delivery").alias("delta_cost"),
+        pl.col("delta_annual_bill_delivery").alias("delta_bill_default"),
+    ).join(
+        f.select(
+            "bldg_id",
+            pl.col("delta_annual_bill_delivery").alias("delta_bill_fair"),
+            pl.col("delta_economic_burden_delivery").alias("_delta_cost_fair"),
+        ),
+        on="bldg_id",
+    )
+    # The marginal cost depends on the load, not the rate: both rates must give the same cost.
+    assert (df["delta_cost"] - df["_delta_cost_fair"]).abs().max() < 1e-9, f"{u}: cost differs by rate"
+    per_home[u] = df.drop("_delta_cost_fair").with_columns(
+        (pl.col("delta_bill_default") - pl.col("delta_cost")).alias("overpay_default"),
+        (pl.col("delta_bill_fair") - pl.col("delta_cost")).alias("overpay_fair"),
+    )
+per_home["bge"].head()
+```
+
+## Averages
+
+For each utility we take weighted averages over gas-heated homes, oil/propane-heated homes, and both together
+(`fossil`). The fair seasonal rate was set so the average overpayment over both together is zero, so that row
+is a check on the rate.
+
+```{python}
+#| label: averages
+
+
+def weighted_mean(df: pl.DataFrame, col: str) -> float:
+    return float((df[col] * df["weight"]).sum() / df["weight"].sum())
+
+
+rows = []
+for u, df in per_home.items():
+    groups = {"natgas": df.filter(pl.col("heating_type_v2") == "natgas"), "delivered_fuels": df.filter(pl.col("heating_type_v2") == "delivered_fuels"), "fossil": df}
+    for g, sub in groups.items():
+        rows.append(
+            {
+                "utility": u,
+                "group": g,
+                "homes": sub.height,
+                "households": float(sub["weight"].sum()),
+                **{c: weighted_mean(sub, c) for c in ["delta_cost", "delta_bill_default", "delta_bill_fair", "overpay_default", "overpay_fair"]},
+                "share_overpay_default": float(sub.filter(pl.col("overpay_default") > 0)["weight"].sum() / sub["weight"].sum()),
+                "median_overpay_default": weighted_quantile(sub, "overpay_default", 0.5),
+                "median_overpay_fair": weighted_quantile(sub, "overpay_fair", 0.5),
+            }
+        )
+averages = pl.DataFrame(rows)
+with pl.Config(tbl_cols=-1, float_precision=2, tbl_width_chars=250):
+    print(averages)
+```
+
+```{python}
+#| label: check-icos
+
+for u in UTILITIES:
+    fossil_fair = averages.filter((pl.col("utility") == u) & (pl.col("group") == "fossil"))["overpay_fair"][0]
+    assert abs(fossil_fair) < 0.01, f"{u}: fair rate leaves an average overpayment of ${fossil_fair:.4f}"
+print("The fair seasonal rate zeroes the average overpayment for gas and oil/propane homes together")
+```
+
+```{python}
+#| label: vars-averages
+
+_g = {"natgas": "gas", "delivered_fuels": "delivered_fuels", "fossil": "fossil"}
+for r in averages.iter_rows(named=True):
+    k = f"{_g[r['group']]}_{r['utility']}"
+    report_vars[f"incremental_delivery_cost_{k}"] = r["delta_cost"]
+    report_vars[f"incremental_delivery_bill_default_{k}"] = r["delta_bill_default"]
+    report_vars[f"incremental_delivery_bill_fair_{k}"] = r["delta_bill_fair"]
+    report_vars[f"incremental_overpayment_default_{k}"] = r["overpay_default"]
+    report_vars[f"incremental_overpayment_fair_{k}"] = r["overpay_fair"]
+    report_vars[f"share_overpaying_default_{k}"] = r["share_overpay_default"]
+    report_vars[f"median_overpayment_default_{k}"] = r["median_overpay_default"]
+    report_vars[f"median_overpayment_fair_{k}"] = r["median_overpay_fair"]
+    report_vars[f"bill_to_cost_ratio_default_{k}"] = r["delta_bill_default"] / r["delta_cost"]
+# Total overpayment across the utility (handoff comment 5): TK, deliberately not computed yet.
+{k: round(v, 2) for k, v in report_vars.items() if k.endswith(("fossil_bge", "fossil_pepco"))}
+```
+
+## The average gas-heated home
+
+The chart compares, for the average gas-heated home in each utility, the delivery cost its switch adds with the
+increase in its delivery bill under each rate. The fair rate was set on gas and oil/propane homes together, so
+for gas homes alone the bill increase is close to, but not exactly, the added cost.
+
+```{python}
+#| label: rep-home-fn
+
+_BAR_COLORS = {
+    "Delivery cost added": SB_COLORS["pistachio"],
+    "Delivery bill increase,\ndefault rate": SB_COLORS["midnight"],
+    "Delivery bill increase,\nfair seasonal rate": SB_COLORS["sky"],
+}
+
+
+def rep_home_chart(utility: str):
+    """Average gas-heated home: added delivery cost vs. delivery bill increase at each rate."""
+    r = averages.filter((pl.col("utility") == utility) & (pl.col("group") == "natgas")).row(0, named=True)
+    df = pl.DataFrame(
+        {"bar": list(_BAR_COLORS), "dollars": [r["delta_cost"], r["delta_bill_default"], r["delta_bill_fair"]]}
+    ).with_columns(
+        pl.col("bar").cast(pl.Enum(list(_BAR_COLORS))),
+        pl.col("dollars").map_elements(lambda x: f"${x:,.0f}", return_dtype=pl.String).alias("label"),
+    )
+    return (
+        ggplot(df, aes("bar", "dollars", fill="bar"))
+        + geom_col(width=0.6, show_legend=False)
+        + geom_text(aes(label="label"), va="bottom", nudge_y=8, size=11)
+        + scale_fill_manual(values=_BAR_COLORS)
+        + scale_y_continuous(labels=lambda xs: [f"${x:,.0f}" for x in xs])
+        + labs(
+            x="",
+            y="Change per year",
+            title=f"Delivery cost added vs. delivery bill increase, average gas-heated home, {UTILITY_LABELS[utility]}",
+        )
+        + theme_switchbox()
+        + theme(figure_size=(10.5, 4.5), panel_grid_major_x=element_blank())
+    )
+```
+
+```{python}
+#| label: fig-incremental-rep-home-bge
+#| fig-cap: "When the average BGE home heated with natural gas today switches to a heat pump: the annual delivery marginal cost its switch adds, and the increase in its annual electric delivery bill at the default rate and at the fair seasonal rate. Weighted average over gas-heated BGE homes; marginal costs are 2025 bulk transmission plus distribution and sub-transmission."
+
+display_figure(rep_home_chart("bge").draw())
+```
+
+```{python}
+#| label: fig-incremental-rep-home-pepco
+#| fig-cap: "When the average Pepco home heated with natural gas today switches to a heat pump: the annual delivery marginal cost its switch adds, and the increase in its annual electric delivery bill at the default rate and at the fair seasonal rate. Weighted average over gas-heated Pepco homes; marginal costs are 2025 bulk transmission plus distribution and sub-transmission."
+
+display_figure(rep_home_chart("pepco").draw())
+```
+
+## Distribution across homes
+
+The averages hide spread: homes differ in size, insulation and equipment, so their added cost and bill increase
+differ too. The histograms show each home's overpayment (weighted by households) under each rate, for gas and
+oil/propane homes together.
+
+```{python}
+#| label: dist-fn
+
+
+def overpayment_hist(utility: str):
+    """Weighted histogram of per-home overpayment, default vs. fair seasonal rate."""
+    df = per_home[utility].unpivot(
+        index=["bldg_id", "weight"], on=["overpay_default", "overpay_fair"], variable_name="rate", value_name="overpay"
+    ).with_columns(
+        pl.col("rate").replace_strict({"overpay_default": RATE_LABELS["default"], "overpay_fair": RATE_LABELS["fair"]}).cast(
+            pl.Enum(list(RATE_LABELS.values()))
+        )
+    )
+    return (
+        ggplot(df, aes("overpay", weight="weight", fill="rate"))
+        + geom_histogram(binwidth=50, boundary=0, show_legend=False)
+        + geom_vline(xintercept=0, size=0.4)
+        + facet_wrap("rate", ncol=1)
+        + scale_fill_manual(values={RATE_LABELS["default"]: SB_COLORS["midnight"], RATE_LABELS["fair"]: SB_COLORS["sky"]})
+        + scale_x_continuous(labels=lambda xs: [f"${x:,.0f}" for x in xs])
+        + scale_y_continuous(labels=lambda ys: [f"{y:,.0f}" for y in ys])
+        + labs(
+            x="Delivery bill increase minus delivery cost added, per year",
+            y="Households",
+            title=f"Overpayment for delivery after switching to a heat pump, {UTILITY_LABELS[utility]}",
+        )
+        + theme_switchbox()
+        + theme(figure_size=(10.5, 6))
+    )
+```
+
+```{python}
+#| label: fig-overpayment-dist-bge
+#| fig-cap: "Annual overpayment for electric delivery after switching to a heat pump (delivery bill increase minus delivery marginal cost added), BGE homes heated with natural gas, oil or propane today, at the default rate and at the fair seasonal rate. Households per $50 bin."
+
+display_figure(overpayment_hist("bge").draw())
+```
+
+```{python}
+#| label: fig-overpayment-dist-pepco
+#| fig-cap: "Annual overpayment for electric delivery after switching to a heat pump (delivery bill increase minus delivery marginal cost added), Pepco homes heated with natural gas, oil or propane today, at the default rate and at the fair seasonal rate. Households per $50 bin."
+
+display_figure(overpayment_hist("pepco").draw())
+```
+
+## Export report variables
+
+```{python}
+#| label: export-vars
+
+Path("../cache").mkdir(exist_ok=True)
+Path("../cache/incremental_overpayment_report_variables.pkl").write_bytes(pickle.dumps(report_vars))
+print(f"Exported {len(report_vars)} report variables")
+```

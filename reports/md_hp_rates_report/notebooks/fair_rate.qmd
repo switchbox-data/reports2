@@ -1,0 +1,272 @@
+---
+title: "The fair seasonal heat pump rate: BGE and Pepco"
+reference-location: margin
+fig-cap-location: bottom
+execute:
+  warning: false
+  message: false
+---
+
+This notebook shows the electric rates the CAIRO batch billed with, month by month, for each utility: today's
+default residential rate, and the fair seasonal rate for heat pump customers. It exports the rates and the
+winter discount the report quotes.
+
+The fair seasonal rate was derived with the incremental cost of service (I-COS) method in rate-design-platform
+(`utils/mid/derive_icos_tariff.py`). For homes that heat with gas or delivered fuels today, it sets a winter
+delivery rate so that, on average, the delivery bill after switching to a heat pump rises by exactly the
+delivery marginal cost the switch adds. Summer months stay at the posted delivery rate. Supply rates and the
+monthly fixed charge are unchanged. The `incremental_overpayment` notebook checks the result against the bills.
+
+## Setup
+
+```{python}
+#| label: setup
+
+from __future__ import annotations
+
+import ast
+import pickle
+from pathlib import Path
+
+import polars as pl
+import yaml
+from great_tables import GT
+
+from lib.data.s3 import list_s3_subdirs, run_dir
+from lib.great_tables import get_switchbox_gt_tab_options
+from lib.quarto import display_gt
+from lib.rates_analysis.rate_case_funcs import MONTH_ORDER, S3_BASE, segment_name
+from lib.rdp import read_s3_json
+
+report_vars: dict = {}
+```
+
+```{python}
+#| label: params
+
+_cfg = yaml.safe_load(Path("../batch_config.yaml").read_text())
+
+STATE = _cfg["STATE"]
+BATCH = _cfg["BATCH"]
+UTILITIES = _cfg["UTILITIES"]
+DEFAULT_SCENARIO = _cfg["DEFAULT_SCENARIO"]
+FAIR_SCENARIO = _cfg["FAIR_SCENARIO"]
+
+UTILITY_LABELS = {"bge": "BGE", "pepco": "Pepco"}
+print(f"state={STATE}  batch={BATCH}  default={DEFAULT_SCENARIO}  fair={FAIR_SCENARIO}")
+```
+
+## Load the tariffs CAIRO billed with
+
+Every CAIRO run saves the tariff it billed with as `tariff_final_config.json`, in its own run folder. Reading
+the tariff from there, rather than from the rate-design-platform repo, guarantees it is the one behind this
+batch's bills. Each scenario has two runs that matter here: a **delivery** run, billed on the delivery rate
+alone, and a **supply** run, billed on delivery plus supply. We read both from the heat pump stage
+(`calibrated`), where the fair rate applies.
+
+```{python}
+#| label: load-tariffs
+
+
+def load_billed_tariff(utility: str, scenario: str, run_kind: str) -> dict:
+    """The tariff CAIRO billed with in one run (``run_kind`` is ``delivery`` or ``supply``)."""
+    path = run_dir(
+        list_s3_subdirs(f"{S3_BASE}/{STATE.lower()}/{utility}/{BATCH}/"),
+        name_ends_with=f"{utility}_{segment_name(scenario, 'calibrated')}_{run_kind}",
+    )
+    config = read_s3_json(f"{path}/tariff_final_config.json")
+    assert len(config) == 1, f"expected one tariff in {path}, got {list(config)}"
+    return next(iter(config.values()))
+
+
+tariffs = {
+    (u, scenario, kind): load_billed_tariff(u, s, kind)
+    for u in UTILITIES
+    for scenario, s in {"default": DEFAULT_SCENARIO, "fair": FAIR_SCENARIO}.items()
+    for kind in ("delivery", "supply")
+}
+_t = tariffs[("bge", "fair", "delivery")]
+{k: (v if k != "ur_ec_sched_weekday" else "12 x 24 period schedule") for k, v in _t.items() if k != "ur_ec_sched_weekend"}
+```
+
+The fields that matter:
+
+| Field | Meaning |
+|---|---|
+| `ur_monthly_fixed_charge` | Customer charge, $ per month |
+| `ur_ec_sched_weekday`, `ur_ec_sched_weekend` | 12 × 24 grid: the rate period in force in each month and hour |
+| `ur_ec_tou_mat` | One row per rate period and tier: `[period, tier, max kWh, unit, rate $/kWh, sell rate, ...]` |
+
+These rates have one tier and don't vary by hour or by weekday, so each month has one rate. The parser below
+checks that, then returns one rate per month.
+
+```{python}
+#| label: parse-tariffs
+
+
+def monthly_rates(tariff: dict) -> list[float]:
+    """One $/kWh rate per month (Jan-Dec); raises if the rate varies within a month or has tiers."""
+    schedules = []
+    for key in ("ur_ec_sched_weekday", "ur_ec_sched_weekend"):
+        sched = tariff[key]
+        schedules.append(ast.literal_eval(sched) if isinstance(sched, str) else sched)
+    rate_by_period: dict[int, float] = {}
+    for period, tier, _max_kwh, _unit, rate, *_ in tariff["ur_ec_tou_mat"]:
+        assert tier == 1, f"tiered rate not supported: period {period} tier {tier}"
+        rate_by_period[int(period)] = float(rate)
+    rates = []
+    for m in range(12):
+        periods = {p for sched in schedules for p in sched[m]}
+        assert len(periods) == 1, f"month {m + 1} has several rate periods: {periods}"
+        rates.append(rate_by_period[periods.pop()])
+    return rates
+
+
+rows = []
+for u in UTILITIES:
+    rates = {key: monthly_rates(tariffs[(u, *key)]) for key in [(s, k) for s in ("default", "fair") for k in ("delivery", "supply")]}
+    for m, month in enumerate(MONTH_ORDER):
+        rows.append(
+            {
+                "utility": u,
+                "month": month,
+                "default_delivery": rates[("default", "delivery")][m],
+                "fair_delivery": rates[("fair", "delivery")][m],
+                # The supply run bills delivery + supply; supply alone is the difference.
+                "default_supply": rates[("default", "supply")][m] - rates[("default", "delivery")][m],
+                "fair_supply": rates[("fair", "supply")][m] - rates[("fair", "delivery")][m],
+            }
+        )
+rates_df = pl.DataFrame(rows).with_columns(pl.col("month").cast(pl.Enum(MONTH_ORDER)))
+rates_df.head(12)
+```
+
+Let's check what the derivation promises: supply rates and fixed charges are the same under both rates, and
+the fair rate only lowers the delivery rate, and only in some months.
+
+```{python}
+#| label: check-tariffs
+
+assert (rates_df["default_supply"] - rates_df["fair_supply"]).abs().max() < 1e-9, "supply rates differ"
+assert (rates_df["fair_delivery"] <= rates_df["default_delivery"] + 1e-12).all(), "fair rate above default"
+for u in UTILITIES:
+    fixed = {s: tariffs[(u, s, k)]["ur_monthly_fixed_charge"] for s in ("default", "fair") for k in ("delivery", "supply")}
+    assert len(set(fixed.values())) == 1, f"{u}: fixed charges differ: {fixed}"
+print("Supply and fixed charges unchanged; the fair rate only lowers delivery rates")
+```
+
+## Winter and summer
+
+The months where the fair rate is lower than the default are the winter months; the rest are summer, at the
+posted rate. The winter discount is the same number of cents in every winter month (the I-COS derivation adds
+one adjustment to each winter month's posted rate), which we check.
+
+```{python}
+#| label: seasons
+
+rates_df = rates_df.with_columns(
+    (pl.col("fair_delivery") - pl.col("default_delivery")).alias("delivery_change"),
+).with_columns(
+    pl.when(pl.col("delivery_change").abs() > 1e-12).then(pl.lit("winter")).otherwise(pl.lit("summer")).alias("season")
+)
+for u in UTILITIES:
+    winter = rates_df.filter((pl.col("utility") == u) & (pl.col("season") == "winter"))
+    assert winter["delivery_change"].max() - winter["delivery_change"].min() < 1e-6, f"{u}: winter discount varies"
+rates_df.select("utility", "month", "season", "default_delivery", "fair_delivery", "delivery_change")
+```
+
+```{python}
+#| label: vars-rates
+
+for u in UTILITIES:
+    df = rates_df.filter(pl.col("utility") == u)
+    winter = df.filter(pl.col("season") == "winter")
+    report_vars[f"winter_months_{u}"] = winter["month"].cast(pl.String).to_list()
+    report_vars[f"summer_months_{u}"] = df.filter(pl.col("season") == "summer")["month"].cast(pl.String).to_list()
+    report_vars[f"winter_delivery_discount_per_kwh_{u}"] = -float(winter["delivery_change"].mean())
+    report_vars[f"fixed_charge_per_month_{u}"] = float(tariffs[(u, "default", "delivery")]["ur_monthly_fixed_charge"])
+    for col in ("default_delivery", "fair_delivery", "default_supply"):
+        report_vars[f"{col}_per_kwh_by_month_{u}"] = dict(zip(df["month"].cast(pl.String), df[col], strict=True))
+    report_vars[f"fair_winter_delivery_per_kwh_range_{u}"] = (float(winter["fair_delivery"].min()), float(winter["fair_delivery"].max()))
+    report_vars[f"default_winter_delivery_per_kwh_range_{u}"] = (
+        float(winter["default_delivery"].min()),
+        float(winter["default_delivery"].max()),
+    )
+    report_vars[f"winter_delivery_pct_cut_range_{u}"] = (
+        float((-winter["delivery_change"] / winter["default_delivery"]).min()),
+        float((-winter["delivery_change"] / winter["default_delivery"]).max()),
+    )
+{k: v for k, v in report_vars.items() if "by_month" not in k}
+```
+
+## Rate tables
+
+One table per utility, in cents per kWh. Months with the same rates are grouped, so each posted rate change
+shows up as its own row.
+
+```{python}
+#| label: rate-table-fn
+
+
+def rate_table(utility: str) -> GT:
+    """Default vs. fair seasonal rate by group of months with identical rates, ¢/kWh."""
+    df = rates_df.filter(pl.col("utility") == utility).sort("month")
+    keys = ["season", "default_delivery", "fair_delivery", "default_supply"]
+    # Consecutive months with identical rates form one row.
+    df = df.with_columns(pl.struct(keys).rle_id().alias("_block"))
+    grouped = (
+        df.group_by("_block", maintain_order=True)
+        .agg(
+            pl.col("month").first().cast(pl.String).alias("first"),
+            pl.col("month").last().cast(pl.String).alias("last"),
+            *[pl.col(k).first() for k in keys],
+        )
+        .with_columns(
+            pl.when(pl.col("first") == pl.col("last"))
+            .then(pl.col("first"))
+            .otherwise(pl.col("first") + "–" + pl.col("last"))
+            .alias("Months"),
+            pl.col("season").str.to_titlecase().alias("Season"),
+            *[(pl.col(k) * 100).alias(k) for k in keys[1:]],
+        )
+        .select("Months", "Season", *keys[1:])
+    )
+    fixed = report_vars[f"fixed_charge_per_month_{utility}"]
+    return (
+        GT(grouped)
+        .cols_label(
+            default_delivery="Default delivery",
+            fair_delivery="Fair seasonal delivery",
+            default_supply="Supply (both rates)",
+        )
+        .fmt_number(columns=keys[1:], decimals=2)
+        .tab_source_note(
+            f"¢/kWh. Fixed charge ${fixed:.2f}/month under both rates."
+        )
+        .tab_options(**get_switchbox_gt_tab_options())
+    )
+```
+
+```{python}
+#| label: tbl-fair-rate-bge
+#| tbl-cap: "BGE residential rates by month, 2025: today's default rate and the fair seasonal heat pump rate (¢/kWh). The fair rate lowers the delivery rate in winter months by the same amount each month; summer delivery, supply and the fixed charge are unchanged."
+
+display_gt(rate_table("bge"))
+```
+
+```{python}
+#| label: tbl-fair-rate-pepco
+#| tbl-cap: "Pepco residential rates by month, 2025: today's default rate and the fair seasonal heat pump rate (¢/kWh). The fair rate lowers the delivery rate in winter months by the same amount each month; summer delivery, supply and the fixed charge are unchanged."
+
+display_gt(rate_table("pepco"))
+```
+
+## Export report variables
+
+```{python}
+#| label: export-vars
+
+Path("../cache").mkdir(exist_ok=True)
+Path("../cache/fair_rate_report_variables.pkl").write_bytes(pickle.dumps(report_vars))
+print(f"Exported {len(report_vars)} report variables")
+```

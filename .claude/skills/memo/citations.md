@@ -54,7 +54,7 @@ completely without its key.
 
 The link goes on the pinpoint: `sources-highlight` highlights the passage on DocumentCloud and prints the pinpoint as a
 link that opens the document at that page with the passage marked. For a general reference to a page, use the page link
-`sources-cite` prints. When highlighting refuses (a source not on DocumentCloud, a passage across a page break), use
+`sources-cite` prints. When highlighting refuses (a source not on DocumentCloud, a quote it can't match), use
 the page link, or link the document's name to its short link when the source is not on DocumentCloud, and say in
 "How this memo was made" which citations are not highlighted. Do not hand-build page URLs.
 

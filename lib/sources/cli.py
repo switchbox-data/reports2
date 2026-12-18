@@ -638,35 +638,35 @@ def cmd_highlight(args: argparse.Namespace) -> int:
         entry = highlight.snapshot_entry(key)
         if entry is None:
             raise highlight.Refused(f"{key} is not on DocumentCloud, so there is nothing to highlight")
-        target = (
-            highlight.resolve_lines(text, key, args.lines)
+        # A range across a page break is one target per page: every page gets a note, the link goes to the first.
+        targets = (
+            highlight.resolve_line_targets(text, key, args.lines, args.pdf_page)
             if args.lines
-            else highlight.resolve_quote(text, key, args.quote)
+            else [highlight.resolve_quote(text, key, args.quote)]
         )
-        result = highlight.highlight(
-            documentcloud.client().documents.get(entry[1]), target, title=args.title, dry_run=args.dry_run
-        )
+        doc = documentcloud.client().documents.get(entry[1])
+        results = [
+            highlight.highlight(doc, t, title=args.title if i == 0 else None, dry_run=args.dry_run)
+            for i, t in enumerate(targets)
+        ]
     except highlight.Refused as e:
         print(f"Not highlighted: {e.reason}", file=sys.stderr)
         if e.page and key and highlight.snapshot_entry(key):
             print(f"Page link instead: {highlight.plain_page_link(key, e.page, f'PDF p. {e.page}')}", file=sys.stderr)
         return 1
-    box = json.dumps(result.box.as_kwargs())
-    detail = f"{result.words} words on the page" + (
-        f", {result.match:.0%} of the quote matched" if result.match else ""
-    )
-    if args.dry_run:
-        print(
-            f"dry run: would {'reuse note ' + str(result.note_id) if result.note_id else 'create a note'} at {box} ({detail})"
+    for result in results:
+        box = json.dumps(result.box.as_kwargs())
+        detail = f"PDF p. {result.target.pdf_page}, {result.words} words on the page" + (
+            f", {result.match:.0%} of the quote matched" if result.match else ""
         )
-        print(
-            highlight.markdown_link(
-                result.target.label, highlight.note_link(key, result.target.pdf_page, result.note_id)
-            )
-        )
-        return 0
-    print(f"{'created' if result.created else 'reused'} note {result.note_id} at {box} ({detail})", file=sys.stderr)
-    print(result.link)
+        if args.dry_run:
+            verb = "reuse note " + str(result.note_id) if result.note_id else "create a note"
+            print(f"dry run: would {verb} at {box} ({detail})")
+        else:
+            verb = "created" if result.created else "reused"
+            print(f"{verb} note {result.note_id} at {box} ({detail})", file=sys.stderr)
+    first = results[0]
+    print(highlight.markdown_link(first.target.label, highlight.note_link(key, first.target.pdf_page, first.note_id)))
     return 0
 
 
@@ -829,7 +829,16 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("highlight", help="highlight a cited passage on DocumentCloud and print the link")
     p.add_argument("path_md", metavar="PATH_MD_OR_CITEKEY")
     what = p.add_mutually_exclusive_group(required=True)
-    what.add_argument("--lines", help="printed page and lines, as sources-cite prints them: 12:12-15")
+    what.add_argument(
+        "--lines",
+        help="printed page and lines, as sources-cite prints them: 12:12-15, or across pages 12:12-13:4"
+        " (a note on every page, the link to the first)",
+    )
+    p.add_argument(
+        "--pdf-page",
+        type=int,
+        help="PDF page of the (first) printed page, when the filing prints that page number more than once",
+    )
     what.add_argument("--quote", help="the quoted words (for text that has no line numbers)")
     p.add_argument("--title", help="the note's title (default: the pinpoint)")
     p.add_argument("--dry-run", action="store_true", help="compute and print the box without writing")

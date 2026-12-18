@@ -344,9 +344,15 @@ format:
     toc-depth: 3
     reference-location: margin
     citation-location: margin
+    # Dark is listed first, so it is the default; the page has a light/dark toggle.
     theme:
-      - ../.style/switchbox.scss
-      - ../.style/testimony.scss
+      dark:
+        - ../.style/switchbox.scss
+        - ../.style/testimony.scss
+        - ../.style/testimony-dark.scss
+      light:
+        - ../.style/switchbox.scss
+        - ../.style/testimony.scss
     filters:
       - ../../lib/quarto_extensions/testimony_qa/testimony_qa.lua
 

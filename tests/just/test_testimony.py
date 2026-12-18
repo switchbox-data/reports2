@@ -424,7 +424,10 @@ def test_scaffold_html_preview_is_scoped_to_html() -> None:
     assert meta["toc"] is False
     html = meta["format"]["html"]
     assert html["toc"] is True and html["reference-location"] == "margin"
-    assert "../.style/testimony.scss" in html["theme"]
+    assert "../.style/testimony.scss" in html["theme"]["light"]
+    # dark is listed first, which makes it the default
+    assert list(html["theme"]) == ["dark", "light"]
+    assert "../.style/testimony-dark.scss" in html["theme"]["dark"]
 
 
 def test_html_filter_marks_only_questions() -> None:

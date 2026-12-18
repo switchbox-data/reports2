@@ -423,6 +423,7 @@ def _bin_overpayment(rate_label: str, ht_code: str, period: str, bin_width: int)
 
 
 def _dollar(x: float) -> str:
+    x = round(x)  # so that -0.4 prints as $0, not -$0
     return f"${x:,.0f}" if x >= 0 else f"-${abs(x):,.0f}"
 
 
@@ -648,6 +649,309 @@ plot_bill_change_quadrants(
     bill_col=BILL_COL,
     rate_name="Synapse TOU rate",
 )
+```
+
+## Like-for-like comparison for the surrebuttal
+
+The sections above bill Whited's Table 5 exactly as written, which leaves two
+differences between her rate and every other rate in this report that have nothing to
+do with her rate design:
+
+1. **Delivery riders.** Every other tariff includes the delivery riders other than
+   transmission (CTA, SBC, CAM, RE and FMCC, a net credit per kWh). A customer on
+   Whited's rate would pay them too, so we add them to her delivery bill.
+2. **Supply price level.** Her supply column recovers a higher supply revenue
+   requirement than the supply rate used for every other scenario. We scale her supply
+   charges by one percentage, so that they collect the same supply revenue from the
+   Company's residential customers, before any heat pumps, as our supply rate does.
+   Her time-of-use supply design is unchanged.
+
+Her distribution and transmission charges and her customer charge are billed as filed.
+The LIDR discount depends on the total electric bill, so we rebuild it from the adjusted
+bill with the same formula as `apply_ct_lidr_to_master_bills.py` in
+rate-design-platform. This section produces the figures and numbers the surrebuttal
+testimony uses.
+
+```{python}
+#| label: comparable-params
+
+OCC_LABEL = "OCC seasonal\ntime-of-use rate"
+RATE_HP_LABEL = "Rate HP"
+RATE6_LABEL = "Rate 6\n(as proposed)"
+
+# Rate HP lives in the report's main batch, which has the same buildings and weights.
+MAIN_BATCH = _batch_config["BATCH"]
+SEG_RATE_HP_CALIBRATED = segment_name("default_ry1_icos_fair_seasonal_uncalibrated", "calibrated")
+
+_tariff_summary = yaml.safe_load(
+    fetch_rdp_file(
+        f"rate_design/hp_rates/{STATE.lower()}/config/tariffs/electric/{UTILITY}_tariff_summary.yaml", ref=RDP_REF
+    )
+)
+RIDERS_OTHER: float = _tariff_summary["rate1_proposed"]["all_months_all_kwh"]["riders_other"]
+# Table 5's distribution and transmission columns (their sum is the modeled delivery tariff).
+TOU_DIST = {"summer_on": 0.658974, "summer_off": 0.157286, "winter_on": 0.000308, "winter_off": 0.000034}
+TOU_TX = {"on": 0.121434, "off": 0.036675}
+
+_lidr_config = yaml.safe_load(fetch_rdp_file("utils/post/data/ct_lidr.yaml", ref=RDP_REF))
+LIDR_DISCOUNT = {int(t["tier"]): float(t["discount_pct"]) for t in _lidr_config["tiers"]}
+LIDR_CAP_KWH = _lidr_config["usage_cap_kwh"]
+
+
+def utility_bills(batch: str, segment: str) -> pl.DataFrame:
+    return load_master_bills(STATE, batch, segment).filter(pl.col("sb.electric_utility") == UTILITY).collect()
+
+
+def wmean(col: str) -> pl.Expr:
+    return (pl.col(col) * pl.col("weight")).sum() / pl.col("weight").sum()
+
+
+# Supply scale: our supply revenue over hers, for all residential customers before any heat pumps.
+_supply_pre = (
+    utility_bills(BATCH, SEG_R1_PRECALC).filter(pl.col("month") == "Annual").select("bldg_id", "weight", "elec_supply_bill")
+    .join(
+        utility_bills(BATCH, SEG_SYNAPSE_PRECALC).filter(pl.col("month") == "Annual")
+        .select("bldg_id", pl.col("elec_supply_bill").alias("elec_supply_bill_occ")),
+        on="bldg_id",
+    )
+)
+SUPPLY_SCALE = float(
+    (_supply_pre["elec_supply_bill"] * _supply_pre["weight"]).sum()
+    / (_supply_pre["elec_supply_bill_occ"] * _supply_pre["weight"]).sum()
+)
+print(f"riders other than transmission: {RIDERS_OTHER * 100:.3f} cents/kWh; supply scale: {SUPPLY_SCALE:.3f}")
+```
+
+### Adjusted bills
+
+`lidr_energy_bill` rebuilds `energy_total_bill_lmi_53` from a monthly electric bill.
+Applied to the bills as CAIRO wrote them, it must reproduce the stored column.
+
+```{python}
+#| label: comparable-bills
+
+def lidr_energy_bill(elec_total: str) -> pl.Expr:
+    """Total energy bill after the LIDR discount at observed participation, from a monthly electric bill."""
+    cap = (
+        pl.when(pl.col("heats_with_electricity").fill_null(False))
+        .then(LIDR_CAP_KWH["electric_heat"])
+        .otherwise(LIDR_CAP_KWH["non_electric_heat"])
+    )
+    discount_pct = pl.col("elec_lmi_tier").replace_strict(LIDR_DISCOUNT, default=0.0, return_dtype=pl.Float64)
+    avg_rate = (
+        (pl.col(elec_total) - pl.col("elec_fixed_charge"))
+        / pl.when(pl.col("elec_grid_kwh") > 0).then(pl.col("elec_grid_kwh"))
+    ).fill_null(0.0)
+    discountable = pl.min_horizontal(pl.col(elec_total), pl.col("elec_fixed_charge") + avg_rate * cap)
+    elec = (
+        pl.when(pl.col("applied_discount_elec_53"))
+        .then((pl.col(elec_total) - discount_pct * discountable).clip(lower_bound=0.0))
+        .otherwise(pl.col(elec_total))
+    )
+    return elec + pl.col("gas_total_bill") + pl.col("propane_total_bill") + pl.col("oil_total_bill")
+
+
+_occ_monthly = utility_bills(BATCH, SEG_SYNAPSE_CALIBRATED).filter(pl.col("month") != "Annual")
+_lidr_gap = _occ_monthly.select((lidr_energy_bill("elec_total_bill") - pl.col(BILL_COL)).abs().max()).item()
+assert _lidr_gap < 0.01, f"LIDR rebuild is off by up to ${_lidr_gap:,.2f}"
+
+occ_annual = (
+    _occ_monthly.with_columns(
+        (pl.col("elec_delivery_bill") + RIDERS_OTHER * pl.col("elec_grid_kwh")).alias("delivery_adj"),
+        (pl.col("elec_supply_bill") * SUPPLY_SCALE).alias("supply_adj"),
+    )
+    .with_columns((pl.col("elec_fixed_charge") + pl.col("delivery_adj") + pl.col("supply_adj")).alias("elec_total_adj"))
+    .with_columns(lidr_energy_bill("elec_total_adj").alias("energy_bill_adj"))
+    .group_by("bldg_id")
+    .agg(
+        (pl.col("delivery_adj") + pl.col("elec_fixed_charge")).sum().alias("delivery_fixed_after"),
+        pl.col("energy_bill_adj").sum().alias("energy_bill_after"),
+    )
+)
+occ_annual.head(5)
+```
+
+### Overpayment and bill changes
+
+Both are measured from the home's Rate 1 bill before the heat pump, as everywhere else.
+Rate HP comes from the main batch, by the same arithmetic.
+
+```{python}
+#| label: comparable-deltas
+
+_before = (
+    delivery_bill_delta(SEG_R1_CALIBRATED, "Annual")
+    .select("bldg_id", "weight", "heating_type_v2", pl.col("bill_before").alias("delivery_fixed_before"))
+    .join(
+        bill_delta_between_segments(STATE, BATCH, SEG_R1_PRECALC, SEG_R1_CALIBRATED, bill_col=BILL_COL)
+        .select("bldg_id", pl.col("bill_before").alias("energy_bill_before")),
+        on="bldg_id",
+    )
+    .join(mc_delta.filter(pl.col("season") == "annual").select("bldg_id", "delta_mc"), on="bldg_id")
+)
+
+_rate_hp_annual = (
+    utility_bills(MAIN_BATCH, SEG_RATE_HP_CALIBRATED).filter(pl.col("month") == "Annual")
+    .select(
+        "bldg_id",
+        (pl.col("elec_delivery_bill") + pl.col("elec_fixed_charge")).alias("delivery_fixed_after"),
+        pl.col(BILL_COL).alias("energy_bill_after"),
+    )
+)
+
+
+def comparable_deltas(after: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """(overpayment, bill change) frames, each with a `delta` column, in the shape the chart helpers expect."""
+    joined = _before.join(after, on="bldg_id", how="inner")
+    assert joined.height == _before.height, "building sets differ"
+    overpayment = joined.select(
+        "bldg_id", "weight", "heating_type_v2",
+        (pl.col("delivery_fixed_after") - pl.col("delivery_fixed_before") - pl.col("delta_mc")).alias("delta"),
+    )
+    bill_change = joined.select(
+        "bldg_id", "weight", "heating_type_v2",
+        (pl.col("energy_bill_after") - pl.col("energy_bill_before")).alias("delta"),
+    )
+    return overpayment, bill_change
+
+
+all_overpayment[(OCC_LABEL, "Annual")], bill_deltas[OCC_LABEL] = comparable_deltas(occ_annual)
+all_overpayment[(RATE_HP_LABEL, "Annual")], bill_deltas[RATE_HP_LABEL] = comparable_deltas(_rate_hp_annual)
+all_overpayment[(RATE6_LABEL, "Annual")] = all_overpayment[("Rate 6", "Annual")]
+bill_deltas[RATE6_LABEL] = bill_deltas["Rate 6"]
+
+TESTIMONY_RATES = ["Rate 1", RATE6_LABEL, OCC_LABEL, RATE_HP_LABEL]
+
+_rows = []
+for _label in TESTIMONY_RATES:
+    _op = bill_change_incidence(filter_heating(all_overpayment[(_label, "Annual")], "all_fossil"))
+    _gas = bill_change_incidence(bill_deltas[_label].filter(pl.col("heating_type_v2") == "natgas"))
+    _df = bill_change_incidence(bill_deltas[_label].filter(pl.col("heating_type_v2") == "delivered_fuels"))
+    _rows.append({
+        "rate": _label,
+        "mean_overpayment_all_fossil": _op["mean_delta"],
+        "pct_overpay_all_fossil": _op["pct_increase"],
+        "pct_natgas_save": _gas["pct_decrease"],
+        "mean_natgas_bill_change": _gas["mean_delta"],
+        "pct_delivered_save": _df["pct_decrease"],
+    })
+comparable_summary = pl.DataFrame(_rows)
+comparable_summary
+```
+
+### Transmission charges on the added load
+
+Whited's winter distribution charges are close to zero, but her transmission charges
+apply to every kWh all year. To see how much the heat pump's added load pays in
+transmission under her rate, we split each home's hourly load into her four periods,
+before and after the retrofit. CAIRO assigns TOU periods in fixed EST (see the note at
+the top), so we do the same, and check that the periods reproduce the delivery bill
+CAIRO computed.
+
+```{python}
+#| label: comparable-transmission
+
+def period_charges(kwh_8760: pl.LazyFrame) -> pl.DataFrame:
+    """Annual distribution and transmission charges under Table 5, by building."""
+    local = pl.col("timestamp").dt.offset_by("-5h")
+    return (
+        kwh_8760.with_columns(
+            pl.when(local.dt.month().is_in([6, 7, 8, 9])).then(pl.lit("summer")).otherwise(pl.lit("winter")).alias("season"),
+            pl.when(local.dt.hour().is_between(16, 19) & (local.dt.weekday() <= 5))
+            .then(pl.lit("on")).otherwise(pl.lit("off")).alias("tou"),
+        )
+        .group_by("bldg_id", "season", "tou")
+        .agg(pl.col("grid_cons_kwh").sum().alias("kwh"))
+        .with_columns(
+            (pl.col("kwh") * (pl.col("season") + "_" + pl.col("tou")).replace_strict(TOU_DIST, return_dtype=pl.Float64)).alias("dist"),
+            (pl.col("kwh") * pl.col("tou").replace_strict(TOU_TX, return_dtype=pl.Float64)).alias("tx"),
+        )
+        .group_by("bldg_id")
+        .agg(pl.col("dist").sum(), pl.col("tx").sum())
+        .collect()
+    )
+
+
+_charges_before = period_charges(kwh_8760_before)
+_charges_after = period_charges(kwh_8760_after)
+
+_billed = utility_bills(BATCH, SEG_SYNAPSE_CALIBRATED).filter(pl.col("month") == "Annual").select("bldg_id", "elec_delivery_bill")
+_period_gap = _charges_after.join(_billed, on="bldg_id").select(
+    (pl.col("dist") + pl.col("tx") - pl.col("elec_delivery_bill")).abs().max()
+).item()
+assert _period_gap < 0.01, f"TOU periods don't reproduce CAIRO's delivery bill (off by up to ${_period_gap:,.2f})"
+
+occ_added_charges = filter_heating(
+    _before.select("bldg_id", "weight", "heating_type_v2")
+    .join(_charges_before, on="bldg_id")
+    .join(_charges_after, on="bldg_id", suffix="_after")
+    .with_columns(
+        (pl.col("tx_after") - pl.col("tx")).alias("added_tx"),
+        (pl.col("dist_after") - pl.col("dist")).alias("added_dist"),
+    ),
+    "all_fossil",
+).select(wmean("added_tx"), wmean("added_dist"))
+occ_added_charges
+```
+
+### Figures for the surrebuttal
+
+```{python}
+#| label: fig-testimony-overpayment-r1-r6-occ-ratehp
+#| fig-cap: "Annual delivery overpayment for fossil fuel-heated CL&P homes switching to heat pumps, under Rate 1, Rate 6, the OCC seasonal time-of-use rate, and Rate HP."
+
+overpayment_hist(TESTIMONY_RATES, "all_fossil", "Annual", "Fossil fuel-heated homes: annual delivery overpayment by rate")
+```
+
+```{python}
+#| label: fig-testimony-bill-change-natgas-r1-r6-occ-ratehp
+#| fig-cap: "Change in total annual energy bill for natural gas-heated CL&P homes switching to a heat pump, under Rate 1, Rate 6, the OCC seasonal time-of-use rate, and Rate HP."
+
+display_svg(
+    plot_bill_change_quadrant_comparison(
+        [(label, bill_deltas[label].filter(pl.col("heating_type_v2") == "natgas")) for label in TESTIMONY_RATES],
+        title_parts=[
+            ("How bills would change for ", "#000000"),
+            ("natural gas", "#7A8A10"),
+            (" heated homes after switching to ", "#000000"),
+            ("heat pumps", "#c47600"),
+            (", under different rates", "#000000"),
+        ],
+    )
+)
+```
+
+```{python}
+#| label: comparable-report-vars
+
+_summary_by_rate = {r["rate"]: r for r in comparable_summary.iter_rows(named=True)}
+_occ = _summary_by_rate[OCC_LABEL]
+_gas_occ = bill_change_incidence(bill_deltas[OCC_LABEL].filter(pl.col("heating_type_v2") == "natgas"))
+
+report_vars |= {
+    "occ_riders_other": RIDERS_OTHER,
+    "occ_supply_scale": SUPPLY_SCALE,
+    "occ_tx_off": TOU_TX["off"],
+    "occ_tx_on": TOU_TX["on"],
+    "occ_dist_winter_off": TOU_DIST["winter_off"],
+    "occ_dist_winter_on": TOU_DIST["winter_on"],
+    "occ_overpay_mean_all_fossil": _occ["mean_overpayment_all_fossil"],
+    "occ_pct_overpay_all_fossil": _occ["pct_overpay_all_fossil"],
+    "occ_pct_overpayment_removed": 1 - _occ["mean_overpayment_all_fossil"] / _summary_by_rate["Rate 1"]["mean_overpayment_all_fossil"],
+    "occ_pct_natgas_hp_bill_decrease": _gas_occ["pct_decrease"],
+    "occ_pct_natgas_hp_bill_increase": _gas_occ["pct_increase"],
+    "occ_mean_natgas_hp_bill_delta": _gas_occ["mean_delta"],
+    "occ_pct_delivered_hp_bill_decrease": _occ["pct_delivered_save"],
+    "occ_added_tx_all_fossil": occ_added_charges["added_tx"].item(),
+    "occ_added_dist_all_fossil": occ_added_charges["added_dist"].item(),
+    # The same figures for the other rates, to check against the direct testimony's.
+    "comparable_overpay_mean_rate_1_all_fossil": _summary_by_rate["Rate 1"]["mean_overpayment_all_fossil"],
+    "comparable_overpay_mean_rate_6_all_fossil": _summary_by_rate[RATE6_LABEL]["mean_overpayment_all_fossil"],
+    "comparable_overpay_mean_rate_hp_all_fossil": _summary_by_rate[RATE_HP_LABEL]["mean_overpayment_all_fossil"],
+    "comparable_pct_natgas_hp_bill_decrease_rate_1": _summary_by_rate["Rate 1"]["pct_natgas_save"],
+    "comparable_pct_natgas_hp_bill_decrease_rate_6": _summary_by_rate[RATE6_LABEL]["pct_natgas_save"],
+    "comparable_pct_natgas_hp_bill_decrease_rate_hp": _summary_by_rate[RATE_HP_LABEL]["pct_natgas_save"],
+}
 ```
 
 ## Export report variables

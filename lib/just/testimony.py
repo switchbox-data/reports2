@@ -20,6 +20,7 @@ under one ``testimony:`` key::
       witness_title: Executive Director, Switchbox
       on_behalf_of: Chesapeake Climate Action Network
       date: 2026-09-22
+      format: md   # optional: md (the default) or ct
 
 Quarto passes unknown frontmatter fields straight through, so nothing here
 breaks Quarto, but Quarto cannot *require* fields either. This module is the
@@ -62,7 +63,7 @@ REQUIRED_FIELDS: tuple[str, ...] = (
     "on_behalf_of",
     "date",
 )
-OPTIONAL_FIELDS: tuple[str, ...] = ("and_exhibits", "witness_title", "version_label")
+OPTIONAL_FIELDS: tuple[str, ...] = ("and_exhibits", "witness_title", "version_label", "format")
 ALL_FIELDS: tuple[str, ...] = REQUIRED_FIELDS + OPTIONAL_FIELDS
 
 # Plain-English meaning of each field; shown in error messages and the scaffold.
@@ -78,7 +79,20 @@ FIELD_HELP: dict[str, str] = {
     "and_exhibits": "true adds AND EXHIBITS to the cover title (optional)",
     "witness_title": 'line under the witness name, e.g. "Executive Director, Switchbox" (optional)',
     "version_label": 'extra cover line such as "PUBLIC VERSION" (optional)',
+    "format": 'Word layout: "md" (the Maryland PSC filing, the default) or "ct" (the Connecticut PURA filing) (optional)',
 }
+
+# Word layouts, each copied from a filing the commission accepted. The model
+# files are built by ``lib/just/templates/build_expert_testimony.py``.
+#   md: Maryland PSC, CCAN Case No. 9888. "BEFORE THE" cover with a docket
+#       caption, running header, Q/A marker in its own 0.5" column, underlined
+#       section titles, 9 pt between paragraphs.
+#   ct: Connecticut PURA, CLF and Sierra Club Docket No. 26-05-10 (Velez
+#       Direct, Oct. 21, 2026). "STATE OF CONNECTICUT" cover and a table of
+#       contents page, no running header, Q/A marker inline with the text,
+#       capitalized section titles, no space between paragraphs.
+TESTIMONY_FORMATS: tuple[str, ...] = ("md", "ct")
+DEFAULT_FORMAT = "md"
 
 TESTIMONY_TYPES: tuple[str, ...] = (
     "Direct",
@@ -137,6 +151,7 @@ class Testimony:
     and_exhibits: bool = False
     witness_title: str | None = None
     version_label: str | None = None
+    format: str = DEFAULT_FORMAT
 
     @property
     def header_lines(self) -> tuple[str, str, str]:
@@ -306,10 +321,17 @@ def parse(meta: Mapping[str, Any]) -> Testimony:
             problems.append(f"`testimony.{name}` is still a placeholder ({value}); fill it in or delete the line.")
         optional[name] = value
 
+    fmt = DEFAULT_FORMAT
+    format_raw = text_value("format")
+    if format_raw is not None:
+        fmt = format_raw.lower()
+        if fmt not in TESTIMONY_FORMATS:
+            problems.append(f"`testimony.format` is `{format_raw}`; use one of: {', '.join(TESTIMONY_FORMATS)}.")
+
     if problems:
         raise TestimonyError(problems)
 
-    return Testimony(and_exhibits=and_exhibits, **values, **optional)
+    return Testimony(and_exhibits=and_exhibits, format=fmt, **values, **optional)
 
 
 def parse_file(qmd_path: Path) -> Testimony:
@@ -344,9 +366,15 @@ format:
     toc-depth: 3
     reference-location: margin
     citation-location: margin
+    # Dark is listed first, so it is the default; the page has a light/dark toggle.
     theme:
-      - ../.style/switchbox.scss
-      - ../.style/testimony.scss
+      dark:
+        - ../.style/switchbox.scss
+        - ../.style/testimony.scss
+        - ../.style/testimony-dark.scss
+      light:
+        - ../.style/switchbox.scss
+        - ../.style/testimony.scss
     filters:
       - ../../lib/quarto_extensions/testimony_qa/testimony_qa.lua
 
@@ -367,6 +395,7 @@ testimony:
   witness_title: "[WITNESS TITLE]"         # optional: delete the line if not needed
   on_behalf_of: "[PARTY]"
   date: "[YYYY-MM-DD]"                     # filing date
+  format: md                               # Word layout: md (Maryland PSC) or ct (Connecticut PURA)
   # version_label: PUBLIC VERSION          # optional extra cover line
 ---
 

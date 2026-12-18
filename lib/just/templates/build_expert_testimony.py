@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Build the expert-testimony Word model file (Pandoc "reference doc").
+"""Build the expert-testimony Word model files (Pandoc "reference docs").
 
-There is exactly one testimony format, used for every docket. It matches
-the filed Maryland PSC testimony (CCAN, Case No. 9888): the measurements
-below were taken from that filing's body pages.
+There are two testimony layouts, each copied from a filing the commission
+accepted; a testimony picks one with ``testimony.format`` (``md`` is the
+default). Only the docket details change from filing to filing.
+
+``md`` matches the filed Maryland PSC testimony (CCAN, Case No. 9888); the
+measurements below were taken from that filing's body pages.
 
     * Times New Roman 12 pt, left-aligned (ragged right), 1" margins.
     * Body text double-spaced (480). Every paragraph is followed by one
@@ -20,6 +23,23 @@ below were taken from that filing's body pages.
     * Figure captions italic 12 pt, single-spaced, indented 0.5".
       Footnotes 11 pt, single-spaced, not line-numbered.
 
+``ct`` matches the filed Connecticut PURA testimony (Velez Direct for CLF and
+Sierra Club, Docket No. 26-05-10, Oct. 21, 2026), measured from the PDF that
+was filed:
+
+    * Times New Roman 12 pt, left-aligned, 1" margins, header and footer
+      0.5" from the page edge.
+    * Everything in the body double-spaced with no space between paragraphs.
+    * ``Q. ...`` all bold; ``A.`` bold, then the answer, both starting at the
+      margin. Follow-on paragraphs have a 0.5" first-line indent.
+    * Section titles bold and capitalized (``I. INTRODUCTION``), at the margin.
+    * Line numbers restart at 1 on every page, 0.25" left of the text, in
+      12 pt Times New Roman.
+    * No running header. Footer: centered page number, restarting at 1 on the
+      first body page. The cover and table of contents pages have neither.
+    * Figure and table titles bold italic, double-spaced, not line-numbered.
+      Footnotes 10 pt, single-spaced, 10 pt apart, not line-numbered.
+
 The header text is filled in at render time (``lib.just.draft``), which
 replaces the ``{{HEADER_LINE_n}}`` tokens in ``word/header1.xml``.
 
@@ -27,8 +47,8 @@ Run via::
 
     uv run python -m lib.just.templates.build_expert_testimony
 
-This writes ``expert_testimony.docx`` next to this script; commit the
-result. ``lib.just.draft`` hands it to Quarto as ``--reference-doc``.
+This writes ``expert_testimony.docx`` (md) and ``expert_testimony_ct.docx``
+(ct) next to this script; commit both. ``lib.just.draft`` hands it to Quarto as ``--reference-doc``.
 """
 
 from __future__ import annotations
@@ -42,7 +62,12 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).parent
-OUTPUT = HERE / "expert_testimony.docx"
+FORMATS: tuple[str, ...] = ("md", "ct")
+OUTPUTS: dict[str, Path] = {
+    "md": HERE / "expert_testimony.docx",
+    "ct": HERE / "expert_testimony_ct.docx",
+}
+OUTPUT = OUTPUTS["md"]
 
 # ---------------------------------------------------------------------------
 # Page geometry (twips: 1/20 pt; 1440 twips = 1 inch)
@@ -54,6 +79,11 @@ OUTPUT = HERE / "expert_testimony.docx"
 PAGE_SIZE = '<w:pgSz w:w="12240" w:h="15840" w:code="1"/>'
 PAGE_MARGINS = (
     '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="360" w:footer="1000" w:gutter="0"/>'
+)
+# ct: header and footer 0.5" from the edge (the page number sits ~0.7" up
+# because the footer holds a blank paragraph below it, as in the filing).
+PAGE_MARGINS_CT = (
+    '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/>'
 )
 
 # Section properties for the *body* section (the last section of the
@@ -72,6 +102,20 @@ SECTPR_XML = f"""<w:sectPr>
     <w:cols w:space="720"/>
     <w:docGrid w:linePitch="360"/>
   </w:sectPr>"""
+
+# ct: no running header (the blank header), the same page-number footer.
+SECTPR_XML_CT = f"""<w:sectPr>
+    <w:headerReference w:type="default" r:id="rIdTestimonyHeaderBlank"/>
+    <w:footerReference w:type="default" r:id="rIdTestimonyFooter"/>
+    {PAGE_SIZE}
+    {PAGE_MARGINS_CT}
+    <w:lnNumType w:countBy="1" w:restart="newPage" w:distance="360"/>
+    <w:pgNumType w:start="1"/>
+    <w:cols w:space="720"/>
+    <w:docGrid w:linePitch="360"/>
+  </w:sectPr>"""
+
+SECTPR_BY_FORMAT = {"md": SECTPR_XML, "ct": SECTPR_XML_CT}
 
 # ---------------------------------------------------------------------------
 # Headers and footers
@@ -115,6 +159,12 @@ FOOTER_XML = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 </w:ftr>
 """
 
+# ct: the filing's footer holds a blank paragraph under the page number.
+FOOTER_XML_CT = FOOTER_XML.replace(
+    "  </w:p>\n</w:ftr>",
+    '  </w:p>\n  <w:p><w:pPr><w:pStyle w:val="Footer"/></w:pPr></w:p>\n</w:ftr>',
+)
+
 BLANK_FOOTER_XML = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:ftr {_NS}>
   <w:p><w:pPr><w:pStyle w:val="Footer"/></w:pPr></w:p>
@@ -128,6 +178,14 @@ HEADER_FOOTER_PARTS = {
     "footer1.xml": (FOOTER_XML, "rIdTestimonyFooter", "footer"),
     "footer2.xml": (BLANK_FOOTER_XML, "rIdTestimonyFooterBlank", "footer"),
 }
+
+
+def _part_xml(part: str, fmt: str) -> str:
+    """The XML of one header or footer part for a layout."""
+    if part == "footer1.xml" and fmt == "ct":
+        return FOOTER_XML_CT
+    return HEADER_FOOTER_PARTS[part][0]
+
 
 # ---------------------------------------------------------------------------
 # styles.xml: full replacement for Pandoc's default reference doc
@@ -184,7 +242,7 @@ def _style(
     return f"<w:style {attrs}>{''.join(parts)}</w:style>"
 
 
-def _build_styles_xml() -> str:
+def _build_styles_xml(fmt: str = "md") -> str:
     s: list[str] = []
     add = s.append
 
@@ -358,6 +416,17 @@ def _build_styles_xml() -> str:
             ppr='<w:spacing w:before="40" w:after="40" w:line="240" w:lineRule="auto"/>',
         )
     )
+    # Smaller cells for wide tables (a Div with class "table-small" in the QMD;
+    # testimony.lua switches its cells to this style). 9 pt.
+    add(
+        _style(
+            "TableTextSmall",
+            "Table Text Small",
+            based_on="TableText",
+            custom=True,
+            rpr='<w:sz w:val="18"/><w:szCs w:val="18"/>',
+        )
+    )
     add(
         '<w:style w:type="table" w:customStyle="1" w:styleId="Table"><w:name w:val="Table"/>'
         '<w:basedOn w:val="TableNormal"/><w:uiPriority w:val="99"/><w:qFormat/><w:tblPr><w:tblBorders>'
@@ -477,18 +546,202 @@ def _build_styles_xml() -> str:
             )
         )
 
+    # Line numbers in the body font (Word otherwise uses its own default).
+    add(
+        _style(
+            "LineNumber",
+            "line number",
+            based_on="DefaultParagraphFont",
+            kind="character",
+            qformat=False,
+            rpr=_TNR + '<w:sz w:val="24"/><w:szCs w:val="24"/>',
+        )
+    )
+
+    if fmt == "ct":
+        s = _apply_ct_styles(s)
+
+    add = s.append
     add("</w:styles>")
     return "".join(s)
 
 
+# ---------------------------------------------------------------------------
+# ct: the Connecticut PURA layout replaces these styles and adds the cover
+# and table-of-contents styles. Spacing is all from the filed PDF.
+# ---------------------------------------------------------------------------
+_CT_DOUBLE = '<w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="auto"/>'
+_CT_SINGLE = '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>'
+
+
+def _ct_styles() -> dict[str, str]:
+    """Style XML by style ID for the ct layout."""
+    body = _CT_DOUBLE + '<w:jc w:val="left"/>'
+    indent = _CT_DOUBLE + '<w:ind w:firstLine="720"/><w:jc w:val="left"/>'
+    bold = "<w:b/><w:bCs/>"
+    caption_ppr = "<w:keepNext/><w:suppressLineNumbers/>" + _CT_DOUBLE + '<w:jc w:val="left"/>'
+    heading_ppr = "<w:keepNext/><w:keepLines/>" + _CT_DOUBLE + '<w:jc w:val="left"/>'
+    return {
+        "BodyText": _style("BodyText", "Body Text", ppr=body),
+        # "Q. ..." all bold and "A. ..." start at the margin; the marker is inline.
+        "Question": _style(
+            "Question",
+            "Question",
+            based_on="BodyText",
+            next_style="Answer",
+            custom=True,
+            ppr="<w:keepNext/>" + body,
+            rpr=bold,
+        ),
+        "Answer": _style(
+            "Answer", "Answer", based_on="BodyText", next_style="AnswerContinuation", custom=True, ppr=body
+        ),
+        # Follow-on paragraphs of one answer: 0.5" first-line indent.
+        "AnswerContinuation": _style(
+            "AnswerContinuation",
+            "Answer Continuation",
+            based_on="BodyText",
+            next_style="AnswerContinuation",
+            custom=True,
+            ppr=indent,
+        ),
+        # "I. INTRODUCTION": bold, at the margin (the filter capitalizes it).
+        "Heading1": _style(
+            "Heading1",
+            "heading 1",
+            next_style="BodyText",
+            link="Heading1Char",
+            priority=9,
+            ppr=heading_ppr + '<w:outlineLvl w:val="0"/>',
+            rpr=bold,
+        ),
+        "Heading2": _style(
+            "Heading2",
+            "heading 2",
+            next_style="BodyText",
+            priority=9,
+            ppr=heading_ppr + '<w:outlineLvl w:val="1"/>',
+            rpr=bold,
+        ),
+        "Heading3": _style(
+            "Heading3",
+            "heading 3",
+            next_style="BodyText",
+            priority=9,
+            ppr=heading_ppr + '<w:outlineLvl w:val="2"/>',
+            rpr="<w:b/><w:bCs/><w:i/><w:iCs/>",
+        ),
+        "Heading4": _style(
+            "Heading4",
+            "heading 4",
+            next_style="BodyText",
+            priority=9,
+            ppr=heading_ppr + '<w:outlineLvl w:val="3"/>',
+            rpr="<w:i/><w:iCs/>",
+        ),
+        "BlockText": _style(
+            "BlockText",
+            "Block Text",
+            next_style="BodyText",
+            ppr='<w:spacing w:before="0" w:after="240" w:line="240" w:lineRule="auto"/>'
+            '<w:ind w:left="720" w:right="720"/><w:jc w:val="left"/>',
+        ),
+        "Figure": _style(
+            "Figure",
+            "Figure",
+            next_style="ImageCaption",
+            custom=True,
+            ppr="<w:keepNext/><w:suppressLineNumbers/>" + _CT_SINGLE + '<w:jc w:val="center"/>',
+        ),
+        # "Figure 1: ..." / "Table 1: ...": bold italic, double-spaced, no line numbers.
+        "Caption": _style(
+            "Caption",
+            "caption",
+            next_style="BodyText",
+            priority=35,
+            ppr=caption_ppr,
+            rpr="<w:b/><w:bCs/><w:i/><w:iCs/>",
+        ),
+        # 10 pt, single-spaced, 10 pt between notes.
+        "FootnoteText": _style(
+            "FootnoteText",
+            "footnote text",
+            link="FootnoteTextChar",
+            priority=99,
+            ppr='<w:suppressLineNumbers/><w:spacing w:before="0" w:after="200" w:line="240" w:lineRule="auto"/>'
+            '<w:jc w:val="left"/>',
+            rpr='<w:sz w:val="20"/><w:szCs w:val="20"/>',
+        ),
+        "FootnoteTextChar": _style(
+            "FootnoteTextChar",
+            "Footnote Text Char",
+            based_on="DefaultParagraphFont",
+            kind="character",
+            custom=True,
+            link="FootnoteText",
+            qformat=False,
+            rpr='<w:sz w:val="20"/><w:szCs w:val="20"/>',
+        ),
+        # Cover: centered, single-spaced; the filter sets each line's space above.
+        "CoverPage": _style(
+            "CoverPage",
+            "Cover Page",
+            next_style="BodyText",
+            custom=True,
+            ppr="<w:suppressLineNumbers/>" + _CT_SINGLE + '<w:jc w:val="center"/>',
+            rpr=bold,
+        ),
+        "CoverCaption": _style(
+            "CoverCaption",
+            "Cover Caption",
+            custom=True,
+            ppr="<w:suppressLineNumbers/>" + _CT_SINGLE + '<w:jc w:val="center"/>',
+        ),
+        # Table of contents page.
+        "TOCTitle": _style(
+            "TOCTitle",
+            "TOC Title",
+            custom=True,
+            ppr='<w:suppressLineNumbers/><w:spacing w:before="0" w:after="480" w:line="240" w:lineRule="auto"/>'
+            '<w:jc w:val="center"/>',
+            rpr='<w:b/><w:bCs/><w:u w:val="single"/>',
+        ),
+        "TOC1": _style(
+            "TOC1",
+            "toc 1",
+            next_style="BodyText",
+            priority=39,
+            ppr='<w:suppressLineNumbers/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9350"/></w:tabs>'
+            '<w:spacing w:before="0" w:after="240" w:line="240" w:lineRule="auto"/><w:ind w:left="240"/>',
+            rpr=bold,
+        ),
+    }
+
+
+def _apply_ct_styles(parts: list[str]) -> list[str]:
+    """Swap the md styles for their ct versions and append the ct-only styles."""
+    ct = _ct_styles()
+    out: list[str] = []
+    for part in parts:
+        match = re.search(r'w:styleId="([^"]+)"', part)
+        style_id = match.group(1) if match else None
+        if style_id in ct:
+            out.append(ct.pop(style_id))
+        else:
+            out.append(part)
+    out.extend(ct.values())
+    return out
+
+
 STYLES_XML = _build_styles_xml()
+STYLES_BY_FORMAT = {fmt: _build_styles_xml(fmt) for fmt in FORMATS}
 
 # ---------------------------------------------------------------------------
 # Patches applied to the other parts of Pandoc's default reference doc
 # ---------------------------------------------------------------------------
 
 
-def _patch_document_xml(xml: str) -> str:
+def _patch_document_xml(xml: str, fmt: str = "md") -> str:
     """Replace the body's trailing <w:sectPr> with our body-section one.
 
     Pandoc preserves whatever <w:sectPr> sits at the end of the reference
@@ -496,14 +749,15 @@ def _patch_document_xml(xml: str) -> str:
     numbering and the header/footer references reach every rendered file.
     Also declares the ``r:`` namespace so the ``r:id`` references resolve.
     """
+    sectpr = SECTPR_BY_FORMAT[fmt]
     if "<w:sectPr />" in xml:
-        xml = xml.replace("<w:sectPr />", SECTPR_XML, 1)
+        xml = xml.replace("<w:sectPr />", sectpr, 1)
     elif "<w:sectPr/>" in xml:
-        xml = xml.replace("<w:sectPr/>", SECTPR_XML, 1)
+        xml = xml.replace("<w:sectPr/>", sectpr, 1)
     else:
         xml = re.sub(
             r"<w:sectPr\b[^>]*>.*?</w:sectPr>|<w:sectPr\b[^/]*/>",
-            SECTPR_XML,
+            sectpr,
             xml,
             count=1,
             flags=re.DOTALL,
@@ -544,8 +798,10 @@ def _pandoc_cmd() -> list[str]:
     return ["quarto", "pandoc"]
 
 
-def build(output: Path = OUTPUT) -> Path:
-    """Build the model file by patching Pandoc's default reference doc."""
+def build(output: Path = OUTPUT, fmt: str = "md") -> Path:
+    """Build the model file for one layout by patching Pandoc's default reference doc."""
+    if fmt not in FORMATS:
+        raise ValueError(f"unknown testimony format {fmt!r}; use one of {FORMATS}")
     base = Path(tempfile.mkdtemp(prefix="switchbox_pandoc_ref_")) / "_pandoc_default.docx"
     print(f"⚙️  Fetching Pandoc default reference doc → {base}")
     with base.open("wb") as fh:
@@ -566,22 +822,22 @@ def build(output: Path = OUTPUT) -> Path:
             data = src.read(name)
             part = name.removeprefix("word/")
             if name == "word/styles.xml":
-                dst.writestr(item, STYLES_XML)
+                dst.writestr(item, STYLES_BY_FORMAT[fmt])
             elif name == "word/document.xml":
-                dst.writestr(item, _patch_document_xml(data.decode("utf-8")))
+                dst.writestr(item, _patch_document_xml(data.decode("utf-8"), fmt))
             elif name == "word/_rels/document.xml.rels":
                 dst.writestr(item, _patch_document_rels(data.decode("utf-8")))
             elif name == "[Content_Types].xml":
                 dst.writestr(item, _patch_content_types(data.decode("utf-8")))
             elif part in HEADER_FOOTER_PARTS:
-                xml = header_xml if part == "header1.xml" else HEADER_FOOTER_PARTS[part][0]
+                xml = header_xml if part == "header1.xml" else _part_xml(part, fmt)
                 dst.writestr(item, xml)
                 seen.add(part)
             else:
                 dst.writestr(item, data)
-        for part, (xml, _rid, _kind) in HEADER_FOOTER_PARTS.items():
+        for part in HEADER_FOOTER_PARTS:
             if part not in seen:
-                dst.writestr(f"word/{part}", header_xml if part == "header1.xml" else xml)
+                dst.writestr(f"word/{part}", header_xml if part == "header1.xml" else _part_xml(part, fmt))
 
     shutil.rmtree(base.parent, ignore_errors=True)
     print(f"✅ Wrote {output} ({output.stat().st_size:,} bytes)")
@@ -590,7 +846,8 @@ def build(output: Path = OUTPUT) -> Path:
 
 if __name__ == "__main__":
     try:
-        build()
+        for fmt in FORMATS:
+            build(OUTPUTS[fmt], fmt)
     except subprocess.CalledProcessError as exc:  # pragma: no cover - cli only
         print(f"💥 pandoc failed: {exc}", file=sys.stderr)
         sys.exit(1)

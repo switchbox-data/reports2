@@ -1,9 +1,21 @@
 --! Pandoc Lua filter for expert-testimony Word output.
 --!
 --! Applied by ``lib.just.draft`` when ``just testimony`` renders.  There
---! is one testimony format for every docket (see ``build_expert_testimony.py`` for the measurements); the only
---! things that change per filing are the ``testimony:`` fields in the
---! QMD frontmatter, which this filter turns into the cover page.
+--! are two layouts, each copied from a filing (see ``build_expert_testimony.py``
+--! for the measurements): ``md`` (Maryland PSC, the default) and ``ct``
+--! (Connecticut PURA).  ``lib.just.draft`` passes the layout as the
+--! ``testimony-format`` metadata value along with the matching model file.
+--! The only things that change per filing are the ``testimony:`` fields in
+--! the QMD frontmatter, which this filter turns into the cover page.
+--!
+--! Where the layouts differ (md / ct):
+--!   * Cover: "BEFORE THE" and a docket caption with ``)`` marks / "STATE OF
+--!     CONNECTICUT", the docket and the caption centered, then a table of
+--!     contents page.
+--!   * Q/A: marker, tab, text at 0.5" / "Q. text" and "A. text" inline at the
+--!     margin.
+--!   * Section titles: numeral in its own column, words underlined / "I.
+--!     INTRODUCTION", capitalized, at the margin.
 --!
 --! Responsibilities:
 --!   1. Drop the Pandoc YAML title block (the cover replaces it).
@@ -33,6 +45,10 @@
 --!      only for the bibliography tooling and the HTML preview.
 
 local text = pandoc.text
+
+--! The layout, set by the first pass (``detect_format``) before any block is
+--! touched: Pandoc runs a filter's block functions before its ``Meta``.
+local FORMAT = "md"
 
 local function inlines_text(inlines)
   return pandoc.utils.stringify(pandoc.Inlines(inlines))
@@ -86,7 +102,15 @@ end
 --! the text.  Questions are bold via the ``Question`` style.
 local function qa_paragraph(marker, content_inlines)
   local style = (marker == "Q") and "Question" or "Answer"
-  local combined = { pandoc.Strong({ pandoc.Str(marker .. ".") }), tab() }
+  -- md: marker, a tab, the text at 0.5".  ct: "Q. text" / "A. text" inline
+  -- (the Question style is bold, so only the "A." marker needs Strong).
+  local combined
+  if FORMAT == "ct" then
+    local mark = pandoc.Str(marker .. ".")
+    combined = { (marker == "Q") and mark or pandoc.Strong({ mark }), pandoc.Space() }
+  else
+    combined = { pandoc.Strong({ pandoc.Str(marker .. ".") }), tab() }
+  end
   for _, el in ipairs(content_inlines) do
     table.insert(combined, el)
   end
@@ -117,8 +141,39 @@ end
 
 --! Strip Quarto ``column-*`` div wrappers; keep Divs that carry an explicit
 --! ``custom-style`` (they carry styling intent).
+--! Tables inside a ``::: {.table-small}`` wrapper (a wide table) take the
+--! smaller "Table Text Small" style. The Div may be visited before or after
+--! its tables, so this marks the tables (read by Table below) and also
+--! switches any cells already built as "Table Text".
+--! Pandoc's Lua ``attr`` is a copy on each read, so an edit must be written
+--! back to the element, and the callback returns the edited element (an
+--! in-place edit inside a walk is dropped).
+local function small_cell(x)
+  local attr = x.attr
+  if attr.attributes["custom-style"] == "Table Text" then
+    attr.attributes["custom-style"] = "Table Text Small"
+    x.attr = attr
+    return x
+  end
+  return nil
+end
+
+local function mark_small_table(t)
+  local attr = t.attr
+  local classes = attr.classes
+  table.insert(classes, "table-small")
+  attr.classes = classes
+  t.attr = attr
+  return t
+end
+
 function Div(d)
   if d.identifier == "refs" then return {} end
+  for _, c in ipairs(d.attr.classes) do
+    if c == "table-small" then
+      return d:walk({ Table = mark_small_table, Div = small_cell })
+    end
+  end
   if d.attr.attributes and d.attr.attributes["custom-style"] then return nil end
   for _, c in ipairs(d.attr.classes) do
     if c:match("^column%-") then return d.content end
@@ -130,15 +185,23 @@ end
 --! "Compact" style Pandoc would pick (the example's bullets use Compact).
 --! Pandoc's docx writer hard-codes the "Compact" style for ``Plain`` blocks
 --! in table cells, ignoring a wrapping custom-style; a ``Para`` honors it.
-local function to_table_text(blk)
-  return pandoc.Div({ pandoc.Para(blk.content) }, pandoc.Attr("", {}, { ["custom-style"] = "Table Text" }))
+local function table_text(style)
+  return function(blk)
+    return pandoc.Div({ pandoc.Para(blk.content) }, pandoc.Attr("", {}, { ["custom-style"] = style }))
+  end
 end
 
 function Table(tbl)
   -- Walk the whole table, then put the caption back untouched (its Plain
-  -- block must keep the caption style).
+  -- block must keep the caption style). A table marked "table-small" by the
+  -- Div handler above uses the smaller cell style.
   local caption = tbl.caption
-  local walked = tbl:walk({ Plain = to_table_text, Para = to_table_text })
+  local style = "Table Text"
+  for _, c in ipairs(tbl.attr.classes) do
+    if c == "table-small" then style = "Table Text Small" end
+  end
+  local cell = table_text(style)
+  local walked = tbl:walk({ Plain = cell, Para = cell })
   walked.caption = caption
   return walked
 end
@@ -221,6 +284,45 @@ local LABEL_PATTERNS = {
   [3] = "^%d+[%.%)]$",    -- 1)  2.
 }
 
+--! ct section titles are capitalized: "I. INTRODUCTION".
+local function upper_inlines(inlines)
+  return pandoc.Inlines(inlines):walk({
+    Str = function(s) return pandoc.Str(text.upper(s.text)) end,
+  })
+end
+
+--! Top-level headings in ct get a bookmark that the table of contents points
+--! at (``_TocSB<n>``).  Ids start high to stay clear of Pandoc's own bookmarks.
+local toc_entries = {}
+local TOC_BOOKMARK_ID_BASE = 90000
+
+local function toc_bookmark(h, label, rest)
+  local n = #toc_entries + 1
+  local name = "_TocSB" .. n
+  local entry = pandoc.utils.stringify(pandoc.Inlines(rest))
+  if label then entry = label .. " " .. entry end
+  table.insert(toc_entries, { name = name, text = entry })
+  local id = tostring(TOC_BOOKMARK_ID_BASE + n)
+  return pandoc.RawInline("openxml", '<w:bookmarkStart w:id="' .. id .. '" w:name="' .. name .. '"/>'),
+    pandoc.RawInline("openxml", '<w:bookmarkEnd w:id="' .. id .. '"/>')
+end
+
+local function format_heading_ct(h, level, label, rest)
+  local new = {}
+  if level == 1 then rest = upper_inlines(rest) end
+  local mark_start, mark_end
+  if level == 1 then mark_start, mark_end = toc_bookmark(h, label, rest) end
+  if mark_start then table.insert(new, mark_start) end
+  if label then
+    table.insert(new, pandoc.Str(label))
+    if #rest > 0 then table.insert(new, pandoc.Space()) end
+  end
+  for _, el in ipairs(rest) do table.insert(new, el) end
+  if mark_end then table.insert(new, mark_end) end
+  h.content = new
+  return h
+end
+
 local function format_heading(h, level)
   h.level = level
   local content = h.content
@@ -235,6 +337,8 @@ local function format_heading(h, level)
     rest = {}
     for i = 1, #content do table.insert(rest, content[i]) end
   end
+
+  if FORMAT == "ct" then return format_heading_ct(h, level, label, rest) end
 
   local new = {}
   if level == 1 then
@@ -345,10 +449,126 @@ local COVER_SECTION_BREAK = [[
 </w:p>
 ]]
 
+--! ---------------------------------------------------------------------
+--! ct cover and table of contents
+--! ---------------------------------------------------------------------
+
+--! A centered cover line with ``before`` twips of space above it; ``spaced``
+--! adds the filing's 0.75 pt letter spacing ("ON BEHALF OF").
+local function ct_cover_line(style, content, before, spaced)
+  local ppr = '<w:spacing w:before="' .. before .. '"/>'
+  local rpr = spaced and '<w:rPr><w:spacing w:val="15"/></w:rPr>' or ""
+  return '<w:p><w:pPr><w:pStyle w:val="' .. style .. '"/>' .. ppr .. "</w:pPr>"
+    .. "<w:r>" .. rpr .. '<w:t xml:space="preserve">' .. xml_escape(content) .. "</w:t></w:r></w:p>"
+end
+
+local function field_run(instr)
+  return '<w:r><w:fldChar w:fldCharType="begin"/></w:r>'
+    .. '<w:r><w:instrText xml:space="preserve"> ' .. instr .. " </w:instrText></w:r>"
+    .. '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
+end
+
+local FIELD_END = '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
+
+--! The table of contents is a real Word TOC field, so Word can rebuild it
+--! ("Update Field").  Its entries are written out so it shows without an
+--! update; ``lib.just.draft`` fills in the {{TOC_PAGE_n}} page numbers.
+local function ct_toc()
+  local x = {}
+  table.insert(x, '<w:p><w:pPr><w:pStyle w:val="TOCTitle"/><w:pageBreakBefore/></w:pPr>'
+    .. "<w:r><w:t>TABLE OF CONTENTS</w:t></w:r></w:p>")
+  for i, e in ipairs(toc_entries) do
+    local p = '<w:p><w:pPr><w:pStyle w:val="TOC1"/></w:pPr>'
+    if i == 1 then p = p .. field_run('TOC \\o "1-1" \\h \\z \\u') end
+    p = p .. '<w:hyperlink w:anchor="' .. e.name .. '" w:history="1">'
+      .. '<w:r><w:t xml:space="preserve">' .. xml_escape(e.text) .. "</w:t></w:r>"
+      .. "<w:r><w:tab/></w:r>"
+      .. field_run("PAGEREF " .. e.name .. " \\h")
+      .. "<w:r><w:t>{{TOC_PAGE_" .. i .. "}}</w:t></w:r>" .. FIELD_END
+      .. "</w:hyperlink>"
+    if i == #toc_entries then p = p .. FIELD_END end
+    table.insert(x, p .. "</w:p>")
+  end
+  return x
+end
+
+--! Section break ending the cover and contents pages (no page number, no
+--! line numbers).  The body section's properties come from the model file.
+local CT_COVER_SECTION_BREAK = [[
+<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <w:pPr>
+    <w:suppressLineNumbers/>
+    <w:sectPr>
+      <w:headerReference w:type="default" r:id="rIdTestimonyHeaderBlank"/>
+      <w:footerReference w:type="default" r:id="rIdTestimonyFooterBlank"/>
+      <w:type w:val="nextPage"/>
+      <w:pgSz w:w="12240" w:h="15840" w:code="1"/>
+      <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/>
+      <w:cols w:space="720"/>
+      <w:docGrid w:linePitch="360"/>
+    </w:sectPr>
+  </w:pPr>
+</w:p>
+]]
+
+--! The cover as filed in CT Docket No. 26-05-10.  The space above each line
+--! (in twips) reproduces the filing's positions on the page.
+local function build_cover_ct(tm, date)
+  local commission = field(tm, "commission") or ""
+  local case_number = field(tm, "case_number") or ""
+  local kind = field(tm, "type") or ""
+  local witness = field(tm, "witness") or ""
+  local on_behalf_of = field(tm, "on_behalf_of") or ""
+  local version_label = field(tm, "version_label")
+  local flag = (field(tm, "and_exhibits") or "false"):lower()
+  local and_exhibits = (flag == "true" or flag == "yes")
+
+  -- "Connecticut Public Utilities Regulatory Authority" prints as "STATE OF
+  -- CONNECTICUT" over "PUBLIC UTILITIES REGULATORY AUTHORITY".
+  local line1, line2 = "BEFORE THE", commission
+  local state, rest = commission:match("^(Connecticut)%s+(.+)$")
+  if state then line1, line2 = "STATE OF " .. state, rest end
+
+  local caption = {}
+  if tm.caption and pandoc.utils.type(tm.caption) == "List" then
+    for _, item in ipairs(tm.caption) do
+      table.insert(caption, pandoc.utils.stringify(item))
+    end
+  end
+
+  local x = {}
+  table.insert(x, ct_cover_line("CoverPage", text.upper(line1), 1720))
+  table.insert(x, ct_cover_line("CoverPage", text.upper(line2), 120))
+  table.insert(x, ct_cover_line("CoverCaption", text.upper(case_number), 1480))
+  if #caption > 0 then
+    table.insert(x, ct_cover_line("CoverCaption", table.concat(caption, " "), 640))
+  end
+  table.insert(x, ct_cover_line("CoverPage",
+    text.upper(kind) .. " TESTIMONY" .. (and_exhibits and " AND EXHIBITS" or ""), 1120))
+  table.insert(x, ct_cover_line("CoverPage", "OF", 120))
+  table.insert(x, ct_cover_line("CoverPage", text.upper(witness), 120))
+  table.insert(x, ct_cover_line("CoverPage", "ON BEHALF OF", 120, true))
+  table.insert(x, ct_cover_line("CoverPage", text.upper(on_behalf_of), 120, true))
+  if version_label then table.insert(x, ct_cover_line("CoverPage", text.upper(version_label), 120)) end
+  table.insert(x, ct_cover_line("CoverPage", text.upper(date), 2100))
+  for _, p in ipairs(ct_toc()) do table.insert(x, p) end
+
+  local blocks = {}
+  for _, chunk in ipairs(x) do
+    table.insert(blocks, pandoc.RawBlock("openxml", chunk))
+  end
+  table.insert(blocks, pandoc.RawBlock("openxml", CT_COVER_SECTION_BREAK))
+  return blocks
+end
+
 local function build_cover(meta)
   -- Metadata maps are plain Lua tables in this Pandoc version (no ``.t`` tag).
   local tm = meta.testimony
   if type(tm) ~= "table" then return nil end
+
+  if FORMAT == "ct" then
+    return build_cover_ct(tm, field(meta, "testimony-date-long") or field(tm, "date") or "")
+  end
 
   local commission = field(tm, "commission") or ""
   local case_number = field(tm, "case_number") or ""
@@ -451,3 +671,22 @@ function Pandoc(doc)
   doc.blocks = out
   return doc
 end
+
+--! ---------------------------------------------------------------------
+--! Two passes: read the layout first, then lay out the document.
+--! ---------------------------------------------------------------------
+
+local function detect_format(meta)
+  local fmt = meta["testimony-format"]
+  if fmt == nil and type(meta.testimony) == "table" then fmt = meta.testimony.format end
+  if fmt ~= nil then
+    local s = pandoc.utils.stringify(fmt):lower()
+    if s == "ct" or s == "md" then FORMAT = s end
+  end
+  return nil
+end
+
+return {
+  { Meta = detect_format },
+  { Inlines = Inlines, Para = Para, Div = Div, Table = Table, Meta = Meta, Pandoc = Pandoc },
+}

@@ -162,6 +162,14 @@ def test_optional_fields_may_be_omitted() -> None:
     assert t.and_exhibits is False
 
 
+def test_format_defaults_to_md_and_rejects_unknown_layouts() -> None:
+    assert tm.parse(_meta(_qmd())).format == "md"
+    assert tm.parse(_meta(_qmd(VALID_BLOCK + "  format: CT\n"))).format == "ct"
+    with pytest.raises(tm.TestimonyError) as exc:
+        tm.parse(_meta(_qmd(VALID_BLOCK + "  format: ny\n")))
+    assert "`testimony.format` is `ny`; use one of: md, ct." in exc.value.problems
+
+
 def test_scaffold_is_complete_but_refuses_to_render(tmp_path: Path) -> None:
     path = tm.write_scaffold(tmp_path / "new" / "expert_testimony.qmd")
     meta = tm.read_frontmatter(path)
@@ -195,9 +203,10 @@ def test_header_fill_escapes_xml() -> None:
 @pytest.mark.skipif(
     not (shutil.which("pandoc") or shutil.which("quarto")), reason="needs Pandoc (or Quarto) to rebuild"
 )
-def test_committed_template_matches_builder(tmp_path: Path) -> None:
-    """Editing the builder without rebuilding the committed .docx fails here."""
-    rebuilt = builder.build(tmp_path / "rebuilt.docx")
+@pytest.mark.parametrize("fmt", builder.FORMATS)
+def test_committed_template_matches_builder(tmp_path: Path, fmt: str) -> None:
+    """Editing the builder without rebuilding the committed .docx files fails here."""
+    rebuilt = builder.build(tmp_path / "rebuilt.docx", fmt)
     parts = [
         "word/styles.xml",
         "word/document.xml",
@@ -206,7 +215,7 @@ def test_committed_template_matches_builder(tmp_path: Path) -> None:
         "word/footer1.xml",
         "word/footer2.xml",
     ]
-    with zipfile.ZipFile(builder.OUTPUT) as committed, zipfile.ZipFile(rebuilt) as fresh:
+    with zipfile.ZipFile(builder.OUTPUTS[fmt]) as committed, zipfile.ZipFile(rebuilt) as fresh:
         for part in parts:
             assert committed.read(part) == fresh.read(part), (
                 f"{part} is stale; run: uv run python -m lib.just.templates.build_expert_testimony"
@@ -218,12 +227,11 @@ def test_committed_template_matches_builder(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.fixture(scope="module")
-def rendered(tmp_path_factory: pytest.TempPathFactory) -> zipfile.ZipFile:
+def _render(tmp_path_factory: pytest.TempPathFactory, qmd: str) -> zipfile.ZipFile:
     if not shutil.which("quarto"):
         pytest.skip("Quarto is not installed")
     work = tmp_path_factory.mktemp("testimony")
-    (work / "t.qmd").write_text(_qmd(), encoding="utf-8")
+    (work / "t.qmd").write_text(qmd, encoding="utf-8")
     cwd = Path.cwd()
     os.chdir(work)
     try:
@@ -232,6 +240,34 @@ def rendered(tmp_path_factory: pytest.TempPathFactory) -> zipfile.ZipFile:
         os.chdir(cwd)
     out = next(work.glob("t_*.docx"))
     return zipfile.ZipFile(out)
+
+
+@pytest.fixture(scope="module")
+def rendered(tmp_path_factory: pytest.TempPathFactory) -> zipfile.ZipFile:
+    return _render(tmp_path_factory, _qmd())
+
+
+CT_BLOCK = """\
+testimony:
+  commission: Connecticut Public Utilities Regulatory Authority
+  commission_short: PURA
+  case_number: "Docket No. 26-05-10"
+  caption:
+    - APPLICATION OF THE CONNECTICUT LIGHT AND POWER COMPANY
+    - D/B/A EVERSOURCE ENERGY
+    - TO AMEND ITS RATE SCHEDULES
+  type: Surrebuttal
+  witness: Juan-Pablo Velez
+  witness_title: Executive Director, Switchbox
+  on_behalf_of: Conservation Law Foundation and Sierra Club
+  date: 2026-12-18
+  format: ct
+"""
+
+
+@pytest.fixture(scope="module")
+def rendered_ct(tmp_path_factory: pytest.TempPathFactory) -> zipfile.ZipFile:
+    return _render(tmp_path_factory, _qmd(CT_BLOCK))
 
 
 def _doc(z: zipfile.ZipFile) -> str:
@@ -424,7 +460,10 @@ def test_scaffold_html_preview_is_scoped_to_html() -> None:
     assert meta["toc"] is False
     html = meta["format"]["html"]
     assert html["toc"] is True and html["reference-location"] == "margin"
-    assert "../.style/testimony.scss" in html["theme"]
+    assert "../.style/testimony.scss" in html["theme"]["light"]
+    # dark is listed first, which makes it the default
+    assert list(html["theme"]) == ["dark", "light"]
+    assert "../.style/testimony-dark.scss" in html["theme"]["dark"]
 
 
 def test_html_filter_marks_only_questions() -> None:
@@ -451,3 +490,87 @@ def test_html_filter_marks_only_questions() -> None:
     assert '<div class="qa-question">\n<p><strong>Q.</strong> What is your name?</p>\n</div>' in html
     assert "<strong>A.</strong>" in html and 'class="qa-answer"' not in html
     assert html.count("<div") == 2  # nothing but the two questions is wrapped
+
+
+# ---------------------------------------------------------------------------
+# The Connecticut PURA layout (format: ct), as in Velez Direct, Docket 26-05-10
+# ---------------------------------------------------------------------------
+
+
+def test_ct_cover_and_contents_page(rendered_ct: zipfile.ZipFile) -> None:
+    texts = [t for _s, t, _x in _paragraphs(rendered_ct)]
+    cover = texts[: texts.index("TABLE OF CONTENTS")]
+    assert cover == [
+        "STATE OF CONNECTICUT",
+        "PUBLIC UTILITIES REGULATORY AUTHORITY",
+        "DOCKET NO. 26-05-10",
+        "APPLICATION OF THE CONNECTICUT LIGHT AND POWER COMPANY D/B/A EVERSOURCE ENERGY TO AMEND ITS RATE SCHEDULES",
+        "SURREBUTTAL TESTIMONY",
+        "OF",
+        "JUAN-PABLO VELEZ",
+        "ON BEHALF OF",
+        "CONSERVATION LAW FOUNDATION AND SIERRA CLUB",
+        "DECEMBER 18, 2026",
+    ]
+    # One contents line per section, each a hyperlink to its section's bookmark,
+    # inside a Word TOC field that Word refreshes when the file opens.
+    entries = [
+        (re.sub(r"<[^>]+>", "", re.sub(r"<w:instrText.*?</w:instrText>", "", x.replace("<w:tab/>", "\t"))), x)
+        for s, _t, x in _paragraphs(rendered_ct)
+        if s == "TOC1"
+    ]
+    assert [t.split("\t")[0] for t, _x in entries] == ["I. INTRODUCTION", "II. SUMMARY AND RECOMMENDATIONS"]
+    doc = _doc(rendered_ct)
+    assert 'TOC \\o "1-1"' in doc and "PAGEREF _TocSB1" in doc and 'w:name="_TocSB2"' in doc
+    assert "{{TOC_PAGE_" not in doc
+    if shutil.which("soffice") or shutil.which("libreoffice"):
+        assert [t.split("\t")[1] for t, _x in entries] == ["1", "1"]
+    assert "<w:updateFields" in rendered_ct.read("word/settings.xml").decode()
+
+
+def test_ct_sections_header_and_footer(rendered_ct: zipfile.ZipFile) -> None:
+    cover, body = re.findall(r"<w:sectPr.*?</w:sectPr>", _doc(rendered_ct), re.S)
+    assert "lnNumType" not in cover and "rIdTestimonyFooterBlank" in cover
+    # No running header anywhere; page numbers and line numbers on body pages only.
+    assert "rIdTestimonyHeaderBlank" in body and 'rIdTestimonyHeader"' not in body
+    assert 'rIdTestimonyFooter"' in body
+    assert re.search(r'<w:lnNumType[^>]*w:restart="newPage"', body)
+    assert re.search(r'<w:pgNumType[^>]*w:start="1"', body)
+    assert 'w:header="720"' in body and 'w:footer="720"' in body
+    line_number = _style(rendered_ct, "LineNumber")
+    assert _attr(line_number, "rFonts", "ascii") == "Times New Roman" and _attr(line_number, "sz", "val") == "24"
+
+
+def test_ct_question_answer_and_headings(rendered_ct: zipfile.ZipFile) -> None:
+    paras = _paragraphs(rendered_ct)
+    q = next(t for s, t, _x in paras if s == "Question")
+    a = next(x for s, _t, x in paras if s == "Answer")
+    assert q == "Q. Please state your name, business address, and occupation."  # inline, no tab
+    assert re.sub(r"<[^>]+>", "", a).startswith("A. My name is")
+    question, answer, cont = (_style(rendered_ct, sid) for sid in ("Question", "Answer", "AnswerContinuation"))
+    assert _has(question, "b") and not _has(answer, "b")
+    assert _attr(question, "ind", "hanging") is None and _attr(answer, "ind", "left") is None
+    assert _attr(cont, "ind", "firstLine") == "720"
+    # Double-spaced, no space between paragraphs.
+    for el in (question, answer, cont, _style(rendered_ct, "BodyText"), _style(rendered_ct, "Heading1")):
+        spacing = (_attr(el, "spacing", "line"), _attr(el, "spacing", "after"), _attr(el, "spacing", "before"))
+        assert spacing == ("480", "0", "0")
+    # Section titles capitalized at the margin, no underline; subheadings keep their case.
+    by_style: dict[str, list[str]] = {}
+    for s, t, _x in paras:
+        by_style.setdefault(s, []).append(t)
+    assert by_style["Heading1"] == ["I. INTRODUCTION", "II. SUMMARY AND RECOMMENDATIONS"]
+    assert by_style["Heading2"] == ["A. A subheading"]
+    assert not _has(_style(rendered_ct, "Heading1"), "u") and "<w:u " not in "".join(
+        x for s, _t, x in paras if s == "Heading1"
+    )
+
+
+def test_ct_footnotes_and_captions(rendered_ct: zipfile.ZipFile) -> None:
+    foot = _style(rendered_ct, "FootnoteText")
+    assert _attr(foot, "sz", "val") == "20"  # 10 pt
+    assert (_attr(foot, "spacing", "line"), _attr(foot, "spacing", "after")) == ("240", "200")
+    assert foot.find(f".//{W}suppressLineNumbers") is not None
+    cap = _style(rendered_ct, "Caption")
+    assert _has(cap, "b") and _has(cap, "i") and _attr(cap, "spacing", "line") == "480"
+    assert cap.find(f".//{W}suppressLineNumbers") is not None

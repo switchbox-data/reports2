@@ -51,6 +51,77 @@ if TYPE_CHECKING:
 S3_BASE = "s3://data.sb/switchbox/cairo/outputs/hp_rates"
 MONTH_ORDER = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
+# Hourly data comes in two conventions, told apart by the ``timestamp`` dtype:
+#
+# - Legacy (naive): CAIRO ``billing_kwh_8760.parquet`` is naive UTC; legacy
+#   ``marginal_costs/`` files are naive local time. Joins shift the load by
+#   ``LEGACY_UTC_OFFSET_HOURS``; months are taken on the raw column (UTC months
+#   for billing kWh). Filed work depends on this path: keep it exactly as is.
+# - Zone-aware (RDP-290 batches and ``marginal_costs_v2/``): timestamps carry
+#   their zone (``"EST"`` for Eastern utilities). Joins convert the load to the
+#   marginal-cost file's zone; months are taken in the data's own zone.
+#
+# Mixing a naive and a zone-aware input raises rather than guessing.
+LEGACY_UTC_OFFSET_HOURS = -5
+MC_SOURCES = ("marginal_costs", "marginal_costs_v2")
+
+
+def _timestamp_zone(frame: pl.DataFrame | pl.LazyFrame, what: str, col: str = "timestamp") -> str | None:
+    """Return the time zone of *frame*'s *col* (``None`` when naive); raise if it isn't a Datetime."""
+    dtype = frame.collect_schema()[col]
+    if not isinstance(dtype, pl.Datetime):
+        raise TypeError(f"{what}: column {col!r} must be Datetime, got {dtype}.")
+    return dtype.time_zone
+
+
+def _align_load_to_mc[FrameT: (pl.DataFrame, pl.LazyFrame)](
+    load: FrameT,
+    mc: pl.DataFrame,
+    utc_offset_hours: int | None,
+    col: str = "timestamp",
+) -> FrameT:
+    """Put *load*'s timestamps on *mc*'s clock so the two can be joined on *col*.
+
+    Both naive (legacy): shift *load* by *utc_offset_hours* (default
+    ``LEGACY_UTC_OFFSET_HOURS``), exactly as before RDP-290. Both zone-aware:
+    convert *load* to *mc*'s zone; *utc_offset_hours* must be ``None`` because
+    the data already says what clock it is on. One of each: raise.
+    """
+    load_tz = _timestamp_zone(load, "load", col)
+    mc_tz = _timestamp_zone(mc, "marginal costs", col)
+    if load_tz is None and mc_tz is None:
+        offset = LEGACY_UTC_OFFSET_HOURS if utc_offset_hours is None else utc_offset_hours
+        return cast("FrameT", load.with_columns((pl.col(col) + pl.duration(hours=offset)).alias(col)))
+    if load_tz is not None and mc_tz is not None:
+        if utc_offset_hours is not None:
+            raise ValueError(
+                "utc_offset_hours applies only to naive (legacy) timestamps; these are zone-aware "
+                f"(load {load_tz!r}, marginal costs {mc_tz!r}). Drop the argument."
+            )
+        return cast("FrameT", load.with_columns(pl.col(col).dt.convert_time_zone(mc_tz).alias(col)))
+    raise TypeError(
+        f"Can't join a {'zone-aware' if load_tz else 'naive'} load ({load_tz}) to "
+        f"{'zone-aware' if mc_tz else 'naive'} marginal costs ({mc_tz}). Zone-aware billing kWh "
+        "(RDP-290 batches) pairs with load_delivery_mc_heatmap(..., source='marginal_costs_v2'); "
+        "naive billing kWh pairs with the legacy default."
+    )
+
+
+def _month_clock[FrameT: (pl.DataFrame, pl.LazyFrame)](frame: FrameT, tz: str | None, col: str = "timestamp") -> FrameT:
+    """Return *frame* with *col* on the clock months should be taken on.
+
+    ``tz=None``: the data's own clock, unchanged (legacy naive billing kWh gives
+    UTC months, as filed work used; zone-aware data gives months in its zone).
+    ``tz`` given: convert zone-aware data to *tz*; naive data raises, since its
+    zone isn't recorded.
+    """
+    zone = _timestamp_zone(frame, "hourly data", col)
+    if tz is None:
+        return frame
+    if zone is None:
+        raise ValueError(f"tz={tz!r} needs zone-aware timestamps; {col!r} is naive.")
+    return cast("FrameT", frame.with_columns(pl.col(col).dt.convert_time_zone(tz).alias(col)))
+
 
 # --- Loading -----------------------------------------------------------------
 
@@ -195,9 +266,14 @@ def load_billing_kwh_8760(state: str, utility: str, batch: str, segment: str) ->
     LazyFrame with ``bldg_id``, ``timestamp``, and ``grid_cons_kwh`` (post-PV-
     netting grid consumption, floored at 0).
 
-    Timestamps are returned as-is (UTC in current CAIRO output). Callers that
-    join against local-time marginal costs should shift by the appropriate UTC
-    offset before joining.
+    Timestamps are returned as stored, in one of two conventions:
+
+    - Older runs: **naive UTC** (``2025-01-01 05:00`` is midnight EST).
+    - RDP-290 runs: **zone-aware** in the utility's local standard zone
+      (``"EST"`` for Eastern utilities), which is the clock CAIRO bills on.
+
+    The helpers below tell the two apart by dtype. Don't shift or convert
+    timestamps by hand before passing them on.
     """
     import polars as pl
 
@@ -248,8 +324,15 @@ def weighted_avg_monthly(
     kwh_8760: pl.LazyFrame,
     bldg_ids: list[int],
     weights: pl.DataFrame,
+    *,
+    tz: str | None = None,
 ) -> pl.DataFrame:
     """Weighted-average monthly kWh for a set of buildings.
+
+    Months are taken on the data's own clock: local standard-time months for
+    zone-aware RDP-290 batches, UTC months for older naive batches (unchanged,
+    so filed results reproduce). Pass *tz* to take months in another zone
+    (zone-aware data only).
 
     Sums each building's hourly kWh to monthly totals, then takes the weighted
     average across buildings. Replaces notebook-local functions that read
@@ -275,7 +358,7 @@ def weighted_avg_monthly(
 
     monthly_per_bldg = cast(
         pl.DataFrame,
-        kwh_8760.filter(pl.col("bldg_id").is_in(bldg_ids))
+        _month_clock(kwh_8760.filter(pl.col("bldg_id").is_in(bldg_ids)), tz)
         .with_columns(pl.col("timestamp").dt.month().alias("_month_num"))
         .group_by("bldg_id", "_month_num")
         .agg(pl.col("grid_cons_kwh").sum().alias("kwh"))
@@ -294,8 +377,11 @@ def weighted_avg_monthly(
     )
 
 
-def sum_8760_to_monthly(hourly: pl.DataFrame, value_col: str = "kwh") -> pl.DataFrame:
+def sum_8760_to_monthly(hourly: pl.DataFrame, value_col: str = "kwh", *, tz: str | None = None) -> pl.DataFrame:
     """Sum an 8760-row hourly series to 12 monthly totals.
+
+    Months are taken on the data's own clock, as in :func:`weighted_avg_monthly`;
+    pass *tz* to convert zone-aware data first.
 
     Parameters
     ----------
@@ -314,7 +400,8 @@ def sum_8760_to_monthly(hourly: pl.DataFrame, value_col: str = "kwh") -> pl.Data
 
     month_num_to_label = {i + 1: m for i, m in enumerate(MONTH_ORDER)}
     return (
-        hourly.with_columns(pl.col("timestamp").dt.month().alias("_month_num"))
+        _month_clock(hourly, tz)
+        .with_columns(pl.col("timestamp").dt.month().alias("_month_num"))
         .group_by("_month_num")
         .agg(pl.col(value_col).sum())
         .sort("_month_num")
@@ -330,7 +417,7 @@ def sum_monthly_peak_offpeak_kwh(
     load_8760: pl.DataFrame,
     mc_8760: pl.DataFrame,
     *,
-    utc_offset_hours: int = -5,
+    utc_offset_hours: int | None = None,
     mc_threshold: float = 0.0,
 ) -> pl.DataFrame:
     """Split hourly kWh into peak vs. off-peak and sum to monthly totals.
@@ -352,8 +439,10 @@ def sum_monthly_peak_offpeak_kwh(
         DataFrame from :func:`load_delivery_mc_heatmap` with ``timestamp``
         (local), ``mc_bulk_tx``, ``mc_dist_sub_tx``.
     utc_offset_hours
-        Hours to shift ``load_8760`` timestamps to align with ``mc_8760``.
-        Default ``-5`` converts CAIRO's UTC to Eastern Standard Time.
+        Naive (legacy) inputs only: hours to shift ``load_8760`` to align with
+        ``mc_8760``. ``None`` means ``-5`` (CAIRO's naive UTC to EST). Zone-aware
+        inputs are converted to ``mc_8760``'s zone instead and must leave this
+        ``None``.
     mc_threshold
         Minimum marginal cost ($/kWh) for an hour to count as "peak".
         Default ``0.0`` flags every hour with any positive MC.
@@ -367,7 +456,7 @@ def sum_monthly_peak_offpeak_kwh(
     """
     import polars as pl
 
-    load_local = load_8760.with_columns((pl.col("timestamp") + pl.duration(hours=utc_offset_hours)).alias("timestamp"))
+    load_local = _align_load_to_mc(load_8760, mc_8760, utc_offset_hours)
     joined = load_local.join(
         mc_8760.select("timestamp", "mc_bulk_tx", "mc_dist_sub_tx"),
         on="timestamp",
@@ -473,7 +562,7 @@ def building_delivery_mc_8760(
     load_8760: pl.DataFrame,
     mc_8760: pl.DataFrame,
     *,
-    utc_offset_hours: int = -5,
+    utc_offset_hours: int | None = None,
 ) -> pl.DataFrame:
     """Multiply an hourly load profile by delivery marginal costs.
 
@@ -491,8 +580,10 @@ def building_delivery_mc_8760(
         DataFrame from :func:`load_delivery_mc_heatmap` with ``timestamp``,
         ``mc_bulk_tx``, ``mc_dist_sub_tx``. Timestamps are local.
     utc_offset_hours
-        Hours to shift ``load_8760`` timestamps to align with ``mc_8760``.
-        Default ``-5`` converts CAIRO's UTC to Eastern Standard Time.
+        Naive (legacy) inputs only: hours to shift ``load_8760`` to align with
+        ``mc_8760``. ``None`` means ``-5`` (CAIRO's naive UTC to EST). Zone-aware
+        inputs are converted to ``mc_8760``'s zone instead and must leave this
+        ``None``.
 
     Returns
     -------
@@ -502,7 +593,7 @@ def building_delivery_mc_8760(
     """
     import polars as pl
 
-    load_local = load_8760.with_columns((pl.col("timestamp") + pl.duration(hours=utc_offset_hours)).alias("timestamp"))
+    load_local = _align_load_to_mc(load_8760, mc_8760, utc_offset_hours)
     joined = load_local.join(
         mc_8760.select("timestamp", "mc_bulk_tx", "mc_dist_sub_tx"),
         on="timestamp",
@@ -518,7 +609,7 @@ def building_delivery_mc_8760(
     )
 
 
-def load_delivery_mc_heatmap(state: str, utility: str, year: int) -> pl.DataFrame:
+def load_delivery_mc_heatmap(state: str, utility: str, year: int, *, source: str = "marginal_costs") -> pl.DataFrame:
     """Load and join hourly bulk-transmission and distribution/sub-transmission marginal costs.
 
     Reads the two per-utility marginal-cost parquet files CAIRO's marginal-cost
@@ -529,18 +620,30 @@ def load_delivery_mc_heatmap(state: str, utility: str, year: int) -> pl.DataFram
 
     Returns columns ``timestamp``, ``mc_bulk_tx``, ``mc_dist_sub_tx``,
     ``day_of_year``, ``hour``.
+
+    *source* picks the S3 prefix. ``"marginal_costs"`` (default) is the legacy
+    set with naive local timestamps, returned unchanged so filed work
+    reproduces. ``"marginal_costs_v2"`` is the RDP-290 set, zone-aware
+    (``"EST"`` for Eastern utilities); use it with zone-aware billing kWh.
     """
+    if source not in MC_SOURCES:
+        raise ValueError(f"source must be one of {MC_SOURCES}, got {source!r}.")
     s3_opts = {"aws_region": "us-west-2"}
-    path_bulk_tx = (
-        f"s3://data.sb/switchbox/marginal_costs/{state.lower()}/bulk_tx/utility={utility}/year={year}/data.parquet"
-    )
+    path_bulk_tx = f"s3://data.sb/switchbox/{source}/{state.lower()}/bulk_tx/utility={utility}/year={year}/data.parquet"
     path_dist_sub_tx = (
-        f"s3://data.sb/switchbox/marginal_costs/{state.lower()}/dist_and_sub_tx/"
-        f"utility={utility}/year={year}/data.parquet"
+        f"s3://data.sb/switchbox/{source}/{state.lower()}/dist_and_sub_tx/utility={utility}/year={year}/data.parquet"
     )
 
     bulk_tx = pl.read_parquet(path_bulk_tx, storage_options=s3_opts)
     dist_sub_tx = pl.read_parquet(path_dist_sub_tx, storage_options=s3_opts)
+    zones = {
+        _timestamp_zone(bulk_tx, f"{source} bulk_tx"),
+        _timestamp_zone(dist_sub_tx, f"{source} dist_and_sub_tx"),
+    }
+    if len(zones) != 1:
+        raise ValueError(f"{source} bulk_tx and dist_and_sub_tx disagree on time zone: {zones}.")
+    if source == "marginal_costs_v2" and zones == {None}:
+        raise ValueError("marginal_costs_v2 files should be zone-aware; got naive timestamps.")
 
     heatmap_df = (
         bulk_tx.join(dist_sub_tx.select("timestamp", "mc_total_per_kwh"), on="timestamp")
@@ -552,6 +655,9 @@ def load_delivery_mc_heatmap(state: str, utility: str, year: int) -> pl.DataFram
     )
     if heatmap_df.height != 8760:
         raise ValueError(f"Expected 8760 hourly rows for {state}/{utility}/{year}, got {heatmap_df.height}.")
+    years = heatmap_df["timestamp"].dt.year().unique().to_list()
+    if source == "marginal_costs_v2" and years != [year]:
+        raise ValueError(f"Expected every timestamp in {year} on the file's own clock, got years {sorted(years)}.")
     return heatmap_df
 
 

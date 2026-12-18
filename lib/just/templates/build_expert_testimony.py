@@ -358,6 +358,17 @@ def _build_styles_xml() -> str:
             ppr='<w:spacing w:before="40" w:after="40" w:line="240" w:lineRule="auto"/>',
         )
     )
+    # Smaller cells for wide tables (a Div with class "table-small" in the QMD;
+    # testimony.lua switches its cells to this style). 9 pt.
+    add(
+        _style(
+            "TableTextSmall",
+            "Table Text Small",
+            based_on="TableText",
+            custom=True,
+            rpr='<w:sz w:val="18"/><w:szCs w:val="18"/>',
+        )
+    )
     add(
         '<w:style w:type="table" w:customStyle="1" w:styleId="Table"><w:name w:val="Table"/>'
         '<w:basedOn w:val="TableNormal"/><w:uiPriority w:val="99"/><w:qFormat/><w:tblPr><w:tblBorders>'

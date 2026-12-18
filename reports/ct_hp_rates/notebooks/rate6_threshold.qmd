@@ -1337,6 +1337,18 @@ for t_suffix, t_kwh in [
     report_vars[f"pct_any_yellow_df_at_{t_suffix}"] = _is_df_t["pct_any_yellow"]
     report_vars[f"ebr_ng_at_{t_suffix}"] = _tbr_ng_t * BLOCK_DISCOUNT / BLOCK1_RATE
     report_vars[f"ebr_df_at_{t_suffix}"] = _tbr_df_t * BLOCK_DISCOUNT / BLOCK1_RATE
+    # Windfall incidence among delivered-fuel homes at this threshold, by income tercile
+    for tercile, key in [
+        ("Low income", "low"),
+        ("Middle income", "mid"),
+        ("High income", "high"),
+    ]:
+        _is_df_inc_t = incidence_severity(
+            _df_t.filter(pl.col("income_tercile") == tercile)
+        )
+        report_vars[f"pct_any_yellow_df_{key}_at_{t_suffix}"] = _is_df_inc_t[
+            "pct_any_yellow"
+        ]
 
 Path("../cache").mkdir(exist_ok=True)
 Path("../cache/rate6_threshold_report_variables.pkl").write_bytes(

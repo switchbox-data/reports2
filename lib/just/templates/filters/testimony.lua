@@ -117,8 +117,39 @@ end
 
 --! Strip Quarto ``column-*`` div wrappers; keep Divs that carry an explicit
 --! ``custom-style`` (they carry styling intent).
+--! Tables inside a ``::: {.table-small}`` wrapper (a wide table) take the
+--! smaller "Table Text Small" style. The Div may be visited before or after
+--! its tables, so this marks the tables (read by Table below) and also
+--! switches any cells already built as "Table Text".
+--! Pandoc's Lua ``attr`` is a copy on each read, so an edit must be written
+--! back to the element, and the callback returns the edited element (an
+--! in-place edit inside a walk is dropped).
+local function small_cell(x)
+  local attr = x.attr
+  if attr.attributes["custom-style"] == "Table Text" then
+    attr.attributes["custom-style"] = "Table Text Small"
+    x.attr = attr
+    return x
+  end
+  return nil
+end
+
+local function mark_small_table(t)
+  local attr = t.attr
+  local classes = attr.classes
+  table.insert(classes, "table-small")
+  attr.classes = classes
+  t.attr = attr
+  return t
+end
+
 function Div(d)
   if d.identifier == "refs" then return {} end
+  for _, c in ipairs(d.attr.classes) do
+    if c == "table-small" then
+      return d:walk({ Table = mark_small_table, Div = small_cell })
+    end
+  end
   if d.attr.attributes and d.attr.attributes["custom-style"] then return nil end
   for _, c in ipairs(d.attr.classes) do
     if c:match("^column%-") then return d.content end
@@ -130,15 +161,23 @@ end
 --! "Compact" style Pandoc would pick (the example's bullets use Compact).
 --! Pandoc's docx writer hard-codes the "Compact" style for ``Plain`` blocks
 --! in table cells, ignoring a wrapping custom-style; a ``Para`` honors it.
-local function to_table_text(blk)
-  return pandoc.Div({ pandoc.Para(blk.content) }, pandoc.Attr("", {}, { ["custom-style"] = "Table Text" }))
+local function table_text(style)
+  return function(blk)
+    return pandoc.Div({ pandoc.Para(blk.content) }, pandoc.Attr("", {}, { ["custom-style"] = style }))
+  end
 end
 
 function Table(tbl)
   -- Walk the whole table, then put the caption back untouched (its Plain
-  -- block must keep the caption style).
+  -- block must keep the caption style). A table marked "table-small" by the
+  -- Div handler above uses the smaller cell style.
   local caption = tbl.caption
-  local walked = tbl:walk({ Plain = to_table_text, Para = to_table_text })
+  local style = "Table Text"
+  for _, c in ipairs(tbl.attr.classes) do
+    if c == "table-small" then style = "Table Text Small" end
+  end
+  local cell = table_text(style)
+  local walked = tbl:walk({ Plain = cell, Para = cell })
   walked.caption = caption
   return walked
 end

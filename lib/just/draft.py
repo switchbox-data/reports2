@@ -140,6 +140,48 @@ def _materialize_testimony_template(testimony: Testimony) -> Path:
     return tmp_path
 
 
+# Text width of a testimony page in twips: 8.5" page less 1" margins each side.
+TEXT_WIDTH_TWIPS = 12240 - 2 * 1440
+
+
+def _widen_small_tables(docx_path: Path) -> None:
+    """Stretch each table set in the small cell style to the full text width.
+
+    Pandoc sizes a table's grid to about 5.5 inches whatever the Markdown
+    widths say, and Word lays a fixed-layout table out on that grid. Only
+    tables holding "Table Text Small" cells (a ``table-small`` div in the QMD)
+    are scaled, and their column proportions are kept.
+    """
+    with zipfile.ZipFile(docx_path) as zin:
+        names = zin.namelist()
+        parts = {name: zin.read(name) for name in names}
+
+    xml = parts["word/document.xml"].decode("utf-8")
+
+    def widen(match: re.Match[str]) -> str:
+        block = match.group(0)
+        if "TableTextSmall" not in block:
+            return block
+        widths = [int(w) for w in re.findall(r'<w:gridCol w:w="(\d+)"', block)]
+        total = sum(widths)
+        if total == 0:
+            return block
+        scale = TEXT_WIDTH_TWIPS / total
+        return re.sub(
+            r'<w:gridCol w:w="(\d+)"',
+            lambda m: f'<w:gridCol w:w="{round(int(m.group(1)) * scale)}"',
+            block,
+        )
+
+    parts["word/document.xml"] = re.sub(r"<w:tbl>.*?</w:tbl>", widen, xml, flags=re.S).encode("utf-8")
+
+    tmp_path = docx_path.with_suffix(".widen.docx")
+    with zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as zout:
+        for name in names:
+            zout.writestr(name, parts[name])
+    tmp_path.replace(docx_path)
+
+
 def draft(qmd_path: Path, *, testimony: bool = False) -> None:
     output_name = _output_name(qmd_path)
     is_non_article = qmd_path.name != "index.qmd"
@@ -206,6 +248,9 @@ def draft(qmd_path: Path, *, testimony: bool = False) -> None:
     if result.returncode != 0:
         print("💥 Quarto render failed!", file=sys.stderr)
         sys.exit(1)
+
+    if fields is not None:
+        _widen_small_tables(Path(output_name))
 
     print(f"✅ Draft complete: {output_name}", flush=True)
 

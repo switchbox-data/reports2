@@ -32,12 +32,10 @@ format:
   html:
     page-layout: article
     smooth-scroll: true
-    toc: true
-    toc-location: left
-    toc-title: Sections
-    toc-depth: 3
+    toc: false
     reference-location: margin
     citation-location: margin
+    # Dark is listed first, so it is the default; the page has a light/dark toggle.
     theme:
       dark:
         - ../.style/switchbox.scss
@@ -89,6 +87,37 @@ op = SimpleNamespace(
 r = SimpleNamespace(
     **pickle.loads(Path("cache/representative_home_vars.pkl").read_bytes())
 )
+
+# th: Rate 6 block-threshold variables (Velez Direct Section IX)
+th = SimpleNamespace(
+    **pickle.loads(Path("cache/rate6_threshold_report_variables.pkl").read_bytes())
+)
+
+# Section VII: Rate 6 per-kWh rates on discounted (Block 2) usage, in cents, and
+# their marginal-cost floors, from Velez Direct Table 3 (62:5-14). Distribution
+# is local facilities plus upstream distribution; Rate 6 discounts only upstream.
+r6_dist_block1 = 3.894 + 5.537
+r6_dist_block2 = 3.894 + 3.623
+r6_tx_block1 = 5.050
+mc_dist = 0.0 + 0.258
+mc_tx = 0.788
+r6_dist_discount = r6_dist_block1 - r6_dist_block2
+r6_possible_discount = (r6_dist_block1 - mc_dist) + (r6_tx_block1 - mc_tx)
+
+# Section VII: median monthly winter usage before a heat pump, delivered-fuel
+# homes in the lowest-income third, from Velez Direct Figure 31 (p. 72).
+median_pre_hp_kwh_df_low = 373
+
+# Section VII: residential customers who would lose money switching to a heat
+# pump under Rate 1 but save under Rate HP, as a share of all residential
+# customers. Delivered fuel uses the Rate HP figure in Velez Direct at 92:8-9.
+newly_saving_delivered = d.pct_customers_delivered * (
+    d.pct_delivered_hp_bill_decrease_seasonal - d.pct_delivered_hp_bill_decrease_default
+)
+newly_saving_natgas = d.pct_customers_natgas * (
+    d.pct_natgas_hp_bill_decrease_seasonal_vs_default - d.pct_natgas_hp_bill_decrease_default
+)
+newly_saving_ratio = newly_saving_natgas / newly_saving_delivered
 ```
 
 ```{python}
@@ -173,7 +202,7 @@ assert abs(t10.rate - toy_hp_class_rate) < 1e-12
 
 **Q.** How is your surrebuttal testimony organized?
 
-**A.** I begin with a table that lists the main issues raised by the proposed heat pump rates and sets out where each party stands on each one. The rest of my testimony follows the order of the table: the problem a heat pump rate is meant to solve (Section III), how much of that problem the rate should fix (Section IV), how the rate should target heat pump load (Section V), transmission charges (Section VI), who should be eligible and how they should enroll (Section VII), revenue shortfalls (Section VIII), and my recommendations (Section IX).
+**A.** I begin with a table that lists the main issues raised by the proposed heat pump rates and sets out where each party stands on each one. The rest of my testimony takes up those issues in turn: the problem a heat pump rate is meant to solve (Section III), who should be eligible and how they should enroll (Section IV), how the rate should target heat pump load (Section V), how much of the problem the rate should fix (Section VI), transmission charges (Section VII), revenue shortfalls (Section VIII), and my recommendations (Section IX).
 
 **Q.** Why did you prepare that table?
 
@@ -184,6 +213,8 @@ assert abs(t10.rate - toy_hp_class_rate) < 1e-12
 **A.** OCC witness Whited proposes her own seasonal time-of-use rate, open to all residential customers, which differs in kind from both Rate 6 and Rate HP. To keep the comparison like for like, the OCC column reports only her comments on Rate 6.
 
 ::: {.column-screen-inset-right}
+
+::: {.table-small}
 
 **Table 1. Issues and positions (working table)**
 
@@ -259,6 +290,7 @@ Citations are page:line. "Direct" is Velez Direct. CIEC cites are to the Dauphin
 | 34 | The Commission should reject Rate 6 as proposed. | Agree in effect: proposes Rate HP and critiques Rate 6 (Direct §§ V–IX), but the recommendations never say "reject Rate 6" (Direct 6:12–7:12); CL&P reads the testimony as a rejection (21:3–4) | Doesn't address: asks PURA to reject Rate HP, and conditions approval of any heat pump rate, Rate 6 included, on within-class revenue neutrality and residential-only recovery of any shortfall (37:12–19) | Disagree: "the desired objective could be met with the proposed Rate 6" (23:7–9) | Agree: "reject Rate 6 as filed" (29:6; 5:1–3) |
 
 :::
+:::
 
 ## III. The Problem: Heat Pump Customers Pay Other Customers' Share of Fixed Costs
 
@@ -313,7 +345,7 @@ The second is by reallocating the cost of the _existing_ transmission system acr
 
 Even if winter heat pump load doesn't cause any new transmission investment, CL&P and CIEC argue that winter heat pump load could increase the monthly RNS transmission bill the Company receives from ISO-NE.[^iii-txd-claim] That would occur if heat pump load gave the Company a larger share of the region's load in the peak hours of winter months, causing sunk transmission costs to shift to the Company from other New England utilities.[^iii-txd-ciec7]
 
-CL&P and CIEC argue that the financial marginal transmission cost should be used to measure incremental cost, because it reflects what the Company actually pays ISO New England and passes through to its customers.[^iii-txd-parties] And they argue that the risk of heat pump increasing the Company's monthly RNS transmission bills in winter means that the heat pump rate should not lower bulk transmission charges. I concede the first point, but disagree with the second, and I address this issue fully in Section VI.
+CL&P and CIEC argue that the financial marginal transmission cost should be used to measure incremental cost, because it reflects what the Company actually pays ISO New England and passes through to its customers.[^iii-txd-parties] And they argue that the risk of heat pump increasing the Company's monthly RNS transmission bills in winter implies that the heat pump rate should not lower bulk transmission charges. I concede the first point, but disagree with the second, and I address this issue fully in Section VII.
 
 [^iii-txd-resource]: [Rates Rebuttal Panel](https://pub.switch.box/davis_Docket260510Exhibit_2026) at 34:4–9, 34:15.
 
@@ -358,7 +390,7 @@ In both cases, the overpayment weakens or outright destroys the financial reason
 
 **A.** Intra-class equity is the ratemaking principle that rates should not produce significant cross-subsidies or cost-shifts between identifiable groups of customers within the same rate class.[^iii-ice] But Rate 1 does exactly this: the TK in additional delivery charges per year paid by a customer installing heat pumps represnts fixed costs that were previously paid by customers without heat pumps.
 
-
+<!--
  "a systematic and substantial transfer that grows with every heat pump adopted, at a time when the state is gearing up to accelerate adoption."[^iii-transfer]
 
 [^iii-ice]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 29:7–10.
@@ -465,25 +497,167 @@ The question is not whether a charge exceeds marginal cost, since nearly every c
 
 **Q.** Why does this distinction matter for the Authority's decision?
 
-**A.** Because it determines whether a heat pump rate takes anything from other customers that is theirs. A heat pump rate would give up some of the downward pressure on other customers' rates; I do not dispute that. But that downward pressure consists entirely of heat pump customers paying other customers' share of fixed costs. Without it, other customers pay their own share, which is what they paid before their neighbors converted, and no more. In the example, a rate that charged heat pump homes `{python} cents(toy_hp_class_rate)` would leave every home paying `{python} dollar(toy_share)` at every stage of the transition. How much of the gap a heat pump rate should remove, and how, is the subject of Sections IV and V.
+**A.** Because it determines whether a heat pump rate takes anything from other customers that is theirs. A heat pump rate would give up some of the downward pressure on other customers' rates; I do not dispute that. But that downward pressure consists entirely of heat pump customers paying other customers' share of fixed costs. Without it, other customers pay their own share, which is what they paid before their neighbors converted, and no more. In the example, a rate that charged heat pump homes `{python} cents(toy_hp_class_rate)` would leave every home paying `{python} dollar(toy_share)` at every stage of the transition. How much of the gap a heat pump rate should remove, and how, is the subject of Sections V and VI. -->
 
-## IV. How Much of the Gap a Heat Pump Rate Should Remove
+## IV. The heat pump rate must be available to all residential customers who use a heat pump for heating
 
-[TBD. Table 1, rows 7, 16–17 and 22–25: CL&P agrees the gap should be "reduced as much as possible" (36:11–13) but defends Rate 6's Block 2 level; CIEC cites PURA's 50% rule for new load (28:4–18); raising the customer charge instead (rows 16–17).]
+[TBD. Table 1, rows 26–30; OCC RRU-226 on undue discrimination against gas converters.]
 
-**Q.** [TBD] How do the parties' proposals differ in how much of the gap they would remove?
+**Q.** Who should be eligible for a heat pump rate?
 
-**A.** [TBD]
+**A.** Every residential customer who uses a heat pump for heating.[^vii-who] Eligibility should not depend on how the customer heated before: customers who switch from delivered fuels, natural gas, or electric resistance heat should all qualify.[^vii-fuel] Nor should it depend on when the customer installed the heat pump, so customers who installed one before 2026 should qualify on the same terms as those who install one later.[^vii-date] And the heat pump need not be the customer's only or primary source of heat.[^vii-primary]
 
-## V. How a Heat Pump Rate Should Target Heat Pump Load
+These are the same eligibility criteria Massachusetts uses for the heat pump rates of Eversource, National Grid and Unitil.[^vii-ma]
+
+[^vii-who]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 6:13–14.
+
+[^vii-fuel]: Velez Direct at 81:15–16; [CLF-SC Response to CIEC-13(c)](https://pub.switch.box/clf_Docket260510Responses_2026), at 2 (Nov. 16, 2026) [@clf_Docket260510Responses_2026].
+
+[^vii-date]: Velez Direct at 7:7, 57:14.
+
+[^vii-primary]: CLF-SC Response to CIEC-13(a)–(b), at 1–2.
+
+[^vii-ma]: D.P.U. 25-55, _Petition of NSTAR Electric Company, d/b/a Eversource Energy for Approval of Residential Seasonal Heat Pump Rates_, [Order](https://pub.switch.box/madpu_Docket2555Order_2025), at 22–23 (July 29, 2025) (approving the rate "for all eligible NSTAR Electric residential customers who use heat pumps to heat all or part of their homes," criteria "consistent with the criteria approved for both National Grid and Unitil") [@madpu_Docket2555Order_2025].
+
+**Q.** Why does the Company limit its heat pump rate (Rate 6) to customers who install a heat pump on or after January 1, 2026?
+
+**A.** The Company says Rate 6 is meant to influence customers who are deciding whether to convert, and to add new winter load to improve grid utilization. Customers who installed heat pumps before the rate existed, it argues, would bring neither new heat pumps nor new load, so extending the discount to them would only reduce the revenue collected on their existing use and shift it to other customers.[^vii-new]
+
+[^vii-new]: [CL&P Response to CLF-004](https://pub.switch.box/clp_Docket260510Responses_2026), at 1 (Sept. 3, 2026) [@clp_Docket260510Responses_2026].
+
+**Q.** Do you agree with that reasoning?
+
+**A.** No. The Company treats a heat pump rate as a reward for adding load, to be offered only to customers who bring something new. On that view, a customer who already has a heat pump has nothing to offer.
+
+That view overlooks the fundamental purpose of a heat pump rate, which is to remove a cost shift: when a customer installs a heat pump, fixed costs that other customers had been paying are shifted onto that customer. This is a matter of intra-class equity, and it has nothing to do with when the heat pump was installed. A customer who installed one in December 2025 has had the same costs shifted onto it, for the same reason, as a customer who installs one in January 2026.[^vii-date-cost]
+
+The Company is correct that extending the rate to customers who have already had costs shifted onto them would move revenue back onto other customers. But that's the point. Extending the rate to customers who have already installed heat pumps does not create a cost shift; it undoes one.
+
+Nor does the rate need to be designed as a reward to induce adoption. Once heat pump customers are no longer overcharged, a heat pump becomes a reliable way for most households to cut their energy bills, and customers will adopt it for that reason. That also advances Connecticut's decarbonization policy of moving homes from fossil fuel heating to heat pumps. The Company only has to stop overcharging, and it should stop for every customer with a heat pump.
+
+[^vii-date-cost]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 57:13–19.
+
+**Q.** Why does the Company oppose making its proposed heat pump rate (Rate 6) available to customers who heat with natural gas?
+
+**A.** The Company contends that offering a heat pump rate to natural gas customers would encourage them to switch to heat pumps, and that customers who switch from natural gas to a heat pump are unlikely to lower their total energy bills. The Company does not want to encourage customers making a switch that would likely result in higher total energy bills, and therefore opposes making Rate 6 available to natural gas customers.[^vii-gas] This is the Company's rationale for limiting Rate 6 to delivered-fuel customers, who it says are "most likely to achieve a favorable financial outcome from electrifying their heating load."[^vii-gas-df]
+
+
+[^vii-gas]: [CL&P Response to CLF-002(b)](https://pub.switch.box/clp_Docket260510Responses_2026), at 2 (Sept. 3, 2026) [@clp_Docket260510Responses_2026]; Rates Rebuttal Panel at 25:15–26:1.
+
+[^vii-gas-df]: Rates Rebuttal Panel at 25:18–19.
+
+
+**Q.** Is that a sound reason to exclude natural gas customers?
+
+**A.** No. Their reasoning is fundamentally flawed. The Company claims that offering the discount to natural gas customers would encourage them to switch, which would likely raise their total energy bills, _without considering that the discount would lower those bills._ Our data shows very clearly heat pump rates would allow `{python} pct(d.pct_natgas_hp_bill_decrease_fair)` of gas-heated customers to save money by switching, up from just `{python} pct(d.pct_natgas_hp_bill_decrease_default)` under Rate 1, if winter delivery rates were simply set at a level that stops overcharging heat pump customers.[^vii-gas-save]
+
+In effect, the Company's argument boils down to "we won't give gas customers the discount, because without the discount, they lose money," while completely ignoring the evidence in my original testimony that nearly all gas customers would actually _save_ money with a proper discount.[^vii-gas-unanswered]
+
+[^vii-gas-save]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 49:11–12, 50:3–4.
+
+[^vii-gas-unanswered]: Neither the Company nor CIEC responds to this finding. The Company's rebuttal on natural gas eligibility says only that it "does not have evidence that customers converting from natural gas heating to a heat pump would necessarily be financially better off," without addressing my analysis. Rates Rebuttal Panel at 25:13–26:3. CIEC's rebuttal of my testimony does not address natural gas customers. Dauphinais Rebuttal at 26:1–37:19.
+
+**Q.** Is excluding natural gas customers consistent with the Company's own stated goals for its heat pump rate?
+
+**A.** No. The Company says the purpose of Rate 6 is affordability—lowering customer bills—and driving "the adoption of heat pump technology."[^vii-goals] A heat pump rate serves both goals in the same way: it lets more customers lower their energy bills by switching to a heat pump, and customers who can lower their bills by switching are more likely to switch.
+
+The best measure of whether a particular heat pump rate meets those goals, then, is how many customers it turns from losing money by switching into saving money.
+
+For delivered-fuel customers, the gain is small, because most already save. Under Rate 1, `{python} pct(d.pct_delivered_hp_bill_decrease_default)` of them would save by switching; under my proposed Rate HP, `{python} pct(d.pct_delivered_hp_bill_decrease_seasonal)` would. Since they make up about `{python} pct(d.pct_customers_delivered)` of the Company's residential customers, that is a gain of about `{python} pct(newly_saving_delivered)` of all residential customers. For natural gas customers, the gain is large. Under Rate 1, only `{python} pct(d.pct_natgas_hp_bill_decrease_default)` would save by switching; under Rate HP, `{python} pct(d.pct_natgas_hp_bill_decrease_seasonal_vs_default)` would. Since they make up about `{python} pct(d.pct_customers_natgas)` of residential customers, that is a gain of about `{python} pct(newly_saving_natgas)` of all residential customers.[^vii-newly-saving]
+
+In other words, a correctly-designed heat pump rate open to natural gas customers would give roughly `{python} f"{newly_saving_ratio:.0f}"` times as many customers a path to cutting their energy bills by adopting heat pumps as one open only to delivered-fuel customers. By excluding natural gas customers, the Company gives up the vast majority of the affordability and adoption potential it claims to want.
+
+[^vii-goals]: [CL&P Response to CLF-003(a)](https://pub.switch.box/clp_Docket260510Responses_2026), at 1 (Sept. 3, 2026) [@clp_Docket260510Responses_2026]; [Joint Direct Testimony of Edward A. Davis and Kimberly R. Parsons on behalf of The Connecticut Light and Power Company d/b/a Eversource Energy, Exhibit CLP-RATES-1](https://pub.switch.box/clp_Docket260510Exhibit_2026f), at 34:10–12 (July 14, 2026) [@clp_Docket260510Exhibit_2026f].
+
+[^vii-newly-saving]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 35:16, 41:9, 49:11–12, 91:8, 92:7–9.
+
+**Q.** Does this mean natural gas customers should be eligible for Rate 6?
+
+**A.** Natural gas customers should absolutely be eligible for a well-design heat pump rate. But as proposed, Rate 6 would do almost nothing for them—on purpose. Even if they were eligible, only `{python} pct(d.pct_natgas_hp_bill_decrease_r6)` of natural gas customers would save by switching under Rate 6, up from `{python} pct(d.pct_natgas_hp_bill_decrease_default)` under Rate 1. Under Rate HP, which simply eliminates the current practice of shifting costs onto heat pump customers, `{python} pct(d.pct_natgas_hp_bill_decrease_seasonal_vs_default)` would.[^vii-r6-gas]
+
+Rate 6 does not live up to the potential of a properly designed heat pump rate because of two design choices, which the Company made deliberately and defends in its rebuttal: a 700 kWh usage threshold that keeps much of natural gas customers' heat pump usage from receiving the discount, and a discount that is far too small.[^vii-r6-choices] Both issues are discussed extensively at pages 59 through 81 of my direct testimony, and I summarize them briefly here.
+
+## V. Rate 6's block rate design is fundamentally flawed
 
 [TBD. Table 1, rows 9–15: block rate vs. seasonal rate; OCC agrees the 700 kWh threshold "is not based on any analysis" (Whited Direct 26:7–12) and would replace it with a seasonal rate (29:6–8); winter peaking (rows 15, 21, 25).]
 
-**Q.** [TBD] Is a winter block rate a reasonable way to target heat pump load?
+**Q.** How does Rate 6's 700 kWh threshold keep natural gas customers from receiving the discount?
 
-**A.** [TBD]
+**A.** The threshold is intended to target the discount at heat pump usage only: the Company assumes that a customer uses about 700 kWh a month in winter before installing a heat pump, so any usage above 700 kWh must come from the heat pump.[^vii-r6-threshold-why] But before installing a heat pump, natural gas homes use only about `{python} f"{th.winter_kwh_mean_natgas:,.0f}"` kWh a month in winter, on average, compared with about `{python} f"{th.winter_kwh_mean_delivered:,.0f}"` kWh for delivered-fuel homes. So when a gas home adds a heat pump, much of the heat pump's usage falls below 700 kWh and is excluded from the discounted rate. For the median natural gas home, only `{python} pct(th.median_capture_rate_ng)` of its heat pump usage would receive the discounted rate. A full `{python} pct(th.pct_capture_below_05_ng)` of natural gas homes would receive essentially no discount at all.[^vii-r6-threshold] A larger discount would not change these outcomes: the same _share_ of their heat pump usage would still be excluded from the discount.
 
-## VI. Transmission Charges
+**Q.** Does the Company acknowledge that the threshold structurally disadvantages natural gas customers?
+
+**A.** No. In its rebuttal, the Company simply defends the threshold on the grounds that 700 kWh "represents the average monthly usage of a customer without a heat pump."[^vii-r6-avg] That is precisely the problem: natural gas homes use far less than the average customer. The Company ignored my finding that the threshold fails them.[^vii-r6-gas-ignored]
+
+**Q.** Does the 700kWh threshold disadvantage any other customers?
+
+**A.** Yes. As discussed extensively at pages 67 through 75 of my direct testimony, it also systematically disadvantages lower-income customers, for the same reason: lower-income homes use less electricity before installing a heat pump, so more of their heat pump usage falls below 700 kWh. Among delivered-fuel homes in the lowest-income third, the median home uses about `{python} f"{median_pre_hp_kwh_df_low:,.0f}"` kWh a month before installing a heat pump. As a result, `{python} pct(th.pct_any_orange_df_low)` of these customers would have some of their heat pump usage excluded from the discount. Conversely, higher-income homes tend to use more electricity (before installing a heat pump): `{python} pct(th.pct_any_yellow_df_high)` of delivered-fuel homes in the highest-income third would receive an superfluous discount on their base usage.
+
+As designed, Rate 6 is intended to cut every customer's heat pump bill  by `{python} pct(th.block_discount_pct)`. But the lowest-income third, who need the discount most, would see that bill fall by only `{python} pct(th.effective_bill_reduction_df_low)` on average, while the highest-income third, who need it least, would see it fall by `{python} pct(th.effective_bill_reduction_df_high)`. The block design is therefore regressive.[^vii-r6-income]
+
+**Q.** Does the Company acknowledge that the threshold disadvantages lower-income customers?
+
+**A.** It concedes the problem but denies the conclusion. The Company acknowledges that "low-income customers may traditionally have lower usage and less of their heat pump usage would end up in Block 2." That is precisely my finding. Yet the Company maintains that low-income customers "would not be disadvantaged by this rate," on the grounds that "it is unlikely that low-income customers would opt for this rate in the first place because of the low-income five-tier rate."[^vii-r6-li-rebuttal]
+
+That does not follow. A rate's design does not stop disadvantaging certain customers simply because they are unlikely to choose it. Moreover, the Company's response gives the false impression that a low income customer would need to choose between Rate 6 and the low-income discount.
+
+**Q.** Must a low-income customer choose between the low-income discount and Rate 6?
+
+**A.** No. The Company's rebuttal presents the two as alternatives, but that is both inaccurate and misleading. The low-income discount is not a rate that a customer takes in place of another rate. It is a percentage discount on a qualifying customer's total monthly bill, ranging from 5% to 50% depending on household income, and it applies today to eligible customers on Rates 1, 5 and 7.[^vii-r6-lidr] The Company's own direct testimony contemplates applying it to Rate 6 as well. There, the Company states that "any low-income customer meeting the installation criteria who wishes to move onto Rate 6 may choose to move," and it describes how "the appropriate discount under the low-income discount rate" would be determined once the heat pump is installed.[^vii-r6-li-direct]
+
+A low-income customer who installs a heat pump could therefore enroll in Rate 6 _and_ receive a low income discount. The idea that "it is unlikely that low-income customers would opt for this rate in the first place because of the low-income five-tier rate" therefore makes no sense.
+
+**Q.** Is it possible to fix Rate 6's structural disadvantaging of natural gas and lower-income customers?
+
+**A.** Yes, but only by replacing its block design with a seasonal design like that of Rate HP, which lowers winter rates on all winter usage, instead of only on usage above a certain threshold.
+
+Rate 6's block design is intrinsically flawed. The only way to deliver the intended discount to natural gas and lower-income customers is to lower the threshold. But that gives an even larger unintended discount to the customers who need it least: delivered fuel and high-income customers.[^vii-r6-seasonal]
+
+Lowering it to `{python} f"{th.winter_kwh_mean_natgas:,.0f}"` kWh, the average for natural gas homes, would give `{python} pct(th.pct_any_yellow_df_at_ng_mean)` of delivered-fuel homes and `{python} pct(th.pct_any_yellow_df_high_at_ng_mean)` of high-income homes[^vii-r6-high-income] a discount on usage they already had.[^vii-r6-lower]  In their rebuttal, the Company ignored my finding that _any_ block charge with one-size-fits-all threshold shortchanges the customers who need the discount most and overpays those who need it least.
+
+**Q.** Would a seasonal rate do a better job of targeting the discount to heat pump load than a block rate?
+
+**A.** Yes. Both designs have the same goal: to discount the usage a heat pump adds, and not the usage the customer already had.
+
+A block rate would seem to be a good way of achieving this. But it rests on a fatal assumption: that everyone's monthly winter usage is around 700 kWh before they install a heat pump. In reality, the monthly usage of the Company's residential customers is vastly more diverse.[^vii-r6-diverse]
+
+Perhaps counterintuitively, a tariff that applies a lower rate to all winter kWh would actually come closer to the goal of targeting the discount only to heat pump load than one that only applies a lower rate to kWh above a certain threshold.
+
+**Q.** Can you illustrate why with an example?
+
+**A.** Yes. Rate 6 is meant to cut what each customer pays for its heat pump usage by `{python} pct(th.block_discount_pct)`. Take two homes: one that uses 400 kWh a month in winter and another that uses 1,000 kWh. Suppose a heat pump doubles each home's monthly winter usage.
+
+Under Rate 6, the first home's usage rises from 400 kWh to 800 kWh, and only the 100 kWh above the threshold is discounted. That is a quarter of its heat pump usage, so what it pays for its heat pump usage falls by only `{python} pct(th.block_discount_pct / 4, 1)`, not `{python} pct(th.block_discount_pct)`. The second home's usage rises to 2,000 kWh, and 1,300 kWh of it is discounted: all 1,000 kWh of its heat pump usage, plus 300 kWh it was already using. This home receives the full `{python} pct(th.block_discount_pct)` discount on its heat pump usage, and then the same discount on 300 kWh that have nothing to do with the heat pump. Added together, that is worth `{python} pct(th.block_discount_pct * 1.3)` of what it pays for its heat pump usage, not `{python} pct(th.block_discount_pct)`.
+
+Now suppose that instead of Rate 6, the homes receive a seasonal rate that simply lowers the price of every winter kWh by `{python} pct(th.block_discount_pct / 2)`. The first home now uses 800 kWh, half of it for the heat pump. A `{python} pct(th.block_discount_pct / 2)` discount on all 800 kWh saves exactly as much as a `{python} pct(th.block_discount_pct)` discount on the 400 kWh its heat pump uses. The same is true of the second home: `{python} pct(th.block_discount_pct / 2)` off 2,000 kWh equals `{python} pct(th.block_discount_pct)` off the 1,000 kWh its heat pump uses. Both homes receive the full intended discount of `{python} pct(th.block_discount_pct)`.
+
+Why does this work? Homes that use more electricity before installing a heat pump also tend to use more for the heat pump itself.[^vii-r6-scales] A seasonal rate lowers the price of every winter kWh, so the total amount a home saves rises with the amount of electricity it uses.
+
+So the homes that use the most electricity, and therefore likely have higher heat pump usage, end up with the highest total savings, and the homes that use the least electricity, and therefore likely have lower heat pump usage, save the least. That is exactly what Rate 6 intends to do, and what it fails at achieving: to give each customer a discount in proportion to their heat pump usage.
+
+A seasonal rate like Rate HP largely achieves Rate 6's goal _without_ using a threshold, and without systematically shortchanging natural gas and lower-income customers.[^vii-r6-seasonal-better]
+
+## VI. The heat pump rate's distribution discount must be larger
+
+[TBD. Table 1, rows 7, 16–17 and 22–25: CL&P agrees the gap should be "reduced as much as possible" (36:11–13) but defends Rate 6's Block 2 level; CIEC cites PURA's 50% rule for new load (28:4–18); raising the customer charge instead (rows 16–17).]
+
+**Q.** What is the other design choice that keeps Rate 6 from living up to the potential of a heat pump rate?
+
+**A.** The discount is far too small, and would be even if the threshold targeted heat pump load perfectly. The Company says the discounted rate can go as low as "the incremental cost of serving the additional load the converting customer adds."[^vii-r6-floor] Without the discount, Rate 6 would charge about `{python} f"{r6_dist_block1:.2f}"`¢ per kWh for distribution and `{python} f"{r6_tx_block1:.2f}"`¢ for transmission, while the marginal cost of that usage is about `{python} f"{mc_dist:.2f}"`¢ and `{python} f"{mc_tx:.2f}"`¢. By the Company's own framework, it could therefore lower the distribution rate by up to `{python} f"{r6_dist_block1 - mc_dist:.2f}"`¢ and the transmission rate by up to `{python} f"{r6_tx_block1 - mc_tx:.2f}"`¢. This combined maximum discount of `{python} f"{r6_possible_discount:.2f}"` would fully eliminate the shifting of costs onto heat pump customers (assuming the discount could be correctly targeted incremental heat pump load; see previous answers.).
+
+Instead, the Company lowers the distribution rate by only `{python} f"{r6_dist_discount:.2f}"`¢ and does not lower the transmission rate at all.[^vii-r6-discount] That is about `{python} pct(r6_dist_discount / r6_possible_discount)` of the maximum discount the Company's own framework allows. Rate 6 is a heat pump discount largely in name: offered to all fossil fuel–heated customers, it would leave `{python} pct(op.pct_overpayment_remaining_r6)` of their average overpayment in place.[^vii-r6-overpay]
+
+**Q.** Why should the discount be closer to the maximum?
+
+**A.** For three reasons. First, as I showed in Section III, every cent the rate charges above marginal cost is a cent of fixed costs is shifted to heat pump customers from other customers, which violates intra-class equity. Second, that overpayment is precisely what turns savings into losses for natural gas customers who switch, which undermines the state's policy goals. Third, a rate at or near marginal cost still covers every cost that heat pump usage adds to the system, so other customers would pay no more than they did before their neighbors installed heat pumps.
+
+**Q.** How does the Company defend a distribution discount this small?
+
+**A.** With two statements that point in opposite directions. First, the Company says the rate must stay above marginal cost so that participating customers "cover the incremental costs associated with their usage rather than shifting those costs to nonparticipants."[^vii-r6-def-floor] I agree, and Rate HP meets that test. Second, it says heat pump usage "should recover more than marginal costs," so as to place "downward pressure on the amount of fixed costs that must be recovered from other usage and customers."[^vii-r6-def-contrib] But pricing heat pump usage above marginal cost shifts fixed costs onto heat pump customers. The Company objects to shifting costs in one direction and insists on shifting them in the other, without explaining the difference.
+
+Even if we accept the Company's premise that we must continue to shift costs onto heat pump customers by keeping the rate above marginal cost, nowhere does the Company explain why the discount could not be larger. The Company's discount covers only `{python} pct(r6_dist_discount / (r6_dist_block1 - mc_dist))` of the distance to marginal cost on distribution. A discount three times as large would still meet their stated criteria. The Company's own witness agrees that the gap "should be reduced as much as possible," and then states that "[t]he Company has undertaken that step,"[^vii-r6-def-nieto] without explaining why `{python} pct(r6_dist_discount / (r6_dist_block1 - mc_dist))` is "as much as possible."
+
+## VII. The heat pump rate must also discount transmission charges
 
 [TBD. Table 1, rows 18–21.]
 
@@ -491,21 +665,79 @@ The question is not whether a charge exceeds marginal cost, since nearly every c
 
 **A.** [TBD]
 
-## VII. Eligibility and Enrollment
+[TBD: the closing question below follows the transmission Q&As.]
 
-[TBD. Table 1, rows 26–30; OCC RRU-226 on undue discrimination against gas converters.]
+**Q.** [TBD] What does this mean for natural gas customers?
 
-**Q.** [TBD] Who should be eligible for a heat pump rate?
+**A.** Natural gas customers should be eligible for a heat pump rate that removes most of the overpayment and does not depend on a usage threshold their heat pump usage often never reaches. Rate HP does both, by lowering winter distribution and transmission rates for all winter usage. As designed, Rate 6 would leave almost untouched the customers who stand to gain the most from a well-designed heat pump rate.
 
-**A.** [TBD]
+[^vii-r6-gas]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 49:11–12, 50:1–2, 91:8.
+
+[^vii-r6-choices]: [CL&P Response to CLF-003(b)](https://pub.switch.box/clp_Docket260510Responses_2026), at 2 (Sept. 3, 2026) [@clp_Docket260510Responses_2026]; Rates Rebuttal Panel at 26:11–22 (discount), 28:3–17 (threshold).
+
+[^vii-r6-threshold-why]: Exh. CLP-RATES-1 at 34:4–9.
+
+[^vii-r6-threshold]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 75:18–21, 77:6–8.
+
+[^vii-r6-high-income]: High-income homes are the highest-income third of the Company's delivered-fuel homes, those with household incomes above about `{python} f"${round(th.income_tercile_break_mid_high, -3):,.0f}"`. At the current 700 kWh threshold, `{python} pct(th.pct_any_yellow_df_high)` of them would receive such a discount.
+
+[^vii-r6-lower]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 78:1–79:3.
+
+[^vii-r6-income]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 72:1–73:15 (including Figure 31).
+
+[^vii-r6-li-rebuttal]: Rates Rebuttal Panel at [29:2–9](https://pub.switch.box/davis_Docket260510Exhibit_2026#p31/a2838933).
+
+[^vii-r6-lidr]: Docket No. 17-12-03RE11, _PURA Investigation into Distribution System Planning of the Electric Distribution Companies – New Rate Designs and Rates Review_, Decision, at [5](https://pub.switch.box/pura_Docket171203RE11Decision_2024#p7), [6](https://pub.switch.box/pura_Docket171203RE11Decision_2024#p8), [13](https://pub.switch.box/pura_Docket171203RE11Decision_2024#p15) (Nov. 20, 2024) [@pura_Docket171203RE11Decision_2024].
+
+[^vii-r6-li-direct]: Exh. CLP-RATES-1 at [33:1–7](https://pub.switch.box/clp_Docket260510Exhibit_2026f#p35/a2838932).
+
+[^vii-r6-lidr-cap]: Docket No. 17-12-03RE11, _PURA Investigation into Distribution System Planning of the Electric Distribution Companies – New Rate Designs and Rates Review_, Decision, at 25–27 (Oct. 19, 2022) (setting the monthly usage caps and directing that the 1,200 kWh cap "be first applied to" on-peak usage, with "the remainder of the cap" applied to off-peak usage); Docket No. 17-12-03RE11, Decision, at [6](https://pub.switch.box/pura_Docket171203RE11Decision_2024#p8) (Nov. 20, 2024) (restating the caps) [@pura_Docket171203RE11Decision_2024].
+
+[^vii-r6-avg]: Rates Rebuttal Panel at 28:5–10.
+
+[^vii-r6-gas-ignored]: _See_ [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 75:10–77:8 (Section IX, analyzing the threshold's effect on natural gas customers); Rates Rebuttal Panel at 28:3–17 (responding only on the cost of per-customer thresholds).
+
+[^vii-r6-ignored]: Rates Rebuttal Panel at 28:5–17; _see_ [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 79:4–12 (finding that block rates with one-size-fits-all thresholds are inherently biased).
+
+[^vii-r6-seasonal]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 79:4–12, 81:5–8.
+
+[^vii-r6-diverse]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 69:12–70:8 (including Figure 29) (among delivered-fuel homes, only 22% use between 600 and 800 kWh a month in winter before installing a heat pump, and the middle 80% range from 179 to 1,173 kWh).
+
+[^vii-r6-scales]: _See_ [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 71 (Figure 30) (ranking delivered-fuel homes by their winter usage before a heat pump; the gap between usage before and after the heat pump widens as usage before the heat pump rises).
+
+[^vii-r6-seasonal-better]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 86:5–7, 88:1–6.
+
+[^vii-r6-floor]: [CL&P Response to CLF-003(b)](https://pub.switch.box/clp_Docket260510Responses_2026), at 2 (Sept. 3, 2026) [@clp_Docket260510Responses_2026].
+
+[^vii-r6-discount]: [Velez Direct](https://pub.switch.box/velez_Docket260510Direct_2026) at 62:3–14 (Table 3).
+
+[^vii-r6-overpay]: _Id._ at 63:9–11.
+
+[^vii-r6-def-floor]: Rates Rebuttal Panel at 26:13–17.
+
+[^vii-r6-def-contrib]: _Id._ at 26:18–22.
+
+[^vii-r6-def-nieto]: _Id._ at 36:11–13, 36:17–18.
+
+[^vii-r6-def-share]: _Id._ at 37:2–5.
+
+## The heat pump rate still makes sense in a winter peaking system
+
+TBD: Why a winter peaking system doesn't erase the overpayment
+
+## Auto-enrollment
+
+TBD: why HP customers old and new need to be auto-enrolled
+
 
 ## VIII. Revenue Shortfalls
 
 [TBD. Table 1, rows 31–33; Whited's definition of revenue neutrality in OCC Response to RRU-221 (measured before heat pump adoption).]
 
-**Q.** [TBD] Would Rate HP create a revenue shortfall, and from whom?
+TBD: why auto-enrolling new customers doesn't lower revenue / therefore Rate HP is revenue neutral actually
 
-**A.** [TBD]
+TBD: why auto-enrolling old customers does lower revenue / why that's the point / how to recover it from residential customers only without it leaking to other customers.
+
 
 ## IX. Recommendations
 
@@ -514,7 +746,7 @@ The question is not whether a charge exceeds marginal cost, since nearly every c
 **Q.** [TBD] What do you recommend?
 
 **A.** [TBD]
-
+<!--
 **[Working notes, not for filing]**
 
 - Agree that "revenue-neutral with Rate 1" is not necessary
@@ -760,7 +992,7 @@ peaking with substantial winter headroom. 1""
 
 - conclusion
 - totally agree with all three.
-- i explain how to do i, ii, and iii!
+- i explain how to do i, ii, and iii! -->
 
 
 ## X. Conclusion

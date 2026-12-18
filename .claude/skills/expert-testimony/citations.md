@@ -115,7 +115,7 @@ Abbreviate months as `Jan.`, `Feb.`, `Mar.`, `Apr.`, `Aug.`, `Sep.`, `Oct.`, `No
 
 Every citation of a library source links to its public copy, and the link is on the pinpoint when there is one.
 
-- **A pinpoint links to its highlight.** Run `just sources-highlight <extract.md> --lines 14:5-7` (or `--quote "..."`); it prints the pinpoint already linked, `[14:5–7](https://pub.switch.box/<citekey>#p17/a2838700)`, and the link opens DocumentCloud at that page with the passage highlighted. Paste it in place of the plain pinpoint; the text stays `at 14:5–7`, with an en dash. A whole page (`at 22`) links to the page link `just sources-cite` prints, `[22](https://pub.switch.box/<citekey>#p24)`.
+- **A pinpoint links to its highlight.** Run `just sources-highlight <extract.md> --lines 14:5-7` (or `--quote "..."`); it prints the pinpoint already linked, `[14:5–7](https://pub.switch.box/<citekey>#p17/a2838700)`, and the link opens DocumentCloud at that page with the passage highlighted. Paste it in place of the plain pinpoint; the text stays `at 14:5–7`, with an en dash. A passage that crosses a page break takes the whole range, `--lines 19:4-20:2`: the tool puts a note on each page so the reader sees the whole passage boxed, and prints the pinpoint linked to the first note, `[19:4–20:2](…#p21/a…)`. When the filing prints the same page number twice (an attachment that restarts its page numbers), the tool refuses and names the PDF pages; rerun with `--pdf-page <N>`, the PDF page of the cited (first) page. A whole page (`at 22`) links to the page link `just sources-cite` prints, `[22](https://pub.switch.box/<citekey>#p24)`.
 - **The document's name links to its short link, `https://pub.switch.box/<citekey>`, only when there is no pinpoint**: a whole exhibit, or a data response without a page.
 
 > Rebuttal Testimony of Jennifer A. Karas on behalf of Baltimore Gas and Electric Company ("Karas Rebuttal"), at [22:1–2](https://pub.switch.box/karas_Docket9888Prepared_2026#p24/a2838702) (Oct. 16, 2026).
@@ -125,7 +125,8 @@ Every citation of a library source links to its public copy, and the link is on 
 > [BGE Response to CCAN DR 1-8](https://pub.switch.box/bge_Docket9888Response_2026) (BGE "does not track customers by known heat source").
 
 - Link later citations and `_Id._ at 41` too, so a reader can open the source from any footnote.
-- When `sources-highlight` refuses (a source not on DocumentCloud, a passage across a page break, a quote it can't match), link the pinpoint to the page link `sources-cite` prints, or the name to the short link if the source is not on DocumentCloud, and tell the user the passage is not highlighted.
+- When `sources-highlight` refuses because its box does not match the cited lines (the margin numbers' spacing slips near a figure or table), rerun it with `--quote "<the cited words>"`; a quote must sit on one page, so highlight each page's part separately and link the first.
+- When `sources-highlight` refuses otherwise (a source not on DocumentCloud, a quote it can't match), link the pinpoint to the page link `sources-cite` prints, or the name to the short link if the source is not on DocumentCloud, and tell the user the passage is not highlighted.
 - A source with no short link has no public copy yet. Ingest it first (the `ingest-source` skill) rather than linking to a filing portal or a private file; if that has to wait, mark the footnote for the user.
 - A source's own URL (a statute on the legislature's site, a web page) is fine when the source is not in the library.
 

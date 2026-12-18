@@ -12,8 +12,10 @@ The box comes from DocumentCloud's own word positions for the page (``get_page_p
 * ``--quote "..."``: the densest run of words that match the quote, tolerating words OCR mangled.
 
 Printed page to PDF page uses the extract's ``[PDF p. N | printed p. M]`` markers (``pagelines``), the same code
-behind ``just sources-cite``. Everything that can go wrong (not on DocumentCloud, a weak match, a passage across a
-page break, no margin numbers) refuses and falls back to the plain page link.
+behind ``just sources-cite``. A range across a page break (``19:4-20:2``) puts a note on every page it covers and links
+to the first (``resolve_line_targets``). A lines box is checked against the extract's text for those lines, because
+the margin grid can slip a line near a figure. Everything that can go wrong (not on DocumentCloud, a weak match, a
+box that does not match its lines, no margin numbers) refuses and falls back to the plain page link.
 """
 
 from __future__ import annotations
@@ -217,6 +219,7 @@ class Target:
     label: str  # link text, e.g. ``12:12–15`` or ``283`` or ``PDF p. 2``
     lines: tuple[int, int] | None = None
     quote: str | None = None
+    expect: str | None = None  # the extract's text of ``lines``, to check the box against
 
 
 def documentcloud_id(url: str) -> int | None:
@@ -260,8 +263,45 @@ def _try_page(text: str, printed: str) -> int | None:
         return None
 
 
-def resolve_lines(text: str, citekey: str, spec: str) -> Target:
-    """``12:12-15`` (printed page, lines) to a target; a range crossing pages is refused."""
+def _checked_pdf_page(ex: pagelines.ExtractPages, printed: str, pdf_page: int | None) -> int:
+    """The PDF page of a printed page: looked up, or given (``--pdf-page``) and checked against the markers.
+
+    A filing whose attachments restart their page numbers prints the same page number twice; the lookup then
+    refuses and the caller names the PDF page instead.
+    """
+    if pdf_page is None:
+        return _pdf_page_of(ex, printed)
+    labels = {(m.printed or "").lower() for m in ex.markers if not m.omitted and m.first == pdf_page}
+    if labels and printed.lower() not in labels:
+        raise Refused(f"PDF p. {pdf_page} prints page {', '.join(sorted(labels))}, not {printed}", pdf_page)
+    return pdf_page
+
+
+def _expected_text(ex: pagelines.ExtractPages, pdf_page: int, lo: int, hi: int) -> str | None:
+    """The extract's text of lines ``lo`` to ``hi`` on a PDF page, or None when it does not give every one."""
+    units = [
+        u
+        for u in ex.lines
+        if u.pdf_page == pdf_page
+        and u.start is not None
+        and u.footnote is None
+        and u.start <= hi
+        and (u.end or u.start) >= lo
+    ]
+    covered = {n for u in units for n in range(u.start or 0, (u.end or u.start or 0) + 1)}
+    return " ".join(u.text for u in units) if set(range(lo, hi + 1)) <= covered else None
+
+
+def _numbered_span(ex: pagelines.ExtractPages, pdf_page: int) -> tuple[int, int] | None:
+    """First and last line number the extract gives on a PDF page (body text, not footnotes)."""
+    spans = [
+        (u.start, u.end) for u in ex.lines if u.pdf_page == pdf_page and u.start is not None and u.footnote is None
+    ]
+    return (min(s for s, _ in spans), max(e or s for s, e in spans)) if spans else None
+
+
+def resolve_lines(text: str, citekey: str, spec: str, pdf_page: int | None = None) -> Target:
+    """``12:12-15`` (printed page, lines) to a target; a range crossing pages is refused (see ``resolve_line_targets``)."""
     spec = spec.strip()
     if _CROSS_PAGE.match(spec):
         first = spec.split(":", 1)[0].strip()
@@ -272,8 +312,46 @@ def resolve_lines(text: str, citekey: str, spec: str) -> Target:
     lo, hi = int(m["lo"]), int(m["hi"] or m["lo"])
     if hi < lo:
         raise Refused(f"lines {lo}-{hi} run backwards")
-    pdf = _pdf_page_of(pagelines.parse_extract(text), m["page"])
-    return Target(citekey, pdf, f"{m['page']}:{_en_dash(lo, hi)}", lines=(lo, hi))
+    ex = pagelines.parse_extract(text)
+    pdf = _checked_pdf_page(ex, m["page"], pdf_page)
+    return Target(
+        citekey, pdf, f"{m['page']}:{_en_dash(lo, hi)}", lines=(lo, hi), expect=_expected_text(ex, pdf, lo, hi)
+    )
+
+
+_RANGE = re.compile(r"^(?P<p1>\d+):(?P<lo>\d+)\s*[-–]\s*(?P<p2>\d+):(?P<hi>\d+)$")
+
+
+def resolve_line_targets(text: str, citekey: str, spec: str, pdf_page: int | None = None) -> list[Target]:
+    """One target per page the pinpoint covers; the first carries the whole pinpoint as its label.
+
+    ``19:4-20:2`` becomes lines 4 to the page's last line on printed page 19, then lines 1 to 2 on page 20, so the
+    reader sees the whole passage boxed on DocumentCloud while the footnote links to the first box. Pages in
+    between are boxed whole. ``pdf_page`` is the PDF page of the first printed page, for filings that print the
+    same page number twice.
+    """
+    spec = spec.strip()
+    m = _RANGE.match(spec)
+    if not m:
+        return [resolve_lines(text, citekey, spec, pdf_page)]
+    p1, lo, p2, hi = int(m["p1"]), int(m["lo"]), int(m["p2"]), int(m["hi"])
+    if p2 <= p1:
+        raise Refused(f"pages {p1}-{p2} run backwards")
+    ex = pagelines.parse_extract(text)
+    first = _checked_pdf_page(ex, str(p1), pdf_page)
+    targets = []
+    for i, printed in enumerate(range(p1, p2 + 1)):
+        pdf = _checked_pdf_page(ex, str(printed), first + i)
+        span = _numbered_span(ex, pdf)
+        if span is None:
+            raise Refused(f"the extract has no numbered lines on PDF p. {pdf} (printed p. {printed})", first)
+        a = lo if printed == p1 else span[0]
+        b = hi if printed == p2 else span[1]
+        if b < a:
+            raise Refused(f"lines {a}-{b} on printed page {printed} run backwards", first)
+        label = f"{p1}:{lo}–{p2}:{hi}" if i == 0 else f"{printed}:{_en_dash(a, b)}"
+        targets.append(Target(citekey, pdf, label, lines=(a, b), expect=_expected_text(ex, pdf, a, b)))
+    return targets
 
 
 def resolve_quote(text: str, citekey: str, quote: str) -> Target:
@@ -318,10 +396,40 @@ class Result:
         return markdown_link(self.target.label, note_link(self.target.citekey, self.target.pdf_page, self.note_id))
 
 
+MIN_LINES_RECALL = 0.85  # share of the extract's words for the lines that fall inside the box
+MIN_LINES_PRECISION = 0.8  # share of the box's words that belong to those lines
+
+
+def _tokens(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", text.lower().replace("\u2019", "'"))
+
+
+def check_lines_box(words: Sequence[Word], box: Box, expect: str) -> tuple[float, float]:
+    """How well a lines box matches the extract: (recall, precision) of words, refusing a box off by a line or more.
+
+    The margin grid can slip near a figure or a table, which breaks the spacing of the line numbers; the words
+    then land a line or more away from the cited ones, so the box is checked against the extract's own text.
+    """
+    inside = [w["text"] for w in words if box.x1 <= (w["x1"] + w["x2"]) / 2 <= box.x2 and box.y1 <= _mid(w) <= box.y2]
+    want, got = _tokens(expect), _tokens(" ".join(inside))
+    want_set, got_set = set(want), set(got)
+    recall = sum(w in got_set for w in want) / max(len(want), 1)
+    precision = sum(w in want_set or w.isdigit() for w in got) / max(len(got), 1)
+    if recall < MIN_LINES_RECALL or precision < MIN_LINES_PRECISION:
+        raise Refused(
+            f"the box does not match these lines in the extract ({recall:.0%} of their words inside it, "
+            f"{precision:.0%} of its words from them); highlight with --quote instead"
+        )
+    return recall, precision
+
+
 def compute_box(words: Sequence[Word], target: Target) -> tuple[Box, float | None]:
     """The box for a target on its page's words, and the quote match share (None for lines)."""
     if target.lines:
-        return box_for_lines(words, *target.lines), None
+        box = box_for_lines(words, *target.lines)
+        if target.expect:
+            check_lines_box(words, box, target.expect)
+        return box, None
     assert target.quote is not None
     box, share = box_for_quote(words, target.quote)
     if share < MIN_QUOTE_MATCH:

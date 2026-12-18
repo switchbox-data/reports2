@@ -2,7 +2,11 @@
 source_file: isone_oatt_section_ii.pdf
 citekey: isone_OpenAccessTransmission_2026
 zotero_item: "D2G2WTXT"
+public_url: https://www.documentcloud.org/documents/29008043-open-access-transmission-tariff-oatt-section-ii/
+short_url: https://pub.switch.box/isone_OpenAccessTransmission_2026
 source_url: https://www.iso-ne.com/static-assets/documents/regulatory/tariff/sect_2/oatt/sect_ii.pdf
+md5: "0baf2d4b712783c7f018beba64407e5c"
+validated: 2026-12-18
 filer: ISO New England Inc. (ISO-NE)
 document_type: tariff
 effective_date: "not one date for the whole document. The table of contents pages (PDF pp. 2-11) print \"Effective Date: 9/1/26 – Docket No. ER23-139-001\"; every section prints its own effective date in its footer: Sections II.21.1-II.21.3 \"9/1/2021 - Docket #: ER21-2337-002\" (PDF pp. 47-48), Section II.49 \"7/9/2024 – ER24-1978-000\" (PDF pp. 111-113), Attachment E \"1/1/2023 - Docket #: ER23-16-000\" (PDF p. 305), Attachment F \"1/1/2022 - Docket #: ER20-2054-001\" (PDF p. 306). The Schedule 9 page (PDF p. 174) and PDF pp. 1, 12-13, 28-31 and 41 print no effective date."

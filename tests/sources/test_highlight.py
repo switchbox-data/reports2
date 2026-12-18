@@ -78,6 +78,28 @@ def test_garbled_margin_numbers_still_resolve(words, lines, changes):
     assert box.iou(clean) > 0.95
 
 
+LINES_12_13 = (
+    "A. Cost causation is a foundational principle of sound rate design: a utility's costs should be borne by the "
+    "customers on whose behalf the costs are incurred.[^7] In other words, if a customer's"
+)
+LINES_14_15 = (
+    "usage causes a cost, that customer should be charged for it — and if it does not, they should not be charged "
+    "as though it does."
+)
+
+
+def test_lines_box_is_checked_against_the_extract():
+    box = highlight.box_for_lines(VELEZ, 12, 13)
+    recall, precision = highlight.check_lines_box(VELEZ, box, LINES_12_13)
+    assert recall == 1.0 and precision == 1.0
+    # A box that slipped to the next lines no longer matches the extract's text for the cited ones.
+    with pytest.raises(highlight.Refused, match="does not match these lines"):
+        highlight.check_lines_box(VELEZ, highlight.box_for_lines(VELEZ, 14, 15), LINES_12_13)
+    target = highlight.Target(KEY, 14, "12:14–15", lines=(14, 15), expect=LINES_12_13)
+    with pytest.raises(highlight.Refused, match="--quote instead"):
+        highlight.compute_box(VELEZ, target)
+
+
 def test_no_margin_numbers_is_refused():
     body = [w for w in VELEZ if w["x1"] > 0.2]
     with pytest.raises(highlight.Refused, match="no margin line numbers"):
@@ -243,6 +265,45 @@ def test_lines_refusals(spec, reason, page):
     assert e.value.page == page
 
 
+def test_range_across_pages_is_one_target_per_page():
+    first, second = highlight.resolve_line_targets(EXTRACT, KEY, "12:12-13:3")
+    assert (first.pdf_page, first.lines, first.label) == (14, (12, 13), "12:12–13:3")
+    assert (second.pdf_page, second.lines, second.label) == (15, (1, 3), "13:1–3")
+    assert [t.label for t in highlight.resolve_line_targets(EXTRACT, KEY, "12:12-15")] == ["12:12–15"]
+
+
+REPEATED = """---
+citekey: dauphinais_Docket260510Rebuttal_2026
+citation_scheme: page_line
+---
+
+[PDF p. 3 | printed p. 1]
+
+{1} Testimony page one.
+
+[PDF p. 4 | printed p. 2]
+
+{1} Testimony page two.
+
+[PDF p. 9 | printed p. 1]
+
+{1} Attachment page one, numbered again from 1.
+
+[PDF p. 10 | printed p. 2]
+
+{1} Attachment page two.
+"""
+
+
+def test_pdf_page_names_a_printed_page_the_filing_repeats():
+    with pytest.raises(highlight.Refused, match="several PDF pages"):
+        highlight.resolve_line_targets(REPEATED, "d", "1:1")
+    assert highlight.resolve_line_targets(REPEATED, "d", "1:1", pdf_page=9)[0].pdf_page == 9
+    assert [t.pdf_page for t in highlight.resolve_line_targets(REPEATED, "d", "1:1-2:1", pdf_page=3)] == [3, 4]
+    with pytest.raises(highlight.Refused, match="prints page 2, not 1"):
+        highlight.resolve_line_targets(REPEATED, "d", "1:1", pdf_page=4)
+
+
 def test_quote_resolves_page_and_lines():
     t = highlight.resolve_quote(EXTRACT, KEY, "foundational principle of sound rate design")
     assert (t.pdf_page, t.label) == (14, "12:12")
@@ -306,10 +367,22 @@ def test_command_prints_the_linked_pinpoint(monkeypatch, tmp_path, capsys):
 
 
 def test_command_refuses_with_the_page_link(monkeypatch, tmp_path, capsys):
-    code, out, err = run_cli(monkeypatch, tmp_path, capsys, ["--lines", "12:12-13:3"], FakeDoc(VELEZ))
+    code, out, err = run_cli(monkeypatch, tmp_path, capsys, ["--lines", "12:12-15"], FakeDoc([]))
     assert code == 1 and out == ""
-    assert "crosses a page break" in err
+    assert "no word positions" in err
     assert f"[PDF p. 14](https://pub.switch.box/{KEY}#p14)" in err
+
+
+def test_command_boxes_every_page_of_a_range_and_links_the_first(monkeypatch, tmp_path, capsys):
+    # The fake document serves one page's words for every page, so the text check cannot pass on page 15.
+    monkeypatch.setattr(highlight, "check_lines_box", lambda *a: (1.0, 1.0))
+    doc = FakeDoc(VELEZ)
+    code, out, err = run_cli(monkeypatch, tmp_path, capsys, ["--lines", "12:12-13:3"], doc)
+    assert code == 0
+    assert [n["page_number"] for n in doc.notes.created] == [13, 14]  # PDF pp. 14 and 15, counted from 0
+    assert [n["title"] for n in doc.notes.created] == ["12:12–13:3", "13:1–3"]
+    assert out.strip() == f"[12:12–13:3](https://pub.switch.box/{KEY}#p14/a9001)"
+    assert err.count("created note") == 2
 
 
 def test_command_refuses_a_source_not_on_documentcloud(monkeypatch, tmp_path, capsys):

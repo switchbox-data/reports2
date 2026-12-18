@@ -43,6 +43,7 @@ from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape as xml_escape
 
 TEMPLATE_DOC_ID = "1tjOHIEB3MeW_i8UIaFwtfoHa0xeiG3c4wY25ummq-wM"
 TEMPLATE_URL = f"https://docs.google.com/document/d/{TEMPLATE_DOC_ID}/edit"
@@ -88,6 +89,11 @@ CALLOUT_SPACE_AFTER = 12  # pt above the paragraph that follows a callout
 FOOTNOTE_REF_WEIGHT = 600  # IBM Plex Sans SemiBold
 LIST_ITEM_SPACE_BELOW = 6  # pt; the last item of a list keeps the body's 12
 LIST_END_SPACE_BELOW = 12
+
+FOOTER_RULE = "#B7B7B7"  # the template footer's 0.5 pt rule
+FOOTER_TITLE_PLACEHOLDER = "[Document Title / Date]"  # the template footer's text; create_doc fills in the title
+FOOTER_TITLE_WEIGHT = 600  # IBM Plex Sans SemiBold, as in the template's footer
+FOOTER_PAGE_WEIGHT = 500  # IBM Plex Sans Medium
 
 CAPTION_LEAD = re.compile(r"^(?:Table|Figure) \d+[A-Za-z]?:")
 SOURCE_LINE = re.compile(r"^Sources?:")
@@ -700,6 +706,39 @@ def _table_requests(plan: Plan, element: dict[str, Any], available: float = 468.
                 _footnote_ref_requests(plan, p)
 
 
+def _footer_requests(plan: Plan, footer_id: str, footer: dict[str, Any]) -> None:
+    """The house footer's font weights, which Word cannot carry: title SemiBold, page number Medium.
+
+    Only a footer table of three cells whose first cell holds an image (the logo) is the house footer.
+    """
+    for item in footer.get("content", []):
+        table = item.get("table", {})
+        rows = table.get("tableRows", [])
+        if table.get("columns") != 3 or len(rows) != 1:
+            continue
+        logo, title, page = rows[0]["tableCells"]
+        if not any(
+            "inlineObjectElement" in e for p in logo["content"] for e in p.get("paragraph", {}).get("elements", [])
+        ):
+            continue
+        for cell, weight in ((title, FOOTER_TITLE_WEIGHT), (page, FOOTER_PAGE_WEIGHT)):
+            for p in cell["content"]:
+                for el in p.get("paragraph", {}).get("elements", []):
+                    run = el.get("textRun") or el.get("autoText")
+                    if run is None or run.get("content") == "\n":
+                        continue
+                    ts = run.get("textStyle", {})
+                    if ts.get("weightedFontFamily", {}).get("weight") != weight or ts.get("bold"):
+                        rng = _range(el.get("startIndex", 0), el["endIndex"], footer_id)
+                        _text_style(
+                            plan,
+                            "footer",
+                            rng,
+                            {"weightedFontFamily": _font(weight), "bold": False},
+                            "weightedFontFamily,bold",
+                        )
+
+
 def house_style_requests(doc: dict[str, Any], template: dict[str, dict[str, Any]]) -> Plan:
     """Every request needed to bring ``doc`` (a Docs API document) into house style. Pure: no network.
 
@@ -725,6 +764,8 @@ def house_style_requests(doc: dict[str, Any], template: dict[str, dict[str, Any]
         for item in note.get("content", []):
             if "paragraph" in item:
                 _footnote_text_requests(plan, item["paragraph"], note_id)
+    for footer_id, footer in doc.get("footers", {}).items():
+        _footer_requests(plan, footer_id, footer)
     return plan
 
 
@@ -957,6 +998,44 @@ def color_list_markers(path_docx: str | Path) -> Path:
         for item, data in items:
             if item.filename == "word/numbering.xml":
                 data = _LIST_LEVEL.sub(lambda m: _color_level(m.group(0), color), data.decode("utf-8")).encode("utf-8")
+            dst.writestr(item, data)
+    return path
+
+
+_YAML_TITLE = re.compile(r"\A---\s*\n(?:.*\n)*?title:\s*[\"']?(.+?)[\"']?\s*\n(?:.*\n)*?---\s*\n")
+_FENCE = re.compile(r"^\s*(```|~~~)")
+
+
+def markdown_title(text: str) -> str | None:
+    """A Markdown document's title: the YAML ``title:``, else the first ``#`` heading, without inline markup."""
+    match = _YAML_TITLE.match(text)
+    if match:
+        title = match.group(1)
+    else:
+        in_fence, title = False, None
+        for line in text.splitlines():
+            if _FENCE.match(line):
+                in_fence = not in_fence
+            elif not in_fence and line.startswith("# "):
+                title = line[2:]
+                break
+        if title is None:
+            return None
+    title = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", title)  # links keep their text
+    title = re.sub(r"\s*\{[^}]*\}\s*$", "", title)  # pandoc attributes such as {#id}
+    return re.sub(r"[*_`]", "", title).strip() or None
+
+
+def fill_footer_title(path_docx: str | Path, title: str) -> Path:
+    """Put ``title`` in place of :data:`FOOTER_TITLE_PLACEHOLDER` in a ``.docx``'s footers (in place)."""
+    path = Path(path_docx)
+    placeholder, value = (xml_escape(s).encode("utf-8") for s in (FOOTER_TITLE_PLACEHOLDER, title))
+    with zipfile.ZipFile(path) as src:
+        items = [(item, src.read(item.filename)) for item in src.infolist()]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as dst:
+        for item, data in items:
+            if re.fullmatch(r"word/footer\d*\.xml", item.filename):
+                data = data.replace(placeholder, value)
             dst.writestr(item, data)
     return path
 

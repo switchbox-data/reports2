@@ -1,0 +1,503 @@
+---
+title: CT Eversource winter-peaking sensitivity
+
+toc: true
+reference-location: margin
+fig-cap-location: bottom
+execute:
+  warning: false
+  message: false
+
+format:
+  html:
+    page-layout: full
+---
+
+This notebook asks one question for the surrebuttal testimony in Docket No. 26-05-10: if CL&P's marginal transmission and distribution (T&D) capacity cost stayed the same size but moved from summer into winter, how much more cost would the average home that installs a heat pump add to the system?
+
+Today, almost all of that marginal cost falls in summer hours, and the home's heat pump load falls in winter, so the home adds only about \$10 a year in T&D cost. CIEC witness Dauphinais argues this will not last (Dauphinais Rebuttal 36:9–37:9). We test the far end of his argument: every dollar of marginal cost moves into November through March.
+
+We run two versions of the move:
+
+- **System winter peak (central case).** The cost goes to the winter hours when Connecticut's system load is highest, the same way it follows the system's summer peak today.
+- **Home's own winter peak (upper bound).** The cost goes to the winter hours when the home itself uses the most. This is the calculation filed in CIEC-9(c) (`ciec_requests/ciec_request_9.qmd`), reproduced here as a check.
+
+This is a stress test, not a forecast. The cost per kW is held at today's level, and today's winter system load shape stands in for a future one driven by heat pumps.
+
+## Setup
+
+```{python}
+#| label: setup
+
+from __future__ import annotations
+
+import pickle
+from pathlib import Path
+from typing import cast
+
+import polars as pl
+import yaml
+from great_tables import GT
+
+from lib.quarto import display_gt
+from lib.rates_analysis.rate_case_funcs import (
+    load_billing_kwh_8760,
+    load_delivery_mc_heatmap,
+    load_master_bills,
+    segment_name,
+    weighted_avg_hourly,
+)
+
+report_vars: dict = {}
+```
+
+The batch and scenario come from the report's `batch_config.yaml`, so this notebook prices the same home as the direct testimony. Winter is November through March, Rate HP's winter season.
+
+```{python}
+#| label: params
+
+_cfg = yaml.safe_load(Path("../batch_config.yaml").read_text())
+STATE = _cfg["STATE"]
+BATCH = _cfg["BATCH"]
+SCENARIO = _cfg["BASELINE_BILL_SCENARIO"]
+UTILITY = "ct_eversource"
+MC_YEAR = 2025  # year of the marginal cost schedule and of the system load
+UTC_OFFSET_HOURS = -5  # CAIRO load timestamps are UTC; the marginal costs are Eastern Standard Time
+WINTER_MONTHS = [11, 12, 1, 2, 3]
+COST_MULTIPLIER = 3  # pessimistic case: new distribution capacity costs three times the study's figure
+ISONE_ZONE = "CT"
+S3_OPTS = {"aws_region": "us-west-2"}
+```
+
+## Import data
+
+### The home's hourly load
+
+The home is the direct testimony's average converting home: Eversource homes heated with natural gas, fuel oil or propane before the retrofit, weighted by ResStock sample weight. `kwh_before` is its average hourly use before the heat pump and `kwh_after` its use after, both from CAIRO's `billing_kwh_8760`. Their difference, `kwh_added`, is the load the heat pump adds in each hour.
+
+```{python}
+#| label: load-home
+
+_bills = load_master_bills(STATE, BATCH, segment_name(SCENARIO, "precalc"))
+pop = cast(
+    pl.DataFrame,
+    _bills.filter((pl.col("month") == "Annual") & (pl.col("sb.electric_utility") == UTILITY))
+    .filter(pl.col("heats_with_natgas") | pl.col("heats_with_oil") | pl.col("heats_with_propane"))
+    .select("bldg_id", "weight")
+    .unique(subset=["bldg_id"])
+    .collect(),
+)
+_ids = pop["bldg_id"].to_list()
+
+
+def _avg(stage: str) -> pl.DataFrame:
+    kwh = load_billing_kwh_8760(STATE, UTILITY, BATCH, segment_name(SCENARIO, stage))
+    out = weighted_avg_hourly(kwh, _ids, pop).with_columns(pl.col("timestamp") + pl.duration(hours=UTC_OFFSET_HOURS))
+    if out["timestamp"].dtype.time_zone is not None:  # ty: ignore[unresolved-attribute]
+        out = out.with_columns(pl.col("timestamp").dt.replace_time_zone(None))
+    return out
+
+
+hourly = (
+    _avg("precalc")
+    .rename({"kwh": "kwh_before"})
+    .join(_avg("calibrated").rename({"kwh": "kwh_after"}), on="timestamp")
+    .sort("timestamp")
+    .with_columns((pl.col("kwh_after") - pl.col("kwh_before")).alias("kwh_added"))
+)
+print(f"{pop.height:,} buildings; {hourly.height} hours")
+hourly.head(3)
+```
+
+### Marginal costs as filed
+
+These are the testimony's hourly marginal capacity costs in \$/kWh: `mc_dist` for distribution and sub-transmission, `mc_tx` for bulk transmission. Each column sums over the year to its annual cost per kW.
+
+```{python}
+#| label: load-mc
+
+_mc = load_delivery_mc_heatmap(STATE, UTILITY, MC_YEAR).select(
+    "timestamp", pl.col("mc_dist_sub_tx").alias("mc_dist"), pl.col("mc_bulk_tx").alias("mc_tx")
+)
+if _mc["timestamp"].dtype.time_zone is not None:  # ty: ignore[unresolved-attribute]
+    _mc = _mc.with_columns(pl.col("timestamp").dt.replace_time_zone(None))
+assert hourly["timestamp"].to_list() == _mc.sort("timestamp")["timestamp"].to_list(), "load and MC hours differ"
+hourly = hourly.join(_mc, on="timestamp")
+
+mc_dist_kw_year = float(hourly["mc_dist"].sum())
+mc_tx_kw_year = float(hourly["mc_tx"].sum())
+mc_kw_year = mc_dist_kw_year + mc_tx_kw_year
+report_vars["wp_mc_dist_kw_year"] = mc_dist_kw_year
+report_vars["wp_mc_tx_kw_year"] = mc_tx_kw_year
+report_vars["wp_mc_kw_year"] = mc_kw_year
+print(f"distribution ${mc_dist_kw_year:.2f} + transmission ${mc_tx_kw_year:.2f} = ${mc_kw_year:.2f} per kW-year")
+print(
+    f"hours with cost: distribution {(hourly['mc_dist'] > 0).sum():,}, transmission {(hourly['mc_tx'] > 0).sum():,}"
+)
+```
+
+### Connecticut system load
+
+To decide which winter hours carry cost, we use ISO New England's hourly load for its Connecticut zone in `{python} MC_YEAR`. The zone covers the whole state, so it includes United Illuminating's territory as well as CL&P's. The timestamps are Eastern prevailing time; we convert them to Eastern Standard Time to match the marginal costs.
+
+```{python}
+#| label: load-system
+
+_sys = pl.read_parquet(
+    f"s3://data.sb/isone/hourly_demand/zones/zone={ISONE_ZONE}/year={MC_YEAR}/**/*.parquet",
+    storage_options=S3_OPTS,
+)
+system_load = (
+    _sys.with_columns(
+        pl.col("interval_start_et").dt.convert_time_zone("Etc/GMT+5").dt.replace_time_zone(None).alias("timestamp")
+    )
+    .group_by("timestamp")
+    .agg(pl.col("load_mw").mean())
+)
+hourly = hourly.join(system_load, on="timestamp", how="left").with_columns(
+    pl.when(pl.col("timestamp").dt.month().is_in(WINTER_MONTHS))
+    .then(pl.lit("Nov-Mar"))
+    .otherwise(pl.lit("Apr-Oct"))
+    .alias("season"),
+)
+assert hourly["load_mw"].null_count() == 0, "system load is missing hours"
+hourly.select("timestamp", "season", "load_mw", "kwh_before", "kwh_after", "kwh_added", "mc_dist", "mc_tx").head(3)
+```
+
+## Today's added cost
+
+First we reproduce the direct testimony. The home's added cost is its added load in each hour times that hour's marginal cost, summed over the year. It must match `representative_home.qmd`.
+
+```{python}
+#| label: today
+
+_rep = pickle.loads(Path("../cache/representative_home_vars.pkl").read_bytes())
+today_dist = float((hourly["kwh_added"] * hourly["mc_dist"]).sum())
+today_tx = float((hourly["kwh_added"] * hourly["mc_tx"]).sum())
+today = today_dist + today_tx
+assert abs(today_dist - _rep["all_fossil_annual_mc_dist_delta"]) < 1e-6
+assert abs(today_tx - _rep["all_fossil_annual_mc_tx_delta"]) < 1e-6
+overpay = float(_rep["all_fossil_annual_total_overcharge"])
+added_charges = float(_rep["all_fossil_annual_delivery_charges_delta"])
+report_vars["wp_today_dist"] = today_dist
+report_vars["wp_today_tx"] = today_tx
+report_vars["wp_today"] = today
+print(f"added cost today: ${today:,.2f}; added T&D charges ${added_charges:,.2f}; overpayment ${overpay:,.2f}")
+```
+
+## Moving the cost to winter
+
+We keep every hourly marginal cost value and only change which hour it lands on. Sort the year's values from highest to lowest, rank the November–March hours by some measure of load, and give the hour of rank *k* the *k*-th highest value. Hours outside winter get zero. There are fewer hours with cost than there are winter hours, so every dollar fits and each column still sums to its annual cost per kW.
+
+`move_to_winter` takes the column to rank by: `load_mw` for the system winter peak, `kwh_after` for the home's own.
+
+```{python}
+#| label: move-fn
+
+_dist_sorted = sorted(hourly["mc_dist"].to_list(), reverse=True)
+_tx_sorted = sorted(hourly["mc_tx"].to_list(), reverse=True)
+
+
+def move_to_winter(rank_by: str) -> pl.DataFrame:
+    """Winter hours with the year's marginal costs reassigned by rank of `rank_by`."""
+    winter = hourly.filter(pl.col("season") == "Nov-Mar").with_columns(
+        # "min" rank = 1 + number of hours with strictly higher load, as in the CIEC-9(c) workbook
+        pl.col(rank_by).rank("min", descending=True).cast(pl.Int64).alias("rank")
+    )
+    return winter.with_columns(
+        pl.col("rank").map_elements(lambda k: _dist_sorted[k - 1], return_dtype=pl.Float64).alias("mc_dist_winter"),
+        pl.col("rank").map_elements(lambda k: _tx_sorted[k - 1], return_dtype=pl.Float64).alias("mc_tx_winter"),
+    )
+
+
+winter_system = move_to_winter("load_mw")
+winter_own = move_to_winter("kwh_after")
+for _w in (winter_system, winter_own):
+    assert abs(_w["mc_dist_winter"].sum() - mc_dist_kw_year) < 1e-6, "distribution cost lost in the move"
+    assert abs(_w["mc_tx_winter"].sum() - mc_tx_kw_year) < 1e-6, "transmission cost lost in the move"
+```
+
+Let's look at the hours that now carry the most cost in the central case. They are the coldest weekday mornings and evenings of the year.
+
+```{python}
+#| label: top-hours
+
+winter_system.sort("rank").select(
+    "timestamp", "load_mw", "kwh_before", "kwh_after", "kwh_added", "mc_dist_winter", "mc_tx_winter"
+).head(8)
+```
+
+## Results
+
+For each case we price the home's added load against the moved costs. We also compute the load behind the cost: the home's average kW in the hours that carry cost, with each hour weighted by its share of the cost. Because the annual cost per kW is the same in every case, the added cost is simply that cost per kW times the home's weighted-average added kW. So the ratio of added kW between two cases is the ratio of their added costs.
+
+```{python}
+#| label: results
+
+
+def _case(label: str, df: pl.DataFrame, dist: str, tx: str) -> dict:
+    cost = df[dist] + df[tx]
+    inc_dist = float((df["kwh_added"] * df[dist]).sum())
+    inc_tx = float((df["kwh_added"] * df[tx]).sum())
+    inc = inc_dist + inc_tx
+    return {
+        "case": label,
+        "kw_before": float((df["kwh_before"] * cost).sum() / cost.sum()),
+        "kw_after": float((df["kwh_after"] * cost).sum() / cost.sum()),
+        "kw_added": float((df["kwh_added"] * cost).sum() / cost.sum()),
+        "inc_dist": inc_dist,
+        "inc_tx": inc_tx,
+        "inc": inc,
+        "multiple": inc / today,
+        "overpay_remaining": overpay - (inc - today),
+    }
+
+
+results = pl.DataFrame(
+    [
+        _case("Today (as filed)", hourly, "mc_dist", "mc_tx"),
+        _case("Winter, system peak hours", winter_system, "mc_dist_winter", "mc_tx_winter"),
+        _case("Winter, home's own peak hours", winter_own, "mc_dist_winter", "mc_tx_winter"),
+    ]
+)
+# Each case's added cost equals cost per kW-year times weighted-average added kW.
+assert ((results["kw_added"] * mc_kw_year - results["inc"]).abs() < 1e-6).all()
+
+for _tag, _row in zip(("today", "system", "own"), results.iter_rows(named=True)):
+    for _k, _v in _row.items():
+        if _k != "case":
+            report_vars[f"wp_{_tag}_{_k}"] = _v
+```
+
+As a check, the upper-bound case must reproduce the figure filed in CIEC-9(c).
+
+```{python}
+#| label: check-ciec9
+
+_ciec9 = pickle.loads(Path("../cache/ciec_9_vars.pkl").read_bytes())
+assert abs(report_vars["wp_own_inc"] - _ciec9["winter_peak_mc"]) < 1e-6
+assert today < report_vars["wp_system_inc"] < report_vars["wp_own_inc"]
+```
+
+```{python}
+#| label: tbl-winter-peak
+#| tbl-cap: "Added T&D cost of the average converting home if marginal cost moved to winter"
+
+display_gt(
+    GT(results)
+    .cols_label(
+        case="",
+        kw_before="Before",
+        kw_after="After",
+        kw_added="Added",
+        inc_dist="Distribution",
+        inc_tx="Transmission",
+        inc="Total",
+        multiple="Multiple of today",
+        overpay_remaining="Overpayment remaining",
+    )
+    .tab_spanner("Average kW in cost hours", columns=["kw_before", "kw_after", "kw_added"])
+    .tab_spanner("Added cost per year", columns=["inc_dist", "inc_tx", "inc"])
+    .fmt_number(columns=["kw_before", "kw_after", "kw_added"], decimals=2)
+    .fmt_currency(columns=["inc_dist", "inc_tx", "inc", "overpay_remaining"], decimals=0)
+    .fmt_number(columns="multiple", decimals=1, pattern="{x}x")
+)
+```
+
+## Pessimistic case: winter peaking and tripled cost (distribution)
+
+The surrebuttal testimony uses a harsher test, for distribution only. On top of moving every cost hour into winter, it supposes that new distribution capacity costs `{python} COST_MULTIPLIER` times what CL&P's study finds: the same substation or feeder upgrade, at `{python} COST_MULTIPLIER` times the price. Added cost scales in proportion, because it is the cost per kW-year times the kW the home adds in the cost hours.
+
+For each case we compute:
+
+- `cost_kw_year`: marginal distribution cost per kW-year
+- `kw_before`, `kw_after`, `kw_added`: the home's average kW in the hours that carry distribution cost, weighted by each hour's share of that cost
+- `inc`: the added distribution cost per year
+- `overpay`: the home's added distribution charges under Rate 1, minus `inc`
+- `overpay_share`: `overpay` as a share of the added charges
+
+```{python}
+#| label: dist-cases
+
+added_dist_charges = float(_rep["all_fossil_annual_distribution_delta"])
+
+
+def _dist_case(tag: str, label: str, df: pl.DataFrame, col: str, multiplier: float) -> dict:
+    kw = {x: float((df[f"kwh_{x}"] * df[col]).sum() / df[col].sum()) for x in ("before", "after", "added")}
+    inc = multiplier * float((df["kwh_added"] * df[col]).sum())
+    return {
+        "tag": tag,
+        "case": label,
+        "cost_kw_year": multiplier * mc_dist_kw_year,
+        "kw_before": kw["before"],
+        "kw_after": kw["after"],
+        "kw_added": kw["added"],
+        "inc": inc,
+        "overpay": added_dist_charges - inc,
+        "overpay_share": (added_dist_charges - inc) / added_dist_charges,
+    }
+
+
+dist_cases = pl.DataFrame(
+    [
+        _dist_case("today", "Today (as filed)", hourly, "mc_dist", 1),
+        _dist_case("winter", "All cost in winter", winter_system, "mc_dist_winter", 1),
+        _dist_case("winter_x", "All cost in winter, cost tripled", winter_system, "mc_dist_winter", COST_MULTIPLIER),
+        _dist_case("own_x", "Same, on the home's own peak hours (CIEC-9(c))", winter_own, "mc_dist_winter", COST_MULTIPLIER),
+    ]
+)
+assert abs(dist_cases["inc"][0] - _rep["all_fossil_annual_mc_dist_delta"]) < 1e-6
+assert abs(dist_cases["inc"][2] - COST_MULTIPLIER * dist_cases["inc"][1]) < 1e-9
+assert abs(dist_cases["inc"][3] - COST_MULTIPLIER * _ciec9["winter_dist"]) < 1e-6
+```
+
+### Recalibrating Rate HP
+
+The direct testimony sets Rate HP's winter distribution rate so that the average converting home pays its distribution bill from before the heat pump plus the distribution cost its added load causes (`representative_home.qmd`). If the added cost rises, the same formula gives a higher winter rate: the extra cost is spread over the home's winter kWh. We express the rate as the distribution energy charge, net of riders, to match the Rate HP table in the direct testimony.
+
+```{python}
+#| label: recalibrate
+
+FILED_DIST_EC = 0.12196  # Rate 1 distribution energy charge, $/kWh
+FILED_TX = 0.05050  # Rate 1 transmission service rate, $/kWh
+FILED_TOTAL_DEL = 0.16335  # Rate 1 total delivery volumetric rate, $/kWh
+FILED_RIDERS = FILED_TOTAL_DEL - FILED_DIST_EC - FILED_TX
+
+_winter_kwh = float(_rep["fair_hp_winter_kwh"])
+_dist_before = float(_rep["all_fossil_annual_distribution_before"])
+_filed_charge = float(_rep["fair_hp_winter_rate_dist"]) - FILED_RIDERS
+
+dist_cases = dist_cases.with_columns(
+    (_filed_charge + (pl.col("inc") - today_dist) / _winter_kwh).alias("winter_charge"),
+    (_dist_before + pl.col("inc")).alias("fair_dist_bill"),
+).with_columns((pl.col("winter_charge") / FILED_DIST_EC).alias("winter_charge_share"))
+
+# The filed row must reproduce the direct testimony: fair bill and the 71% reduction.
+assert abs(dist_cases["fair_dist_bill"][0] - _rep["fair_hp_fair_dist_bill_after"]) < 1e-4
+assert abs(dist_cases["winter_charge_share"][0] - 0.29) < 0.005
+
+for _row in dist_cases.iter_rows(named=True):
+    for _k, _v in _row.items():
+        if _k not in ("tag", "case"):
+            report_vars[f"wp_dist_{_row['tag']}_{_k}"] = _v
+```
+
+Finally, the break-even: how high the cost per kW-year would have to be, with all of it in winter, for the home's added cost to equal its added distribution charges.
+
+```{python}
+#| label: break-even
+
+break_even_kw_year = added_dist_charges / dist_cases["kw_added"][1]
+report_vars["wp_cost_multiplier"] = COST_MULTIPLIER
+report_vars["wp_added_dist_charges"] = added_dist_charges
+report_vars["wp_dist_after_rate_1"] = float(_rep["all_fossil_annual_distribution_after"])
+report_vars["wp_rate_1_dist_charge"] = FILED_DIST_EC
+report_vars["wp_dist_break_even_kw_year"] = break_even_kw_year
+report_vars["wp_dist_break_even_multiple"] = break_even_kw_year / mc_dist_kw_year
+print(f"break-even ${break_even_kw_year:,.0f} per kW-year, {break_even_kw_year / mc_dist_kw_year:.0f}x the study's figure")
+```
+
+```{python}
+#| label: tbl-winter-peak-dist
+#| tbl-cap: "Distribution only: the average converting home's added cost and overpayment under each case"
+
+display_gt(
+    GT(dist_cases.drop("tag"))
+    .cols_label(
+        case="",
+        cost_kw_year="Cost per kW-year",
+        kw_before="Before",
+        kw_after="After",
+        kw_added="Added",
+        inc="Added cost",
+        overpay="Overpayment",
+        overpay_share="Share of added charges",
+        winter_charge="Winter energy charge",
+        fair_dist_bill="Fair annual bill",
+        winter_charge_share="Share of Rate 1",
+    )
+    .tab_spanner("Average kW in cost hours", columns=["kw_before", "kw_after", "kw_added"])
+    .tab_spanner("Recalibrated Rate HP", columns=["winter_charge", "winter_charge_share", "fair_dist_bill"])
+    .fmt_number(columns=["kw_before", "kw_after", "kw_added"], decimals=2)
+    .fmt_currency(columns=["cost_kw_year", "inc", "overpay", "fair_dist_bill"], decimals=0)
+    .fmt_percent(columns=["overpay_share", "winter_charge_share"], decimals=0)
+    .fmt_number(columns="winter_charge", scale_by=100, decimals=1, pattern="{x}¢")
+)
+```
+
+## Excel workbook
+
+The surrebuttal cites the distribution figures above to a workbook exhibit, so a reader can trace each one. The layout lives in `build_winter_peak_workbook.py`: the hourly inputs on one sheet, the constants on another, and every result as a formula. After writing the file we read its inputs back and recompute the results from the stored cells. The file stays in `cache/`. It reaches readers through the source library: ingest it as Exhibit JPV-5 (the `ingest-source` skill), which puts the public copy on Drive behind the short link the testimony cites.
+
+```{python}
+#| label: workbook
+#| output: false
+
+from build_winter_peak_workbook import CASE_COLUMNS, FILE_NAME, INPUT_ROWS, ROWS, Inputs, build_workbook
+from openpyxl import load_workbook
+
+_wb_inputs = Inputs(
+    hourly=hourly,
+    n_bldg=pop.height,
+    cost_multiplier=COST_MULTIPLIER,
+    added_dist_charges=added_dist_charges,
+    dist_bill_before=_dist_before,
+    dist_bill_after_rate_1=float(_rep["all_fossil_annual_distribution_after"]),
+    winter_kwh_after=_winter_kwh,
+    rate_hp_winter_charge=_filed_charge,
+    rate_1_dist_charge=FILED_DIST_EC,
+)
+_xlsx_path = Path("../cache") / FILE_NAME
+build_workbook(_wb_inputs).save(_xlsx_path)
+
+# Read the stored inputs back and recompute each case with the workbook's rules.
+_wb = load_workbook(_xlsx_path)
+_rows = list(_wb["hourly"].iter_rows(min_row=2, max_row=8761, max_col=7, values_only=True))
+_back = pl.DataFrame(
+    {
+        "season": [r[1] for r in _rows],
+        "kwh_before": [float(r[2]) for r in _rows],
+        "kwh_after": [float(r[3]) for r in _rows],
+        "mc_dist": [float(r[5]) for r in _rows],
+        "load_mw": [float(r[6]) for r in _rows],
+    }
+).with_columns((pl.col("kwh_after") - pl.col("kwh_before")).alias("kwh_added"))
+_const = {k: float(_wb["inputs"].cell(r, 2).value) for k, r in INPUT_ROWS.items()}
+_sorted = sorted(_back["mc_dist"].to_list(), reverse=True)
+
+
+def _back_inc(rank_by: str | None, multiplier: float) -> float:
+    if rank_by is None:
+        return multiplier * float((_back["kwh_added"] * _back["mc_dist"]).sum())
+    win = _back.filter(pl.col("season") == "Nov-Mar").with_columns(
+        pl.col(rank_by).rank("min", descending=True).cast(pl.Int64).alias("rank")
+    )
+    return multiplier * sum(a * _sorted[k - 1] for a, k in zip(win["kwh_added"], win["rank"]))
+
+
+_m = _const["cost_multiplier"]
+for _tag, _rank_by, _mult in (("today", None, 1), ("winter", "load_mw", 1), ("winter_x", "load_mw", _m), ("own_x", "kwh_after", _m)):
+    _inc = _back_inc(_rank_by, _mult)
+    assert abs(_inc - report_vars[f"wp_dist_{_tag}_inc"]) < 1e-6, _tag
+    assert abs(_const["added_dist_charges"] - _inc - report_vars[f"wp_dist_{_tag}_overpay"]) < 1e-6, _tag
+    assert abs(_const["dist_bill_before"] + _inc - report_vars[f"wp_dist_{_tag}_fair_dist_bill"]) < 1e-6, _tag
+    _charge = _const["rate_hp_winter_charge"] + (_inc - _back_inc(None, 1)) / _const["winter_kwh_after"]
+    assert abs(_charge - report_vars[f"wp_dist_{_tag}_winter_charge"]) < 1e-9, _tag
+
+# Cell of each figure on the results sheet, for the testimony's footnotes: wp_cell_<case>_<figure>.
+for _case, _col in CASE_COLUMNS.items():
+    for _figure, _row in ROWS.items():
+        report_vars[f"wp_cell_{_case}_{_figure}"] = f"{_col}{_row}"
+for _key, _row in INPUT_ROWS.items():
+    report_vars[f"wp_cell_input_{_key}"] = f"B{_row}"
+print(f"Wrote {_xlsx_path}")
+```
+
+## Report variables
+
+```{python}
+#| label: report-vars
+
+Path("../cache/winter_peak_sensitivity_vars.pkl").write_bytes(pickle.dumps(report_vars))
+{k: round(v, 3) for k, v in report_vars.items() if not isinstance(v, str)}
+```

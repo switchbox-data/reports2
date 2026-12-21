@@ -103,7 +103,31 @@ class paying a premium."[^8]
 
 Within the 27-section act, the heat pump rate is a minor item. The same act created a state Office of
 Sustainability, moved the Commission's deadline for setting a 2035 clean heat target to December 1, 2025, and
-ordered a Colorado Energy Office study of heat pumps, among other things.[^9] We did not obtain that study.
+ordered a Colorado Energy Office study of heat pumps, among other things.[^9]
+
+That study is the state's own evidence on why the rate matters. Published June 1, 2025, and written with the
+consultancy Apex Analytics, it asked what would happen if every new central air conditioner installed in a house
+had to be a heat pump, and it modeled household bills at the prices each region's main utilities charged in the
+winter of 2024–25.[^10] It found that 82% of households would save $50 a year or less on utility bills. The
+average gas-heated household would end up $85 a year behind once the heat pump's extra purchase cost is counted,
+while households that heat with propane or electric resistance would come out about $1,000 and $1,300 ahead. The
+modeled gas-heated home is a partial conversion: its gas use falls 12%, so the furnace still does most of the
+heating.[^11]
+
+The study reduces its result to one ratio, the price of a kWh of electricity divided by the price of a therm of
+gas. Below about 0.10 a heat pump pays for itself, between 0.10 and 0.12 it may or may not, and above 0.12 it
+generally does not. Xcel's customers paid about 13¢ per kWh and 87¢ per therm, a ratio of 0.15. The Pueblo area
+had the same ratio before Black Hills's 2025 increase took its price from 13¢ to 16¢.[^12] By our arithmetic, at
+87¢ per therm the 0.10 to 0.12 band is an electricity price of about 8.7¢ to 10.4¢ per kWh, and Black Hills's
+ratio at 16¢ is about 0.18. For comparison, the all-in winter off-peak price on Xcel's pilot, described below, is
+7.229¢. The band is not a test of that rate, because the study's prices are averages and the pilot adds a higher
+fixed charge and an on-peak price.
+
+The Energy Office drew the connection to rates itself. Its strategic considerations include examining "utility
+electric rate structures that are beneficial for households with heat pumps", with a citation to the statute, and
+it noted that Xcel "does not offer a specialized residential electric heat rate structure" while Fort Collins's
+municipal utility and Wheatland Electric Cooperative do. Stakeholders it interviewed called rate designs "that
+ensure cost parity" for heat pump households important to avoiding harm from a heat pump mandate.[^13]
 
 ## Before the law: the Commission turned down SWEEP's heating rate for Xcel in 2024 as "premature"
 
@@ -113,20 +137,20 @@ proposed an Electric Heating Rate Pilot for up to 5,000 customers who heat with 
 with advanced meters. It paired a $20 monthly
 service and facility charge (Xcel's name for the fixed customer charge, then $6.29) with three-period TOU prices
 that were half as high in winter as in summer: a winter off-peak price of 3.673¢ per kWh against 7.346¢ in
-summer.[^10] SWEEP built it from four rules of thumb, including revenue neutrality with Xcel's TOU rate for a
+summer.[^14] SWEEP built it from four rules of thumb, including revenue neutrality with Xcel's TOU rate for a
 customer with the average load shape, and supported it with bills for two modeled homes from ResStock (the
 National Renewable Energy Laboratory's simulated housing stock), which showed that electrifying a home's heat
-raised its combined gas and electric bills by "between $525 and $550" a year on Xcel's proposed TOU rate.[^10]
+raised its combined gas and electric bills by "between $525 and $550" a year on Xcel's proposed TOU rate.[^14]
 
 Trial Staff opposed it with the arguments it has used since. A rate available only to customers with one kind of
 equipment "unduly discriminates" against other load, "cost recovery remains a zero-sum game", a $20 fixed charge weakens the
 incentive to conserve, and a new rate class belongs in a Phase II case with a cost-of-service study behind
-it.[^11] The Commission's decision records that Staff and Xcel both objected to the pilot as premature.[^12]
+it.[^15] The Commission's decision records that Staff and Xcel both objected to the pilot as premature.[^16]
 
 The Commission agreed on timing and left the door open. Decision C24-0117, in February 2024, said: "We
 will deny the proposed Electric Heating Rate Pilot as premature but suggest that such a pilot could be warranted in
 the coming years", commended SWEEP "for its creative thinking", and suggested "a voluntary high-differential
-time-of-use rate" as one route.[^12] The statute passed three months later.
+time-of-use rate" as one route.[^16] The statute passed three months later.
 
 ## Black Hills, 2024 rate case: the advocates proposed a seasonal heat pump rate and the Commission deferred it to 2027
 
@@ -137,17 +161,17 @@ the statutory deadline.
 ### What Black Hills proposed
 
 Black Hills asked to replace its two-tier residential rate with one flat price per kWh and to make permanent an optional TOU
-rate, until then a pilot, with a peak price twice the off-peak price, the same in every season.[^13] The two-tier rate is an _inclining
+rate, until then a pilot, with a peak price twice the off-peak price, the same in every season.[^17] The two-tier rate is an _inclining
 block rate_: the price rises once monthly use passes 500 kWh. Western Resource Advocates and Sierra Club intervened
 in August 2024 and asked the Commission to make Black Hills file a heat pump rate in this case; the Commission let
-them in and declined to order the filing.[^14] On rebuttal, Black Hills's rate witness argued that the optional TOU
+them in and declined to order the filing.[^18] On rebuttal, Black Hills's rate witness argued that the optional TOU
 rate already satisfied the new statute, because a heat pump customer could pre-heat the home before the peak
-window.[^15]
+window.[^19]
 
 ### What the advocates proposed
 
 Melissa Whited of Synapse Energy Economics, testifying for Western Resource Advocates and Sierra Club, proposed two
-optional rates for customers whose primary heat is a heat pump.[^16]
+optional rates for customers whose primary heat is a heat pump.[^20]
 
 ##### Table 1: The rates at issue in Black Hills's 2024 case
 
@@ -157,23 +181,23 @@ optional rates for customers whose primary heat is a heat pump.[^16]
 | RS-HP, seasonal heat pump rate (Whited)                   | $9.16           | 28.38¢                                                             | 5.95¢        |
 | RS-HP-TOU, seasonal TOU heat pump rate (Whited)           | $9.16           | 39.00¢ on-peak (4 to 8 p.m. non-holiday weekdays), 26.21¢ off-peak | 5.95¢        |
 
-_Prices are base-rate energy charges per kWh, before riders. Sources: notes 13, 16 and 18._
+_Prices are base-rate energy charges per kWh, before riders. Sources: notes 17, 20 and 22._
 
 The method was an embedded-cost one. Whited took the residential class's demand and energy revenue requirement
 from Black Hills's own cost study and split it "similar to the Average and Excess Method": 40% was spread over
 every kWh in the year and 60% over summer kWh only, on the ground that Black Hills's system has peaked in summer
-for a decade.[^17] Whited designed the rates "to be revenue neutral with the standard residential rate", and the hearing
+for a decade.[^21] Whited designed the rates "to be revenue neutral with the standard residential rate", and the hearing
 established what that meant: if every residential customer took RS-HP, Black Hills would collect the residential
-class's whole demand and energy revenue requirement.[^17] Customers would qualify
+class's whole demand and energy revenue requirement.[^21] Customers would qualify
 by attesting that a heat pump is their primary heat, and a customer who left could not return for 12 months, to
-stop people from taking the rate only in winter.[^16]
+stop people from taking the rate only in winter.[^20]
 
 The bill evidence came from a ResStock load profile that Rewiring America developed for the Pueblo area. The
 modeled heat pump home with air conditioning used 13,084 kWh a year, against 7,862 kWh before the heat pump. Its
 annual base-rate bill was $2,047 on the flat rate, $2,103 on Black Hills's TOU rate, $1,525 on RS-HP and $1,549 on
-RS-HP-TOU.[^18] So Black Hills's TOU rate cost that home $56 more than the flat rate, and RS-HP saved it $522.
+RS-HP-TOU.[^22] So Black Hills's TOU rate cost that home $56 more than the flat rate, and RS-HP saved it $522.
 Whited described the saving as "approximately equivalent to the incremental annual operating cost for a heat pump
-relative to a gas furnace, for a customer in Pueblo", a gap that a 2022 SWEEP study put near $500 a year.[^19] The
+relative to a gas furnace, for a customer in Pueblo", a gap that a 2022 SWEEP study put near $500 a year.[^23] The
 workbook behind the rate derivation was filed as highly confidential; the bill workbook is public only as a
 4,661-page PDF print.
 
@@ -184,14 +208,14 @@ witness Erin O'Neill called RS-HP a "boutique rate" (her word for a rate open to
 arrived too late to test, did not come out of a full class cost-of-service study, and might not be revenue neutral.
 Her Table ETO-5 showed the modeled heat pump homes saving about $500 to $560 a year and the modeled homes
 without heat pumps also paying less, so either the rates collect too little from the class or they are not
-neutral for the customers who would take them.[^20] Her remedy was a seasonal rate for the whole class, so that the
+neutral for the customers who would take them.[^24] Her remedy was a seasonal rate for the whole class, so that the
 price reflects the season's cost for everyone. Under cross-examination she conceded more. She agreed that the
 advocates' rates comply with the statute and that Black Hills's TOU rate would not, that rates without a seasonal
 difference charge heat pump customers too much, and that "there should be a rate on Black Hills' system that is
-more beneficial to the heat pump customers."[^21]
+more beneficial to the heat pump customers."[^25]
 
 Energy Outreach Colorado, the low-income advocate, supported the heat pump rate as an optional complement to
-keeping the inclining block rate.[^22] We found no UCA position on heat pump rates in the decision or in the UCA's
+keeping the inclining block rate.[^26] We found no UCA position on heat pump rates in the decision or in the UCA's
 closing brief.
 
 ### What the Commission decided
@@ -200,57 +224,63 @@ Decision C25-0183, issued March 17, 2025, denied the advocates' rates and set th
 Commission "agree[d] with Staff" that a heat pump rate should be developed inside a full class cost-of-service
 study and shown to be revenue neutral. It found that Black Hills's TOU rate is "not sufficient to meet the heat
 pump rate requirement of SB 24-214". And it tied heat pump rates to what it called the "denominator problem":
-Black Hills has high costs and too few sales to spread them over, so load growth helps every customer.[^23]
+Black Hills has high costs and too few sales to spread them over, so load growth helps every customer.[^27]
 
 Paragraph 289 is the order that governs 2027: "we direct BHCOE to file a compliant rate proposal pursuant to SB
 24-214 by the statutory deadline of August 1, 2027. The Company should invite all interested stakeholders,
 including the parties in this Proceeding, to participate in a stakeholder process at least 60 days before filing
 a heat pump rate". The filing must include analysis showing that the rate "will reduce heat pump customer bills, if
 cost-justified, while being revenue neutral for the entire class", and testimony on whether the rate should be for
-heat pump customers only or for all residential customers. The Commission encouraged seasonal rates.[^23]
+heat pump customers only or for all residential customers. The Commission encouraged seasonal rates.[^27]
 
 Two other rulings matter for what came next. The Commission kept the inclining block rate, with one commissioner
 dissenting, so a heat pump customer in Pueblo still pays the higher second-tier price on nearly all added winter
-use.[^24] And ten days before the main decision it denied as moot a motion by the advocates to have Black Hills run
-an all-residential version of RS-HP-TOU through its updated cost study.[^25] Rehearing was sought by Black Hills,
-Staff and the UCA, not by the advocates.[^26] The rates that resulted, effective May 19, 2025, are an $8.77 customer charge with 12.159¢
+use.[^28] And ten days before the main decision it denied as moot a motion by the advocates to have Black Hills run
+an all-residential version of RS-HP-TOU through its updated cost study.[^29] Rehearing was sought by Black Hills,
+Staff and the UCA, not by the advocates.[^30] The rates that resulted, effective May 19, 2025, are an $8.77 customer charge with 12.159¢
 per kWh for the first 500 kWh and 15.807¢ above it, or an optional TOU rate at 24.266¢ on-peak and 12.133¢
-off-peak, with no seasonal difference in either.[^27]
+off-peak, with no seasonal difference in either.[^31]
 
 ## Black Hills, 2026 rate case: no heat pump rate from anyone, and a settlement is about to be filed
 
 Black Hills's current rate case (Proceeding 26AL-0232E, Advice Letter 912, filed June 12, 2026) contains no heat
 pump rate and no mention of the statute. We searched 71 case documents and 53 public comments for the statute, the
 bill number and "heat pump rate" and found neither a proposal nor a statement of how Black Hills plans to
-comply.[^28] Western Resource Advocates, Sierra Club and SWEEP are not parties.
+comply.[^32] Western Resource Advocates, Sierra Club and SWEEP are not parties.
 
 Black Hills's residential proposal repeats 2024. It asks again for a flat rate, now 15.884¢ per kWh in its rebuttal
 position, raises the customer charge from $8.77 to $12.00, and keeps the optional TOU rate at a 2-to-1 ratio in a
-5 to 8 p.m. weekday window, with no seasonal difference.[^29] Black Hills first asked for $26.7 million more a
+5 to 8 p.m. weekday window, with no seasonal difference.[^33] Black Hills first asked for $26.7 million more a
 year, about 13% of base rate revenue, and its rebuttal figure is about $25 million. At the original request the
 average residential bill would rise 14.7%, or 8.8% after a proposed refund of money already collected through
-two riders.[^29] The flat price is slightly above today's second-tier price of 15.807¢, so the proposal does not
+two riders.[^33] The flat price is slightly above today's second-tier price of 15.807¢, so the proposal does not
 lower what a heat pump customer pays for added winter use.
 
 Heat pumps appear only as an argument about the inclining block rate. Staff's O'Neill, who again supports ending
 the tiers, wrote that "inclining block rates penalize customers who invest in electric vehicles, heat pumps, induction
-stoves, and other forms of electrification that lead to higher overall electricity consumption."[^30] Energy
+stoves, and other forms of electrification that lead to higher overall electricity consumption."[^34] Energy
 Outreach Colorado wants to keep the tiers because a revenue-neutral flat rate of 12.92¢ would raise bills for 71%
 of premises; its witness answered Staff by pointing to Fort Collins and Longmont, municipal utilities that keep
 tiered rates and offer a separate rate for homes with electric heat, though he proposed nothing of the kind
-here.[^31] The UCA wants the tiers ended and TOU made the default.[^32] Pueblo County's intervention put the local
-mood plainly: "there is no 'beneficial electrification' in Pueblo. There is only detrimental electrification."[^33]
+here.[^35] The UCA wants the tiers ended and TOU made the default.[^36] Pueblo County's intervention put the local
+mood plainly: "there is no 'beneficial electrification' in Pueblo. There is only detrimental electrification."[^37]
 
 The case is close to a negotiated end. On December 18, 2026, the parties filed an unopposed motion saying that
 Staff, the UCA, Energy Outreach Colorado and a large mining customer "support the terms" of a comprehensive
 settlement, with Pueblo County and the City of Pueblo undecided. They asked to file it by December 31, 2026, to
-keep January 21 and 22, 2027 for a settlement hearing, and to waive closing briefs.[^34] No terms are public and the
+keep January 21 and 22, 2027 for a settlement hearing, and to waive closing briefs.[^38] No terms are public and the
 Commission had not ruled on the motion as of December 21. The tariff suspension ends March 20, 2027, so new rates
-should take effect about then.[^35]
+should take effect about then.[^39]
 
 For a group not already in the case, the formal door is closed and the comment door is open. Interventions were
-due August 7, 2026.[^36] The Commission takes written public comments "at any time this Proceeding is open" and
-holds a remote public comment hearing on January 19, 2027, from 5 to 7 p.m.[^35]
+due August 7, 2026.[^40] The Commission takes written public comments "at any time this Proceeding is open" and
+holds a remote public comment hearing on January 19, 2027, from 5 to 7 p.m.[^39]
+
+The public record so far gives the Commission no push toward a heat pump rate. At the in-person comment hearings
+in Cañon City and Pueblo on December 1 and 2, 2026, no speaker raised one. In Pueblo, where the transcript's index
+lists 28 speakers, one asked the Commission to "preserve our tiered rates" and another to "promote things like
+heat pumps" through on-bill financing.[^41] The first request works against heat pump customers, whose added
+winter use is billed in the higher tier.
 
 That leaves Black Hills's compliance with the statute unexplained. The statute asks for a proposal "within a
 general rate case request" by August 1, 2027, and paragraph 289 of the 2024 decision requires a stakeholder process
@@ -272,25 +302,25 @@ The pilot comes from a gas case, not a rate case. In 2025 Xcel settled its Mount
 customers. The settlement with Staff, the Colorado Energy Office, the Mountain
 Community Coalition, Sierra Club and SWEEP committed Xcel to ask for a residential electric heating rate pilot by
 July 1, 2026, designed to "avoid cross-subsidies from other customers", ahead of the full proposal due under the
-statute.[^37] The Commission approved the settlement in Decision C25-0840 and told Xcel to support the
-cross-subsidy showing with real advanced-meter data on heat pump customers' effect on system peaks.[^38] Xcel filed
-the pilot as Advice Letter 2029 on June 30, 2026, in Proceeding 26AL-0261E.[^39]
+statute.[^42] The Commission approved the settlement in Decision C25-0840 and told Xcel to support the
+cross-subsidy showing with real advanced-meter data on heat pump customers' effect on system peaks.[^43] Xcel filed
+the pilot as Advice Letter 2029 on June 30, 2026, in Proceeding 26AL-0261E.[^44]
 
 ### The baseline it modifies
 
 R-ESH is a variation on Schedule RE-TOU, the TOU rate that is the default for Xcel residential customers with an
 advanced meter. RE-TOU's current design was set in Proceeding 24AL-0377E (Decision C25-0415, June 2025) and took
 effect November 1, 2025: a $7.10 monthly service and facility charge, an on-peak window of 5 to 9 p.m. on
-non-holiday weekdays, and an on-peak price 2.7 times the off-peak price in both seasons.[^40] In that case Western
+non-holiday weekdays, and an on-peak price 2.7 times the off-peak price in both seasons.[^45] In that case Western
 Resource Advocates asked the Commission to keep a lower on-peak premium in winter (1.7 to 1, against 2.7 to 1 in
-summer) to support electric heating, and lost: the Commission set 2.7 to 1 year-round.[^40] Xcel's 2025
+summer) to support electric heating, and lost: the Commission set 2.7 to 1 year-round.[^45] Xcel's 2025
 rate case (25AL-0494E) was a Phase I case; it raised revenue through a flat per-kWh rider and changed no rate
-design.[^41]
+design.[^46]
 
 ### The design
 
 R-ESH changes two numbers and only in winter (October through May): the fixed charge rises from $7.10 to $20.00 a
-month, and the off-peak price falls from 6.792¢ to 4.090¢ per kWh.[^42]
+month, and the off-peak price falls from 6.792¢ to 4.090¢ per kWh.[^47]
 
 ##### Table 2: Xcel's pilot rate against its default time-of-use rate (base rates, before riders)
 
@@ -303,29 +333,29 @@ month, and the off-peak price falls from 6.792¢ to 4.090¢ per kWh.[^42]
 | Winter on-peak, per kWh                                 | 18.331¢ | 18.331¢     |
 | Winter off-peak, per kWh                                | 6.792¢  | 4.090¢      |
 
-_Source: note 42._
+_Source: note 47._
 
 The off-peak price was solved, not studied. Xcel picked the $20 charge by judgment, to "strike a balance between creating enough opportunity for savings and
 being sensitive to customer perceptions of a high S&F charge", and then found the off-peak
 price at which a customer with the residential class's average usage pays the same base-rate bill on either
 schedule. That average customer uses 478 off-peak kWh in a winter month; the 2.702¢ discount on those kWh is
-$12.91, which offsets the $12.90 increase in the fixed charge.[^43] On base rates, a customer saves on R-ESH only
+$12.91, which offsets the $12.90 increase in the fixed charge.[^48] On base rates, a customer saves on R-ESH only
 by using more than about 477 off-peak kWh a month in winter, and loses below that. Xcel's rate witness said so directly: "the
-load impacts from adding a heat pump were not an input into the design of the Pilot rate."[^44]
+load impacts from adding a heat pump were not an input into the design of the Pilot rate."[^49]
 
 The riders change the picture. Xcel's TOU schedules pay several riders as a percentage of base energy charges.
 Because R-ESH's base energy charges are lower, Xcel raised most of the percentages (the largest, the fuel rider,
-stays at 29%), which makes R-ESH's all-in on-peak and summer prices about 3.9% higher than RE-TOU's.[^45] With
+stays at 29%), which makes R-ESH's all-in on-peak and summer prices about 3.9% higher than RE-TOU's.[^50] With
 riders, the winter off-peak price is 7.229¢ against 11.550¢, and Xcel's workbook shows the class-average customer
 paying $2.58 a month less on the pilot than on RE-TOU, so the design is revenue neutral for that customer on base
-rates and not on the whole bill.[^45]
+rates and not on the whole bill.[^50]
 
 For the average heat pump customer the result is a saving of about a third of the added cost. Xcel's
 advanced-meter study found that adding a heat pump raised winter use by 315 kWh a month and raised the electric
 bill on RE-TOU by $396 a year. On the pilot that customer's winter bill is $18.22 a month lower and the summer bill
-$5.29 a month higher, for an annual average saving of $10.38 a month, about $125 a year.[^46] The summer increase
+$5.29 a month higher, for an annual average saving of $10.38 a month, about $125 a year.[^51] The summer increase
 comes from the higher rider percentages, and it contradicts a sentence in the same testimony that summer bills
-"would be the same as RE-TOU".[^46] All of these figures are from the June 2026 filing and predate the revenue
+"would be the same as RE-TOU".[^51] All of these figures are from the June 2026 filing and predate the revenue
 increase the Commission approved that August.
 
 ### Who can enroll, and for how long
@@ -333,28 +363,28 @@ increase the Commission approved that August.
 The pilot is opt-in and closed to most heat pump owners. A customer must have received an Xcel heat pump rebate
 between January 1, 2022 and May 31, 2026, have an advanced meter, and not be on net metering. Xcel estimates about
 17,000 customers qualify, aims to enroll about 1,000, and expects to close enrollment at about 3,000 so that
-non-participants can serve as a comparison group.[^47] The tariff does not require the heat pump to be the primary
+non-participants can serve as a comparison group.[^52] The tariff does not require the heat pump to be the primary
 heat source, so it is wider than the statute on that point and narrower on every other. The pilot has no end date:
 Xcel's testimony says participants stay "until the full electric space heating rate takes effect or as otherwise
 proposed by the Company in a future filing", and cannot re-enroll; the tariff lets them leave on 30 days'
-notice.[^47]
+notice.[^52]
 
 ### How Xcel justifies it
 
 Xcel reads "avoid cross-subsidies" as a rule about the average residential customer. The pilot "must be
 revenue-neutral" against the residential rates from the last Phase II case, measured for a customer with class
-average usage, so that no other customer pays more.[^48] It chose the higher fixed charge because, under that
-constraint, "the higher the S&F charge the higher the level of savings for customers with heat pumps".[^48] On gas
+average usage, so that no other customer pays more.[^53] It chose the higher fixed charge because, under that
+constraint, "the higher the S&F charge the higher the level of savings for customers with heat pumps".[^53] On gas
 savings its position is that "any costs that customers save on gas bills is technically not relevant to the design
-of the Pilot rate."[^49]
+of the Pilot rate."[^54]
 
 Xcel's own load study is weaker support than the cost argument for a heat pump discount usually assumes, and Xcel
 does not rely on it. The study covers about 3,600 of more than 20,000 rebate customers, compares use before and
-after installation without adjusting for weather, and finds on-peak demand up 1.5 kilowatts.[^50] Its two tables
+after installation without adjusting for weather, and finds on-peak demand up 1.5 kilowatts.[^55] Its two tables
 on load factor (average use divided by peak use, a measure of how evenly a customer uses the system) disagree
-about whether the winter figure rose or fell.[^50] Xcel nonetheless conceded the principle: heat pump customers'
+about whether the winter figure rose or fell.[^55] Xcel nonetheless conceded the principle: heat pump customers'
 load characteristics "would tend to be beneficial from a system cost perspective and, if valid, would merit a
-reduction in cost allocation", which it will examine for the permanent filing.[^44]
+reduction in cost allocation", which it will examine for the permanent filing.[^49]
 
 ### What the advocates said, and how it ended
 
@@ -370,17 +400,17 @@ the average residential customer."[^7] They also cautioned against drawing concl
 
 With no request to suspend, the docket shows no merits decision. Its status reads "Effective", and we infer the
 tariff took effect by operation of law on August 1, 2026. It follows that the Commission has made no finding that
-the design satisfies the statute.[^51]
+the design satisfies the statute.[^56]
 
 ### The evaluation
 
 The evaluation is thin on commitments and will probably not be finished before the permanent rate is due. Xcel
-plans to hire a third-party evaluator, not yet named, at an estimated $450,000 of a $600,000 pilot budget.[^52]
+plans to hire a third-party evaluator, not yet named, at an estimated $450,000 of a $600,000 pilot budget.[^57]
 Asked whether it commits to a method, Xcel answered "No"; the design depends on who enrolls. It lists no
 evaluation questions beyond "rate performance, customer experience, and cost impact", and says "the evaluation will
 be complete no earlier than summer of 2027", with partial results used for the statutory filing "to the extent
-possible".[^52] The Mountain Energy settlement requires Xcel's annual report each May 30 to cover pilot
-uptake and bill effects among customers on the Eastern Mountain Gas System, "to the extent available".[^37] We found no enrollment count and no report on the pilot in either docket as of December 21, 2026.
+possible".[^57] The Mountain Energy settlement requires Xcel's annual report each May 30 to cover pilot
+uptake and bill effects among customers on the Eastern Mountain Gas System, "to the extent available".[^42] We found no enrollment count and no report on the pilot in either docket as of December 21, 2026.
 
 Nobody outside Xcel has evaluated R-ESH with meter data or with ResStock, as far as we could find. The only
 analyses in the record are Xcel's own advanced-meter study, used for bill estimates and not for design, and the
@@ -416,7 +446,7 @@ few people.
 | Automatic enrollment                                                    | No                                                                                           | No                                                                                   | No                                                                | No                                                   |
 | Share of the added bill removed for the average heat pump home          | Not computed for an average home; more than the whole increase for SWEEP's two modeled homes | About $522 of the bill; close to the operating-cost gap with gas                     | Raises the bill $56 at the proposed prices                        | About $125 of $396                                   |
 
-_Sources: notes 10, 16 to 19, 27, 42 to 47. The assessments are ours._
+_Sources: notes 14, 20 to 23, 31, 47 to 52. The assessments are ours._
 
 **R-ESH is the furthest from our criteria.** Its discount is a fixed charge increase handed back through the
 off-peak price, so it helps a customer in proportion to winter use above the class average and hurts small users.
@@ -443,7 +473,7 @@ pilot was never tested against it.
 
 **The piece every side says is missing is the piece we build.** Staff wants the rate derived in a full
 cost-of-service study; the advocates want a study of heat pump customers' own costs; the Commission ordered
-analysis; Xcel says it will evaluate treating heat pump customers as "a separate customer class in the next CCOSS".[^44] Nobody
+analysis; Xcel says it will evaluate treating heat pump customers as "a separate customer class in the next CCOSS".[^49] Nobody
 has filed one for either utility. Our Bill Alignment Test work, which compares what each ResStock household pays
 with the marginal cost it causes hour by hour, answers the question these dockets keep deferring.
 
@@ -452,33 +482,33 @@ with the marginal cost it causes hour by hour, answers the question these docket
 Colorado's clean heat law drives heat pump adoption through gas utility budgets, and the bill analysis done there
 has not been carried into any electric rate docket. Senate Bill 21-264, in effect since June 2021, requires each
 large gas utility to file a clean heat plan that cuts greenhouse gas emissions 4% by 2025 and 22% by 2030 from 2015
-levels, within a cost cap of 2.5% of annual gas bills.[^53] It says nothing about electric rates. The Commission
-has since set a 41% target for 2035.[^54]
+levels, within a cost cap of 2.5% of annual gas bills.[^58] It says nothing about electric rates. The Commission
+has since set a 41% target for 2035.[^59]
 
 **Xcel.** The Commission approved Xcel's first plan in June 2024 after a litigated case (Proceeding 23A-0392EG,
 Decision C24-0397): $440.5 million through 2027, of which $252.1 million is for beneficial electrification,
-with electrification costs split evenly between gas and electric customers.[^55] The decision does not
+with electrification costs split evenly between gas and electric customers.[^60] The decision does not
 discuss electric rate design. Xcel's rebates go to all its gas customers "regardless of whether Public Service provides both
-fuels", which by our reading includes those in Pueblo, where Black Hills supplies the electricity.[^55] Demand has outrun the budget: in October 2026 the Commission let Xcel pull
-$20.5 million forward from 2027 because rebates were about to exhaust the 2026 electrification budget.[^56] Xcel's next plan is
+fuels", which by our reading includes those in Pueblo, where Black Hills supplies the electricity.[^60] Demand has outrun the budget: in October 2026 the Commission let Xcel pull
+$20.5 million forward from 2027 because rebates were about to exhaust the 2026 electrification budget.[^61] Xcel's next plan is
 pending in Proceeding 26A-0263EG, with intervenor testimony due January 27, 2027 and hearings April 6 to 16,
-2027.[^57]
+2027.[^62]
 
 **Black Hills.** The fight was in the gas affiliate's plan (Proceeding 23A-0633G), and it is not over. Black Hills
 Colorado Gas argued, citing a study it commissioned, that electrification "will more than double consumer annual
-energy costs", and offered almost no electrification.[^58] SWEEP alone opposed two settlements that Staff, the UCA and the Colorado Energy Office
-signed.[^59] Rewiring America's Wael Kanj testified for SWEEP with a ResStock study of Black Hills's gas territory:
+energy costs", and offered almost no electrification.[^63] SWEEP alone opposed two settlements that Staff, the UCA and the Colorado Energy Office
+signed.[^64] Rewiring America's Wael Kanj testified for SWEEP with a ResStock study of Black Hills's gas territory:
 at average flat rates of 12.1¢ per kWh and $1.06 per therm, a heat pump alone raises the average home's heating
-bill by $73 a year and 32% of homes save; with weatherization, 65% save and the average saving is $163.[^60]
+bill by $73 a year and 32% of homes save; with weatherization, 65% save and the average saving is $163.[^65]
 The Commission sided with SWEEP twice. In February 2025 it ordered territory-wide electrification rebates, and in
 September 2026 it rejected the second settlement and ordered $4 million of them, writing that the record shows
 "grid-efficiency benefits because Colorado is summer-peaking and BE primarily increases winter heating
-load".[^61] The docket listing showed rehearing applications pending in late October 2026; we did not read them.
-Black Hills Colorado Gas must file its next plan in the first quarter of 2027.[^61]
+load".[^66] The docket listing showed rehearing applications pending in late October 2026; we did not read them.
+Black Hills Colorado Gas must file its next plan in the first quarter of 2027.[^66]
 
 The two Black Hills utilities barely overlap, which limits what the gas fight means for the electric rate. They
 share only about 2,000 customers, in Rocky Ford. Most of the gas affiliate's customers buy electricity from
-cooperatives and municipal utilities that the heat pump rate statute does not cover.[^58] The customers who will
+cooperatives and municipal utilities that the heat pump rate statute does not cover.[^63] The customers who will
 actually face Black Hills's electric rates with a heat pump are mostly in Pueblo, heating today with Xcel gas and
 eligible for Xcel's clean heat rebates.
 
@@ -507,13 +537,13 @@ and the main forum for Xcel is a Phase II case that the Commission has already o
 | August 1, 2027         | Statutory deadline for both utilities' proposals                                       |                                                                                                                  |
 | By August 24, 2027     | Xcel Phase II rate case due                                                            | Cost allocation and rate design for all classes                                                                  |
 
-_Sources: notes 23, 34, 35, 37, 52, 57, 61 and 62._
+_Sources: notes 27, 38, 39, 42, 57, 62, 66 and 67._
 
 **Xcel.** The Commission's August 2026 decision in Xcel's Phase I case orders: "Public Service shall file a Phase II
 rate case within 12 months of this Decision's effective date, including a 4CP-AED class cost-of-service study for
-informational purposes."[^62] The decision took effect August 24, 2026, so the case is due by August 24, 2027,
+informational purposes."[^67] The decision took effect August 24, 2026, so the case is due by August 24, 2027,
 three weeks after the statutory date. The idea came from AARP; Xcel resisted it, and neither they nor the
-Commission's decision mentioned the heat pump rate.[^63] Nothing in any docket says the permanent heat pump rate will be filed in this
+Commission's decision mentioned the heat pump rate.[^68] Nothing in any docket says the permanent heat pump rate will be filed in this
 Phase II case, or that a Phase II case counts as a "general rate case request". We think it is likely (55 to 80%,
 moderate confidence) that Xcel files the Phase II case by August 1 with the heat pump rate inside it. It has to
 file both within weeks of each other, it has said it will study heat pump customers as a separate class in its
@@ -522,7 +552,7 @@ heat pump filing by August 1 that the Commission later consolidates. Either way 
 once the case is filed, and the months before filing are when Xcel settles its cost study and design.
 
 How long until a rate is approved? A litigated Phase II case took about nine months last time (filed May 15,
-2023, decided February 2024, rates effective May 1, 2024).[^63] On that pace a permanent Xcel heat pump rate would
+2023, decided February 2024, rates effective May 1, 2024).[^68] On that pace a permanent Xcel heat pump rate would
 take effect in mid-2028, and pilot participants would stay on R-ESH for a second winter.
 
 **Black Hills.** The current rate case will end without a heat pump rate unless the settlement adds one, and the
@@ -548,16 +578,20 @@ those are analyses, and none has been done in public.
 - **How Black Hills intends to comply.** No filing says. This is a question for the Colorado advocates and for
   Black Hills itself.
 - **Whether Xcel's permanent proposal goes in the Phase II case, and whether Xcel will propose a cost-based
-  discount or a variant of R-ESH.** Xcel's testimony promises a heat pump cost-to-serve analysis and keeps demand charges and other TOU periods on the table.[^44]
+  discount or a variant of R-ESH.** Xcel's testimony promises a heat pump cost-to-serve analysis and keeps demand charges and other TOU periods on the table.[^49]
 - **Pilot enrollment.** No count is public. The first required report, due May 30, 2027, covers only customers on the mountain gas system.
-- **The native workbooks.** The Commission's public site serves spreadsheet attachments only as PDF prints, and
-  Whited's rate-derivation workbook is confidential. Parties to the cases hold the originals.
+- **The native workbooks.** The Commission's site converts every spreadsheet attachment to a PDF print when it is
+  filed, and no public address returns the original. Whited's rate-derivation workbook is confidential. Parties to
+  the cases hold the originals.
+- **The December 5, 2024 hearing day in Black Hills's 2024 case,** on which Black Hills's rate witness was
+  examined. The docket lists that day's transcript only as highly confidential, with no public file. The other
+  hearing days are public; we searched them and found nothing on heat pump rates beyond the December 9 testimony
+  cited above.
 - **An unverified lead in Whited's bill workbook.** The print shows 480 summer on-peak hours, which is four hours
   on every summer day, weekends included, though the rate's peak is weekdays only. If weekends were counted, the
   finding that Black Hills's TOU rate costs a heat pump home $56 more is overstated, and the Commission's finding that such
   homes would pay more on that rate rests on it. We could not check formulas.
-- **The Colorado Energy Office heat pump study** ordered by the 2024 act, and the legislative hearings on the heat
-  pump rate section. Not obtained.
+- **The legislative hearings on the heat pump rate section.** Not obtained.
 - **Whether marginal-cost evidence would carry weight.** Every Colorado proposal so far rests on embedded costs.
 
 **What to watch**
@@ -614,6 +648,7 @@ memo on that once the conversation with Rewiring America and the Black Hills set
 - Colorado General Assembly, [_Senate Bill 24-214: House Committee of Reference Amendment L.018, Committee on State, Civic, Military, & Veterans Affairs_](https://pub.switch.box/coloradogeneralassembly_SenateBill24214_2024) (2024-05-04) [@coloradogeneralassembly_SenateBill24214_2024]. The amendment that moved the section into Senate Bill 24-214. Read in full.
 - Colorado General Assembly, [_Senate Bill 24-214: Implement State Climate Goals (Signed Act)_](https://pub.switch.box/coloradogeneralassembly_SenateBill24214_2024a) (2024-05-17) [@coloradogeneralassembly_SenateBill24214_2024a]. The enacted text of C.R.S. 40-3.2-110 and the rest of the act. Read in full.
 - Colorado Legislative Council Staff, [_Senate Bill 24-214: Final Fiscal Note, Implement State Climate Goals_](https://pub.switch.box/coloradolegislativecouncilstaff_SenateBill24214_2024) (2024-08-13) [@coloradolegislativecouncilstaff_SenateBill24214_2024]. The effective date and the fiscal note's description of the section. Read in full.
+- Colorado Energy Office, [_Accelerated Adoption of Heat Pump Technology: Analysis of a Potential Point-of-Sale Standard for Residential Air Conditioners in Colorado_](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025) (2025-06-01) [@coloradoenergyoffice_AcceleratedAdoptionHeat_2025]. The study the 2024 act ordered: what a heat pump saves by heating fuel, the price ratio at which it pays, and the recommendation to examine heat pump rates. Read in part: cover, contents and executive summary, PDF pp. 1-13; price tables, PDF pp. 22-24; household economics, PDF pp. 34-37; price ratio and rate structures, PDF pp. 46-51; PDF p. 99; conclusion, PDF pp. 105-106.
 
 **Commission decisions**
 
@@ -664,6 +699,7 @@ memo on that once the conversation with Rewiring America and the Black Hills set
 - Justin Brant for AARP, [_Docket 25AL-0494E: Hearing Exhibit 1300, Answer Testimony of Justin Brant_](https://pub.switch.box/brant_Docket25AL0494EHearing_2026) (2026-04-28) [@brant_Docket25AL0494EHearing_2026]. The origin of the Phase II filing requirement. Read in full.
 - Colorado Communities for Climate Action et al., [_Docket 26AL-0261E: Protest of Colorado Communities for Climate Action, Boulder County, City and County of Denver, Town of Breckenridge, Sierra Club, Southwest Energy Efficiency Project, and Western Resource Advocates_](https://pub.switch.box/cc4ca_Docket26AL0261EProtest_2026) (2026-07-16) [@cc4ca_Docket26AL0261EProtest_2026]. The conservation groups' and local governments' legal argument on the pilot. Read in full.
 - Pueblo County, [_Docket 26AL-0232E: Motion to Intervene of Pueblo County Board of County Commissioners, Entry of Appearance, Request for En Banc Hearing and at Least One Public Comment Hearing in Pueblo_](https://pub.switch.box/pueblocounty_Docket26AL0232EMotion_2026) (2026-08-07) [@pueblocounty_Docket26AL0232EMotion_2026]. Pueblo County's view of electrification. Read in full.
+- Colorado Public Utilities Commission, [_Docket 26AL-0232E: Reporter's Transcript of the December 2, 2026 Public Comment Hearing_](https://pub.switch.box/copuc_Docket26AL0232EReporters_2026) (2026-12-02) [@copuc_Docket26AL0232EReporters_2026]. What Black Hills customers asked of the Commission in Pueblo. Read in part: cover, index and opening, PDF pp. 1-5; PDF pp. 67-70 and 82-84; the rest searched by keyword.
 - Scott E. England for Colorado Office of the Utility Consumer Advocate, [_Docket 26AL-0232E: Hearing Exhibit 301, Answer Testimony of Dr. Scott E. England_](https://pub.switch.box/england_Docket26AL0232EHearing_2026) (2026-10-27) [@england_Docket26AL0232EHearing_2026]. The UCA's residential rate design position. Read in part: cover, contents, attachment list, introduction and summary of recommendations (PDF pp. 1-9); the 2024 case's rate design rulings and the bill impact of the request (PDF pp. 18-20); Phase II issues (class cost of service, rate design, inclining block rate) and conclusions (PDF pp. 48-59).
 - Eric Nussbaumer for Energy Outreach Colorado, [_Docket 26AL-0232E: Hearing Exhibit 701, Answer Testimony of Dr. Eric Nussbaumer_](https://pub.switch.box/nussbaumer_Docket26AL0232EHearing_2026) (2026-10-27) [@nussbaumer_Docket26AL0232EHearing_2026]. Energy Outreach Colorado's bill analysis of a flat rate. Read in part: cover, contents, lists of attachments, figures and tables, introduction and summary of findings (PDF pp. 1-11); Section VI, residential rate design and bill impacts (PDF pp. 48-59); conclusion and attestation (PDF pp. 90-92).
 - Erin T. O'Neill for Colorado Public Utilities Commission Trial Staff, [_Docket 26AL-0232E: Hearing Exhibit 400, Answer Testimony of Staff Witness Erin T. O'Neill_](https://pub.switch.box/oneill_Docket26AL0232EHearing_2026) (2026-10-27) [@oneill_Docket26AL0232EHearing_2026]. Trial Staff's argument that inclining block rates penalize electrification. Read in full.
@@ -698,14 +734,14 @@ Claude drafted this memo on December 21, 2026 for Juan-Pablo Velez, from the doc
 - **What was searched.** The Colorado PUC's E-Filings system for Proceedings 23AL-0243E, 24AL-0377E, 24AL-0275E,
   25A-0044EG, 25AL-0494E, 26AL-0232E, 26AL-0261E, 23A-0392EG, 23A-0633G, 25R-0309G and 26A-0263EG; the Colorado
   General Assembly's bill files for Senate Bills 24-214 and 21-264 and House Bill 24-1352; and the 2026 Colorado
-  Revised Statutes. About 135 documents were downloaded and 70 added to the source library. The Sources list says
+  Revised Statutes. About 146 documents were downloaded and 72 added to the source library. The Sources list says
   how much of each cited document was read.
 - **How it was read.** Six research agents read the documents by docket and returned notes with quotations and
   page references; the drafting agent wrote from those notes and from its own reading of the statute, the R-ESH
   filing and the Commission's rulings on heat pump rates. After the draft, four further agents, given only the memo and the library extracts, reread every footnoted
   sentence against its source and reported each difference; the draft was corrected from their reports. Every
   pinpoint was then taken from the extract with the library's citation tool and linked to a highlight of the
-  passage. Of the 161 linked pinpoints, 129 open on a highlighted passage and 32 open on the page only: tables, figures and tariff sheets, where the highlighter could not match the text. Notes 2, 28 and 51 describe material that is not in the library and carry no link.
+  passage. Of the 177 linked pinpoints, 144 open on a highlighted passage and 33 open on the page only: tables, figures and tariff sheets, where the highlighter could not match the text. Notes 2, 32 and 56 describe material that is not in the library and carry no link.
 - **Corrections to the request.** The request referred to the statute as "43.2-110" (it is § 40-3.2-110), to
   Xcel's schedule as "RESH" (it is R-ESH), to a heat pump rate filed in Black Hills's 2026 case (there is none),
   to Xcel's 2025 rate case as the source of the time-of-use baseline and as having concluded in August (the
@@ -715,9 +751,15 @@ Claude drafted this memo on December 21, 2026 for Juan-Pablo Velez, from the doc
 - **Sections added.** "Before the law" (the 2023 SWEEP proposal) was added because the Commission's 2024 ruling on
   it is the precedent every later party cites. The request's questions on each case's appraisal were gathered into
   one comparison section so the designs can be read side by side.
+- **Added after the first draft.** The Colorado Energy Office study and the transcripts of every public hearing
+  day in Black Hills's 2024 case and of the two December 2026 public comment hearings were obtained on December
+  21, 2026, after the first draft. The study was read in part (executive summary, price tables, household
+  economics, the discussion of rates and the conclusion). The transcripts were searched by keyword for heat
+  pumps, the statute, time-of-use and tiered rates, electric heating and the rate design witnesses, and the
+  matching pages were read; only the December 2, 2026 transcript is cited and in the library.
 - **Not reached.** Native spreadsheets (the public site serves PDF prints only); Whited's confidential rate
-  workbook; the December 5 and 10, 2024 hearing transcripts; the two December 2026 public comment hearing
-  transcripts in Black Hills's case; the Colorado Energy Office heat pump study; legislative hearing audio; the
+  workbook; the December 5, 2024 evidentiary hearing transcript, which is listed only as highly confidential;
+  legislative hearing audio; the
   rehearing applications in the Black Hills gas case; Atmos Energy's clean heat plan. The fate of House Bill
   24-1352 comes from a web summary of the legislature's bill page.
 - **Where a reviewer should look.** The inference that R-ESH took effect by operation of law; the reading that the
@@ -747,110 +789,120 @@ Claude drafted this memo on December 21, 2026 for Juan-Pablo Velez, from the doc
 
 [^9]: SB 24-214 (signed act), § 13 at [19](https://pub.switch.box/coloradogeneralassembly_SenateBill24214_2024a#p19/a2839350)–21 and § 22 at [32](https://pub.switch.box/coloradogeneralassembly_SenateBill24214_2024a#p32/a2839351) [@coloradogeneralassembly_SenateBill24214_2024a]; Final Fiscal Note at [1](https://pub.switch.box/coloradolegislativecouncilstaff_SenateBill24214_2024#p1/a2839352) [@coloradolegislativecouncilstaff_SenateBill24214_2024].
 
-[^10]: Southwest Energy Efficiency Project, _Answer Testimony of Justin Brant_, Hearing Exhibit 1200, Rev. 1, Docket 23AL-0243E, at [23:1–3](https://pub.switch.box/brant_Docket23AL0243EHearing_2023#p23/a2839468), [24:9–13](https://pub.switch.box/brant_Docket23AL0243EHearing_2023#p24/a2839353), [25:13–22](https://pub.switch.box/brant_Docket23AL0243EHearing_2023#p25/a2839354) and Table JB-3 at [26](https://pub.switch.box/brant_Docket23AL0243EHearing_2023#p26) (dated Oct. 20, 2023; Rev. 1 filed Nov. 8, 2023) [@brant_Docket23AL0243EHearing_2023]. His Table JB-2 works out to increases of $528 and $558. The $6.29 charge, which includes the affordability program charge, is from Decision C24-0117, ¶ 68 at [24](https://pub.switch.box/copuc_Docket23AL0243EDecision_2024#p24/a2839355) [@copuc_Docket23AL0243EDecision_2024].
+[^10]: Colorado Energy Office, _Accelerated Adoption of Heat Pump Technology_ at [3](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025#p4/a2839474) (June 1, 2025) [@coloradoenergyoffice_AcceleratedAdoptionHeat_2025]; the rates were "gathered between December 2024 and January 2025", Table 6 at [22](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025#p23/a2839482). Page numbers are the document's printed ones, which run one behind the PDF's.
 
-[^11]: Colorado Public Utilities Commission Trial Staff, _Cross-Answer Testimony of Adam Fuller_, Hearing Exhibit 502, Docket 23AL-0243E, at [8:15–18](https://pub.switch.box/fuller_Docket23AL0243EHearing_2023#p8/a2839356), [9:10–12](https://pub.switch.box/fuller_Docket23AL0243EHearing_2023#p9/a2839357), [10:17–20](https://pub.switch.box/fuller_Docket23AL0243EHearing_2023#p10/a2839358) and [13:17–19](https://pub.switch.box/fuller_Docket23AL0243EHearing_2023#p13/a2839359) (Nov. 17, 2023) [@fuller_Docket23AL0243EHearing_2023].
+[^11]: Energy Office study at [33](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025#p34/a2839476) (82% of households), [6](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025#p7/a2839475) (the $85 cost and the $1,000 and $1,300 savings) and Table 1 at [7](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025#p8/a2839485) (gas use) [@coloradoenergyoffice_AcceleratedAdoptionHeat_2025].
 
-[^12]: Colorado Public Utilities Commission, _Decision C24-0117_, Docket 23AL-0243E, ¶¶ 114–117 at [40](https://pub.switch.box/copuc_Docket23AL0243EDecision_2024#p40/a2839360)–[41](https://pub.switch.box/copuc_Docket23AL0243EDecision_2024#p41/a2839361) (Feb. 23, 2024) [@copuc_Docket23AL0243EDecision_2024].
+[^12]: Energy Office study at [45](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025#p46/a2839477) (the thresholds) and [45](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025#p46/a2839478) (Xcel); Table 14 at [47](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025#p48/a2839486) (Pueblo area); n.15 at [23](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025#p24/a2839479) (Black Hills's increase) [@coloradoenergyoffice_AcceleratedAdoptionHeat_2025].
 
-[^13]: Black Hills Colorado Electric, _Direct Testimony of Douglas N. Hyatt_, Hearing Exhibit 110, Docket 24AL-0275E, at [25:7–16](https://pub.switch.box/hyatt_Docket24AL0275EHearing_2024#p25/a2839362), [27:8–10](https://pub.switch.box/hyatt_Docket24AL0275EHearing_2024#p27/a2839363) and [29:18–20](https://pub.switch.box/hyatt_Docket24AL0275EHearing_2024#p29/a2839364), and Figure DNH-8 at [42](https://pub.switch.box/hyatt_Docket24AL0275EHearing_2024#p42) (June 14, 2024) [@hyatt_Docket24AL0275EHearing_2024].
+[^13]: Energy Office study at [12](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025#p13/a2839480) and [50](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025#p51/a2839481); the stakeholder views are at [8](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025#p9/a2839483) and [98](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025#p99/a2839484) [@coloradoenergyoffice_AcceleratedAdoptionHeat_2025].
 
-[^14]: Colorado Public Utilities Commission, _Decision C24-0581-I_ (printed as C24-0580-I and corrected by errata on Aug. 20, 2024), Docket 24AL-0275E, ¶¶ 31–32 at [10](https://pub.switch.box/copuc_Docket24AL0275EDecision_2024#p10/a2839365)–[11](https://pub.switch.box/copuc_Docket24AL0275EDecision_2024#p11/a2839366) (Aug. 13, 2024) [@copuc_Docket24AL0275EDecision_2024].
+[^14]: Southwest Energy Efficiency Project, _Answer Testimony of Justin Brant_, Hearing Exhibit 1200, Rev. 1, Docket 23AL-0243E, at [23:1–3](https://pub.switch.box/brant_Docket23AL0243EHearing_2023#p23/a2839468), [24:9–13](https://pub.switch.box/brant_Docket23AL0243EHearing_2023#p24/a2839353), [25:13–22](https://pub.switch.box/brant_Docket23AL0243EHearing_2023#p25/a2839354) and Table JB-3 at [26](https://pub.switch.box/brant_Docket23AL0243EHearing_2023#p26) (dated Oct. 20, 2023; Rev. 1 filed Nov. 8, 2023) [@brant_Docket23AL0243EHearing_2023]. His Table JB-2 works out to increases of $528 and $558. The $6.29 charge, which includes the affordability program charge, is from Decision C24-0117, ¶ 68 at [24](https://pub.switch.box/copuc_Docket23AL0243EDecision_2024#p24/a2839355) [@copuc_Docket23AL0243EDecision_2024].
 
-[^15]: Black Hills Colorado Electric, _Rebuttal Testimony of Douglas N. Hyatt_, Hearing Exhibit 123, Docket 24AL-0275E, at [24:15–25:2](https://pub.switch.box/hyatt_Docket24AL0275EHearing_2024a#p24/a2839367) (Nov. 8, 2024) [@hyatt_Docket24AL0275EHearing_2024a].
+[^15]: Colorado Public Utilities Commission Trial Staff, _Cross-Answer Testimony of Adam Fuller_, Hearing Exhibit 502, Docket 23AL-0243E, at [8:15–18](https://pub.switch.box/fuller_Docket23AL0243EHearing_2023#p8/a2839356), [9:10–12](https://pub.switch.box/fuller_Docket23AL0243EHearing_2023#p9/a2839357), [10:17–20](https://pub.switch.box/fuller_Docket23AL0243EHearing_2023#p10/a2839358) and [13:17–19](https://pub.switch.box/fuller_Docket23AL0243EHearing_2023#p13/a2839359) (Nov. 17, 2023) [@fuller_Docket23AL0243EHearing_2023].
 
-[^16]: Western Resource Advocates and Sierra Club, _Answer Testimony of Melissa Whited_, Hearing Exhibit 1101, Docket 24AL-0275E, at [11:13–17](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p11/a2839369) and [14:3–17](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p14/a2839370), and Table MW-1 at [12](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p12) (Oct. 11, 2024) [@whited_Docket24AL0275EHearing_2024]. The testimony states no customer charge for her rates; the $9.16 is from her bill workpaper, Hearing Exhibit 1110, which we read and did not add to the library.
+[^16]: Colorado Public Utilities Commission, _Decision C24-0117_, Docket 23AL-0243E, ¶¶ 114–117 at [40](https://pub.switch.box/copuc_Docket23AL0243EDecision_2024#p40/a2839360)–[41](https://pub.switch.box/copuc_Docket23AL0243EDecision_2024#p41/a2839361) (Feb. 23, 2024) [@copuc_Docket23AL0243EDecision_2024].
 
-[^17]: Whited Answer at [11:13–15](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p11/a2839371), [15:6–8](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p15/a2839372) and [16:3–14](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p16/a2839373) [@whited_Docket24AL0275EHearing_2024]; _Reporter's Transcript of Commission Hearing_, Docket 24AL-0275E, at [166:1–10](https://pub.switch.box/copuc_Docket24AL0275EReporters_2024#p147/a2839374) (Dec. 9, 2024) [@copuc_Docket24AL0275EReporters_2024].
+[^17]: Black Hills Colorado Electric, _Direct Testimony of Douglas N. Hyatt_, Hearing Exhibit 110, Docket 24AL-0275E, at [25:7–16](https://pub.switch.box/hyatt_Docket24AL0275EHearing_2024#p25/a2839362), [27:8–10](https://pub.switch.box/hyatt_Docket24AL0275EHearing_2024#p27/a2839363) and [29:18–20](https://pub.switch.box/hyatt_Docket24AL0275EHearing_2024#p29/a2839364), and Figure DNH-8 at [42](https://pub.switch.box/hyatt_Docket24AL0275EHearing_2024#p42) (June 14, 2024) [@hyatt_Docket24AL0275EHearing_2024].
 
-[^18]: Whited Answer, Table MW-2 at [17](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p17), and at [18:2–6](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p18/a2839375) [@whited_Docket24AL0275EHearing_2024]. The kWh figures are our sums of the four rows on the first page of her bill workpaper, Hearing Exhibit 1110.
+[^18]: Colorado Public Utilities Commission, _Decision C24-0581-I_ (printed as C24-0580-I and corrected by errata on Aug. 20, 2024), Docket 24AL-0275E, ¶¶ 31–32 at [10](https://pub.switch.box/copuc_Docket24AL0275EDecision_2024#p10/a2839365)–[11](https://pub.switch.box/copuc_Docket24AL0275EDecision_2024#p11/a2839366) (Aug. 13, 2024) [@copuc_Docket24AL0275EDecision_2024].
 
-[^19]: Whited Answer at [17:12–14](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p17/a2839376) [@whited_Docket24AL0275EHearing_2024]; Western Resource Advocates and Sierra Club, _Answer Testimony of Clare Valentine_, Hearing Exhibit 1100, Docket 24AL-0275E, at [10:6–15](https://pub.switch.box/valentine_Docket24AL0275EHearing_2024#p10/a2839377) (Oct. 11, 2024) [@valentine_Docket24AL0275EHearing_2024].
+[^19]: Black Hills Colorado Electric, _Rebuttal Testimony of Douglas N. Hyatt_, Hearing Exhibit 123, Docket 24AL-0275E, at [24:15–25:2](https://pub.switch.box/hyatt_Docket24AL0275EHearing_2024a#p24/a2839367) (Nov. 8, 2024) [@hyatt_Docket24AL0275EHearing_2024a].
 
-[^20]: Colorado Public Utilities Commission Trial Staff, _Cross-Answer Testimony of Erin T. O'Neill_, Hearing Exhibit 509, Docket 24AL-0275E, at [8:17–19](https://pub.switch.box/oneill_Docket24AL0275EHearing_2024#p8/a2839378), [10:11–13](https://pub.switch.box/oneill_Docket24AL0275EHearing_2024#p10/a2839380), [12:6–11](https://pub.switch.box/oneill_Docket24AL0275EHearing_2024#p12/a2839381) (with Table ETO-5), [14:2–8](https://pub.switch.box/oneill_Docket24AL0275EHearing_2024#p14/a2839382) and [15:1–3](https://pub.switch.box/oneill_Docket24AL0275EHearing_2024#p15/a2839383) (Nov. 8, 2024) [@oneill_Docket24AL0275EHearing_2024].
+[^20]: Western Resource Advocates and Sierra Club, _Answer Testimony of Melissa Whited_, Hearing Exhibit 1101, Docket 24AL-0275E, at [11:13–17](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p11/a2839369) and [14:3–17](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p14/a2839370), and Table MW-1 at [12](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p12) (Oct. 11, 2024) [@whited_Docket24AL0275EHearing_2024]. The testimony states no customer charge for her rates; the $9.16 is from her bill workpaper, Hearing Exhibit 1110, which we read and did not add to the library.
 
-[^21]: Reporter's Transcript at [142:3–6](https://pub.switch.box/copuc_Docket24AL0275EReporters_2024#p123/a2839384), [144:24–145:16](https://pub.switch.box/copuc_Docket24AL0275EReporters_2024#p125/a2839385), [159:1–16](https://pub.switch.box/copuc_Docket24AL0275EReporters_2024#p140/a2839387) and [177:4–7](https://pub.switch.box/copuc_Docket24AL0275EReporters_2024#p158/a2839388) [@copuc_Docket24AL0275EReporters_2024]. These are the transcript's printed page numbers, which run 19 ahead of the PDF's.
+[^21]: Whited Answer at [11:13–15](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p11/a2839371), [15:6–8](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p15/a2839372) and [16:3–14](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p16/a2839373) [@whited_Docket24AL0275EHearing_2024]; _Reporter's Transcript of Commission Hearing_, Docket 24AL-0275E, at [166:1–10](https://pub.switch.box/copuc_Docket24AL0275EReporters_2024#p147/a2839374) (Dec. 9, 2024) [@copuc_Docket24AL0275EReporters_2024].
 
-[^22]: Energy Outreach Colorado, _Cross-Answer Testimony of Andrew Bennett_, Hearing Exhibit 602, Docket 24AL-0275E, at [10:3–12](https://pub.switch.box/bennett_Docket24AL0275EHearing_2024#p10/a2839389) (Nov. 8, 2024) [@bennett_Docket24AL0275EHearing_2024].
+[^22]: Whited Answer, Table MW-2 at [17](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p17), and at [18:2–6](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p18/a2839375) [@whited_Docket24AL0275EHearing_2024]. The kWh figures are our sums of the four rows on the first page of her bill workpaper, Hearing Exhibit 1110.
 
-[^23]: Colorado Public Utilities Commission, _Decision C25-0183_, Docket 24AL-0275E, ¶¶ 287–289 at [92](https://pub.switch.box/copuc_Docket24AL0275EDecision_2025a#p92/a2839390)–[93](https://pub.switch.box/copuc_Docket24AL0275EDecision_2025a#p93/a2839391) (Mar. 17, 2025) [@copuc_Docket24AL0275EDecision_2025a].
+[^23]: Whited Answer at [17:12–14](https://pub.switch.box/whited_Docket24AL0275EHearing_2024#p17/a2839376) [@whited_Docket24AL0275EHearing_2024]; Western Resource Advocates and Sierra Club, _Answer Testimony of Clare Valentine_, Hearing Exhibit 1100, Docket 24AL-0275E, at [10:6–15](https://pub.switch.box/valentine_Docket24AL0275EHearing_2024#p10/a2839377) (Oct. 11, 2024) [@valentine_Docket24AL0275EHearing_2024].
 
-[^24]: Decision C25-0183, ¶ 258 at [84](https://pub.switch.box/copuc_Docket24AL0275EDecision_2025a#p84/a2839392), and the dissent of Commissioner Gilman at [111](https://pub.switch.box/copuc_Docket24AL0275EDecision_2025a#p111)–113 [@copuc_Docket24AL0275EDecision_2025a]. That the second-tier price falls on most added winter use is our inference.
+[^24]: Colorado Public Utilities Commission Trial Staff, _Cross-Answer Testimony of Erin T. O'Neill_, Hearing Exhibit 509, Docket 24AL-0275E, at [8:17–19](https://pub.switch.box/oneill_Docket24AL0275EHearing_2024#p8/a2839378), [10:11–13](https://pub.switch.box/oneill_Docket24AL0275EHearing_2024#p10/a2839380), [12:6–11](https://pub.switch.box/oneill_Docket24AL0275EHearing_2024#p12/a2839381) (with Table ETO-5), [14:2–8](https://pub.switch.box/oneill_Docket24AL0275EHearing_2024#p14/a2839382) and [15:1–3](https://pub.switch.box/oneill_Docket24AL0275EHearing_2024#p15/a2839383) (Nov. 8, 2024) [@oneill_Docket24AL0275EHearing_2024].
 
-[^25]: Colorado Public Utilities Commission, _Decision C25-0166_, Docket 24AL-0275E, ¶¶ 18 and 20 at [4](https://pub.switch.box/copuc_Docket24AL0275EDecision_2025#p4/a2839393)–[5](https://pub.switch.box/copuc_Docket24AL0275EDecision_2025#p5/a2839394) (Mar. 7, 2025) [@copuc_Docket24AL0275EDecision_2025].
+[^25]: Reporter's Transcript at [142:3–6](https://pub.switch.box/copuc_Docket24AL0275EReporters_2024#p123/a2839384), [144:24–145:16](https://pub.switch.box/copuc_Docket24AL0275EReporters_2024#p125/a2839385), [159:1–16](https://pub.switch.box/copuc_Docket24AL0275EReporters_2024#p140/a2839387) and [177:4–7](https://pub.switch.box/copuc_Docket24AL0275EReporters_2024#p158/a2839388) [@copuc_Docket24AL0275EReporters_2024]. These are the transcript's printed page numbers, which run 19 ahead of the PDF's.
 
-[^26]: Colorado Public Utilities Commission, _Decision C25-0351_, Docket 24AL-0275E, ¶ 1 at [3](https://pub.switch.box/copuc_Docket24AL0275EDecision_2025b#p3) (May 6, 2025) [@copuc_Docket24AL0275EDecision_2025b].
+[^26]: Energy Outreach Colorado, _Cross-Answer Testimony of Andrew Bennett_, Hearing Exhibit 602, Docket 24AL-0275E, at [10:3–12](https://pub.switch.box/bennett_Docket24AL0275EHearing_2024#p10/a2839389) (Nov. 8, 2024) [@bennett_Docket24AL0275EHearing_2024].
 
-[^27]: Black Hills Colorado Electric, _Colorado P.U.C. No. 11 compliance tariff sheets, Advice Letter No. 889_, Docket 24AL-0275E, Sheets [6](https://pub.switch.box/bhcoe_Docket24AL0275ECompliance_2025#p1/a2839395) and [9A](https://pub.switch.box/bhcoe_Docket24AL0275ECompliance_2025#p3) (issued May 14, 2025; effective May 19, 2025) [@bhcoe_Docket24AL0275ECompliance_2025].
+[^27]: Colorado Public Utilities Commission, _Decision C25-0183_, Docket 24AL-0275E, ¶¶ 287–289 at [92](https://pub.switch.box/copuc_Docket24AL0275EDecision_2025a#p92/a2839390)–[93](https://pub.switch.box/copuc_Docket24AL0275EDecision_2025a#p93/a2839391) (Mar. 17, 2025) [@copuc_Docket24AL0275EDecision_2025a].
 
-[^28]: The search covered the text of 71 filings downloaded from the docket and the 53 public comments filed between June 18 and December 9, 2026. Four comments had no searchable text.
+[^28]: Decision C25-0183, ¶ 258 at [84](https://pub.switch.box/copuc_Docket24AL0275EDecision_2025a#p84/a2839392), and the dissent of Commissioner Gilman at [111](https://pub.switch.box/copuc_Docket24AL0275EDecision_2025a#p111)–113 [@copuc_Docket24AL0275EDecision_2025a]. That the second-tier price falls on most added winter use is our inference.
 
-[^29]: Black Hills Colorado Electric, _Rebuttal Testimony of Douglas N. Hyatt_, Hearing Exhibit 122, Docket 26AL-0232E, at [19:16–17](https://pub.switch.box/hyatt_Docket26AL0232EHearing_2026a#p19/a2839396) and Figures DNH-3R and DNH-4R at [27](https://pub.switch.box/hyatt_Docket26AL0232EHearing_2026a#p27)–[28](https://pub.switch.box/hyatt_Docket26AL0232EHearing_2026a#p28) (Dec. 4, 2026) [@hyatt_Docket26AL0232EHearing_2026a]; Black Hills Colorado Electric, _Advice Letter No. 912_, Docket 26AL-0232E, at [4](https://pub.switch.box/bhcoe_Docket26AL0232EHearing_2026#p4/a2839397)–[6](https://pub.switch.box/bhcoe_Docket26AL0232EHearing_2026#p6/a2839398) (June 12, 2026) [@bhcoe_Docket26AL0232EHearing_2026]. The 13% is our arithmetic: $26,663,479 over base rate revenue of $208,313,248. The TOU window is in Colorado Public Utilities Commission Trial Staff, _Answer Testimony of Erin T. O'Neill_, Hearing Exhibit 400, Docket 26AL-0232E, at [26:6–7](https://pub.switch.box/oneill_Docket26AL0232EHearing_2026#p26/a2839399) (Oct. 27, 2026) [@oneill_Docket26AL0232EHearing_2026]. The second-tier price is in note 27.
+[^29]: Colorado Public Utilities Commission, _Decision C25-0166_, Docket 24AL-0275E, ¶¶ 18 and 20 at [4](https://pub.switch.box/copuc_Docket24AL0275EDecision_2025#p4/a2839393)–[5](https://pub.switch.box/copuc_Docket24AL0275EDecision_2025#p5/a2839394) (Mar. 7, 2025) [@copuc_Docket24AL0275EDecision_2025].
 
-[^30]: O'Neill Answer (2026) at [24:3–14](https://pub.switch.box/oneill_Docket26AL0232EHearing_2026#p24/a2839400) [@oneill_Docket26AL0232EHearing_2026].
+[^30]: Colorado Public Utilities Commission, _Decision C25-0351_, Docket 24AL-0275E, ¶ 1 at [3](https://pub.switch.box/copuc_Docket24AL0275EDecision_2025b#p3) (May 6, 2025) [@copuc_Docket24AL0275EDecision_2025b].
 
-[^31]: Energy Outreach Colorado, _Answer Testimony of Eric Nussbaumer_, Hearing Exhibit 701, Docket 26AL-0232E, at [9:15–16](https://pub.switch.box/nussbaumer_Docket26AL0232EHearing_2026#p9/a2839401) (Oct. 27, 2026) [@nussbaumer_Docket26AL0232EHearing_2026]; Energy Outreach Colorado, _Cross-Answer Testimony of Eric Nussbaumer_, Hearing Exhibit 703, Docket 26AL-0232E, at [20:6–14](https://pub.switch.box/nussbaumer_Docket26AL0232EHearing_2026a#p20/a2839402) and [21:20–21](https://pub.switch.box/nussbaumer_Docket26AL0232EHearing_2026a#p21/a2839403) (Dec. 4, 2026) [@nussbaumer_Docket26AL0232EHearing_2026a]. The 12.92¢ rate assumes the proposed $12.00 customer charge.
+[^31]: Black Hills Colorado Electric, _Colorado P.U.C. No. 11 compliance tariff sheets, Advice Letter No. 889_, Docket 24AL-0275E, Sheets [6](https://pub.switch.box/bhcoe_Docket24AL0275ECompliance_2025#p1/a2839395) and [9A](https://pub.switch.box/bhcoe_Docket24AL0275ECompliance_2025#p3) (issued May 14, 2025; effective May 19, 2025) [@bhcoe_Docket24AL0275ECompliance_2025].
 
-[^32]: Colorado Office of the Utility Consumer Advocate, _Answer Testimony of Scott E. England_, Hearing Exhibit 301, Docket 26AL-0232E, at [55:1–4](https://pub.switch.box/england_Docket26AL0232EHearing_2026#p55/a2839404) (Oct. 27, 2026) [@england_Docket26AL0232EHearing_2026].
+[^32]: The search covered the text of 71 filings downloaded from the docket and the 53 public comments filed between June 18 and December 9, 2026. Four comments had no searchable text.
 
-[^33]: Pueblo County, _Motion to Intervene_, Docket 26AL-0232E, ¶ 9 at [4](https://pub.switch.box/pueblocounty_Docket26AL0232EMotion_2026#p4/a2839405) (Aug. 7, 2026) [@pueblocounty_Docket26AL0232EMotion_2026].
+[^33]: Black Hills Colorado Electric, _Rebuttal Testimony of Douglas N. Hyatt_, Hearing Exhibit 122, Docket 26AL-0232E, at [19:16–17](https://pub.switch.box/hyatt_Docket26AL0232EHearing_2026a#p19/a2839396) and Figures DNH-3R and DNH-4R at [27](https://pub.switch.box/hyatt_Docket26AL0232EHearing_2026a#p27)–[28](https://pub.switch.box/hyatt_Docket26AL0232EHearing_2026a#p28) (Dec. 4, 2026) [@hyatt_Docket26AL0232EHearing_2026a]; Black Hills Colorado Electric, _Advice Letter No. 912_, Docket 26AL-0232E, at [4](https://pub.switch.box/bhcoe_Docket26AL0232EHearing_2026#p4/a2839397)–[6](https://pub.switch.box/bhcoe_Docket26AL0232EHearing_2026#p6/a2839398) (June 12, 2026) [@bhcoe_Docket26AL0232EHearing_2026]. The 13% is our arithmetic: $26,663,479 over base rate revenue of $208,313,248. The TOU window is in Colorado Public Utilities Commission Trial Staff, _Answer Testimony of Erin T. O'Neill_, Hearing Exhibit 400, Docket 26AL-0232E, at [26:6–7](https://pub.switch.box/oneill_Docket26AL0232EHearing_2026#p26/a2839399) (Oct. 27, 2026) [@oneill_Docket26AL0232EHearing_2026]. The second-tier price is in note 27.
 
-[^34]: Black Hills Colorado Electric et al., _Unopposed Joint Motion to Modify Procedural Schedule_, Docket 26AL-0232E, at [1](https://pub.switch.box/bhcoe_Docket26AL0232EUnopposed_2026#p1/a2839406), [2](https://pub.switch.box/bhcoe_Docket26AL0232EUnopposed_2026#p2/a2839407) and [3](https://pub.switch.box/bhcoe_Docket26AL0232EUnopposed_2026#p3/a2839408) (Dec. 18, 2026) [@bhcoe_Docket26AL0232EUnopposed_2026].
+[^34]: O'Neill Answer (2026) at [24:3–14](https://pub.switch.box/oneill_Docket26AL0232EHearing_2026#p24/a2839400) [@oneill_Docket26AL0232EHearing_2026].
 
-[^35]: Colorado Public Utilities Commission, _Decision C26-0694-I_, Docket 26AL-0232E, ¶¶ 7, 11 and 20 at [2](https://pub.switch.box/copuc_Docket26AL0232EDecision_2026c#p2/a2839409), [4](https://pub.switch.box/copuc_Docket26AL0232EDecision_2026c#p4/a2839410) and [6](https://pub.switch.box/copuc_Docket26AL0232EDecision_2026c#p6/a2839411) (Oct. 26, 2026) [@copuc_Docket26AL0232EDecision_2026c].
+[^35]: Energy Outreach Colorado, _Answer Testimony of Eric Nussbaumer_, Hearing Exhibit 701, Docket 26AL-0232E, at [9:15–16](https://pub.switch.box/nussbaumer_Docket26AL0232EHearing_2026#p9/a2839401) (Oct. 27, 2026) [@nussbaumer_Docket26AL0232EHearing_2026]; Energy Outreach Colorado, _Cross-Answer Testimony of Eric Nussbaumer_, Hearing Exhibit 703, Docket 26AL-0232E, at [20:6–14](https://pub.switch.box/nussbaumer_Docket26AL0232EHearing_2026a#p20/a2839402) and [21:20–21](https://pub.switch.box/nussbaumer_Docket26AL0232EHearing_2026a#p21/a2839403) (Dec. 4, 2026) [@nussbaumer_Docket26AL0232EHearing_2026a]. The 12.92¢ rate assumes the proposed $12.00 customer charge.
 
-[^36]: Colorado Public Utilities Commission, _Decision C26-0452_, Docket 26AL-0232E, ¶ 12 at [4](https://pub.switch.box/copuc_Docket26AL0232EDecision_2026#p4/a2839412) (July 9, 2026) [@copuc_Docket26AL0232EDecision_2026].
+[^36]: Colorado Office of the Utility Consumer Advocate, _Answer Testimony of Scott E. England_, Hearing Exhibit 301, Docket 26AL-0232E, at [55:1–4](https://pub.switch.box/england_Docket26AL0232EHearing_2026#p55/a2839404) (Oct. 27, 2026) [@england_Docket26AL0232EHearing_2026].
 
-[^37]: Xcel Energy Colorado et al., _Comprehensive Settlement Agreement_, Hearing Exhibit 116, Docket 25A-0044EG, ¶ 21 at [11](https://pub.switch.box/psco_Docket25A0044EGHearing_2025#p11/a2839413)–[12](https://pub.switch.box/psco_Docket25A0044EGHearing_2025#p12/a2839414) and ¶ 41.d at [19](https://pub.switch.box/psco_Docket25A0044EGHearing_2025#p19/a2839415) (July 29, 2025) [@psco_Docket25A0044EGHearing_2025].
+[^37]: Pueblo County, _Motion to Intervene_, Docket 26AL-0232E, ¶ 9 at [4](https://pub.switch.box/pueblocounty_Docket26AL0232EMotion_2026#p4/a2839405) (Aug. 7, 2026) [@pueblocounty_Docket26AL0232EMotion_2026].
 
-[^38]: Colorado Public Utilities Commission, _Decision C25-0840_, Docket 25A-0044EG, ¶ 47 at [20](https://pub.switch.box/copuc_Docket25A0044EGDecision_2025#p20/a2839416)–[21](https://pub.switch.box/copuc_Docket25A0044EGDecision_2025#p21/a2839417) (Nov. 26, 2025) [@copuc_Docket25A0044EGDecision_2025].
+[^38]: Black Hills Colorado Electric et al., _Unopposed Joint Motion to Modify Procedural Schedule_, Docket 26AL-0232E, at [1](https://pub.switch.box/bhcoe_Docket26AL0232EUnopposed_2026#p1/a2839406), [2](https://pub.switch.box/bhcoe_Docket26AL0232EUnopposed_2026#p2/a2839407) and [3](https://pub.switch.box/bhcoe_Docket26AL0232EUnopposed_2026#p3/a2839408) (Dec. 18, 2026) [@bhcoe_Docket26AL0232EUnopposed_2026].
 
-[^39]: Xcel Energy Colorado, _Advice No. 2029 - Electric_, Docket 26AL-0261E, at [1](https://pub.switch.box/psco_Docket26AL0261EAdvice_2026#p1/a2839418)–[2](https://pub.switch.box/psco_Docket26AL0261EAdvice_2026#p2/a2839419) (June 30, 2026) [@psco_Docket26AL0261EAdvice_2026].
+[^39]: Colorado Public Utilities Commission, _Decision C26-0694-I_, Docket 26AL-0232E, ¶¶ 7, 11 and 20 at [2](https://pub.switch.box/copuc_Docket26AL0232EDecision_2026c#p2/a2839409), [4](https://pub.switch.box/copuc_Docket26AL0232EDecision_2026c#p4/a2839410) and [6](https://pub.switch.box/copuc_Docket26AL0232EDecision_2026c#p6/a2839411) (Oct. 26, 2026) [@copuc_Docket26AL0232EDecision_2026c].
 
-[^40]: Xcel Energy Colorado, _Colorado P.U.C. No. 8 - Electric tariff sheets filed with Advice No. 1996_, in compliance with Decision C25-0415, Sheets [33](https://pub.switch.box/psco_Docket24AL0377EColorado_2025#p1/a2839420), [33B](https://pub.switch.box/psco_Docket24AL0377EColorado_2025#p2) and [33C](https://pub.switch.box/psco_Docket24AL0377EColorado_2025#p3) (issued Oct. 22, 2025; effective Nov. 1, 2025) [@psco_Docket24AL0377EColorado_2025]; Colorado Public Utilities Commission, _Decision C25-0415_, Docket 24AL-0377E, ¶ 84 at [28](https://pub.switch.box/copuc_Docket24AL0377EDecision_2025#p28/a2839421)–29 and ¶ 105 at [34](https://pub.switch.box/copuc_Docket24AL0377EDecision_2025#p34/a2839422) (June 3, 2025) [@copuc_Docket24AL0377EDecision_2025].
+[^40]: Colorado Public Utilities Commission, _Decision C26-0452_, Docket 26AL-0232E, ¶ 12 at [4](https://pub.switch.box/copuc_Docket26AL0232EDecision_2026#p4/a2839412) (July 9, 2026) [@copuc_Docket26AL0232EDecision_2026].
 
-[^41]: Colorado Public Utilities Commission, _Decision C26-0554_, Docket 25AL-0494E, ¶¶ 3–4 at [3](https://pub.switch.box/copuc_Docket25AL0494EDecision_2026#p3/a2839423)–[4](https://pub.switch.box/copuc_Docket25AL0494EDecision_2026#p4/a2839424) (Aug. 24, 2026) [@copuc_Docket25AL0494EDecision_2026]. That the case changed no rate design is our reading of those paragraphs.
+[^41]: _Reporter's Transcript of Public Comment Hearing_, Docket 26AL-0232E, at [84:15–18](https://pub.switch.box/copuc_Docket26AL0232EReporters_2026#p84/a2839487) and [69:1–5](https://pub.switch.box/copuc_Docket26AL0232EReporters_2026#p69/a2839488), with the index of speakers at [2](https://pub.switch.box/copuc_Docket26AL0232EReporters_2026#p2) (Dec. 2, 2026) [@copuc_Docket26AL0232EReporters_2026]. We searched both hearing transcripts for "heat pump"; the only match is the passage quoted. The December 1 transcript (E-Filings document 1080041) is not in the library.
 
-[^42]: Xcel Energy Colorado, _Colo. PUC No. 8 Electric, amended tariff sheets for Advice No. 2029, Schedule R-ESH Pilot_, Docket 26AL-0261E, Sheets [108](https://pub.switch.box/psco_Docket26AL0261EColo_2026#p3) and [108A](https://pub.switch.box/psco_Docket26AL0261EColo_2026#p4) (issued July 16, 2026; effective Aug. 1, 2026) [@psco_Docket26AL0261EColo_2026]; Klingeman Direct, Table DSK-D-2 at [9](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p9) [@klingeman_Docket26AL0261EHearing_2026].
+[^42]: Xcel Energy Colorado et al., _Comprehensive Settlement Agreement_, Hearing Exhibit 116, Docket 25A-0044EG, ¶ 21 at [11](https://pub.switch.box/psco_Docket25A0044EGHearing_2025#p11/a2839413)–[12](https://pub.switch.box/psco_Docket25A0044EGHearing_2025#p12/a2839414) and ¶ 41.d at [19](https://pub.switch.box/psco_Docket25A0044EGHearing_2025#p19/a2839415) (July 29, 2025) [@psco_Docket25A0044EGHearing_2025].
 
-[^43]: Xcel Energy Colorado, _Attachment DSK-2, Load Impacts & Rate Design Analysis_, Hearing Exhibit 102, Docket 26AL-0261E, at [1](https://pub.switch.box/psco_Docket26AL0261EHearing_2026#p1) and [3](https://pub.switch.box/psco_Docket26AL0261EHearing_2026#p3) (June 30, 2026) [@psco_Docket26AL0261EHearing_2026]; Klingeman Direct at [18:1–3](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p18/a2839425) [@klingeman_Docket26AL0261EHearing_2026].
+[^43]: Colorado Public Utilities Commission, _Decision C25-0840_, Docket 25A-0044EG, ¶ 47 at [20](https://pub.switch.box/copuc_Docket25A0044EGDecision_2025#p20/a2839416)–[21](https://pub.switch.box/copuc_Docket25A0044EGDecision_2025#p21/a2839417) (Nov. 26, 2025) [@copuc_Docket25A0044EGDecision_2025].
 
-[^44]: Klingeman Direct at [34:5–9](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p34/a2839426), [29:17–20](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p29/a2839427) and [16:14–23](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p16/a2839428) [@klingeman_Docket26AL0261EHearing_2026].
+[^44]: Xcel Energy Colorado, _Advice No. 2029 - Electric_, Docket 26AL-0261E, at [1](https://pub.switch.box/psco_Docket26AL0261EAdvice_2026#p1/a2839418)–[2](https://pub.switch.box/psco_Docket26AL0261EAdvice_2026#p2/a2839419) (June 30, 2026) [@psco_Docket26AL0261EAdvice_2026].
 
-[^45]: Klingeman Direct at [11:4–8](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p11/a2839429) [@klingeman_Docket26AL0261EHearing_2026]; Attachment DSK-2 at [1](https://pub.switch.box/psco_Docket26AL0261EHearing_2026#p1), [2](https://pub.switch.box/psco_Docket26AL0261EHearing_2026#p2) and [4](https://pub.switch.box/psco_Docket26AL0261EHearing_2026#p4) [@psco_Docket26AL0261EHearing_2026].
+[^45]: Xcel Energy Colorado, _Colorado P.U.C. No. 8 - Electric tariff sheets filed with Advice No. 1996_, in compliance with Decision C25-0415, Sheets [33](https://pub.switch.box/psco_Docket24AL0377EColorado_2025#p1/a2839420), [33B](https://pub.switch.box/psco_Docket24AL0377EColorado_2025#p2) and [33C](https://pub.switch.box/psco_Docket24AL0377EColorado_2025#p3) (issued Oct. 22, 2025; effective Nov. 1, 2025) [@psco_Docket24AL0377EColorado_2025]; Colorado Public Utilities Commission, _Decision C25-0415_, Docket 24AL-0377E, ¶ 84 at [28](https://pub.switch.box/copuc_Docket24AL0377EDecision_2025#p28/a2839421)–29 and ¶ 105 at [34](https://pub.switch.box/copuc_Docket24AL0377EDecision_2025#p34/a2839422) (June 3, 2025) [@copuc_Docket24AL0377EDecision_2025].
 
-[^46]: Klingeman Direct at [7:1–11](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p7/a2839430) and [9:13–15](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p9/a2839431), and Table DSK-D-3 at [10](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p10) [@klingeman_Docket26AL0261EHearing_2026].
+[^46]: Colorado Public Utilities Commission, _Decision C26-0554_, Docket 25AL-0494E, ¶¶ 3–4 at [3](https://pub.switch.box/copuc_Docket25AL0494EDecision_2026#p3/a2839423)–[4](https://pub.switch.box/copuc_Docket25AL0494EDecision_2026#p4/a2839424) (Aug. 24, 2026) [@copuc_Docket25AL0494EDecision_2026]. That the case changed no rate design is our reading of those paragraphs.
 
-[^47]: Xcel Energy Colorado, _Direct Testimony of Patrick J. Murphy_, Hearing Exhibit 101, Docket 26AL-0261E, at [7:5–7](https://pub.switch.box/murphy_Docket26AL0261EHearing_2026#p7/a2839432), [15:3–4](https://pub.switch.box/murphy_Docket26AL0261EHearing_2026#p15/a2839433) and [17:3–20](https://pub.switch.box/murphy_Docket26AL0261EHearing_2026#p17/a2839434) (June 30, 2026) [@murphy_Docket26AL0261EHearing_2026]; R-ESH tariff sheets, Sheet [108](https://pub.switch.box/psco_Docket26AL0261EColo_2026#p3/a2839435) [@psco_Docket26AL0261EColo_2026]. The enrollment goal, the cap and the bar on re-enrolling are in the testimony and not in the tariff.
+[^47]: Xcel Energy Colorado, _Colo. PUC No. 8 Electric, amended tariff sheets for Advice No. 2029, Schedule R-ESH Pilot_, Docket 26AL-0261E, Sheets [108](https://pub.switch.box/psco_Docket26AL0261EColo_2026#p3) and [108A](https://pub.switch.box/psco_Docket26AL0261EColo_2026#p4) (issued July 16, 2026; effective Aug. 1, 2026) [@psco_Docket26AL0261EColo_2026]; Klingeman Direct, Table DSK-D-2 at [9](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p9) [@klingeman_Docket26AL0261EHearing_2026].
 
-[^48]: Klingeman Direct at [12:4–8](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p12/a2839436) and [17:17–18](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p17/a2839437) [@klingeman_Docket26AL0261EHearing_2026].
+[^48]: Xcel Energy Colorado, _Attachment DSK-2, Load Impacts & Rate Design Analysis_, Hearing Exhibit 102, Docket 26AL-0261E, at [1](https://pub.switch.box/psco_Docket26AL0261EHearing_2026#p1) and [3](https://pub.switch.box/psco_Docket26AL0261EHearing_2026#p3) (June 30, 2026) [@psco_Docket26AL0261EHearing_2026]; Klingeman Direct at [18:1–3](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p18/a2839425) [@klingeman_Docket26AL0261EHearing_2026].
 
-[^49]: Klingeman Direct at [33:9–10](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p33/a2839438) [@klingeman_Docket26AL0261EHearing_2026].
+[^49]: Klingeman Direct at [34:5–9](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p34/a2839426), [29:17–20](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p29/a2839427) and [16:14–23](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p16/a2839428) [@klingeman_Docket26AL0261EHearing_2026].
 
-[^50]: Klingeman Direct at [6:20–23](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p6/a2839439), [28:3–5](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p28/a2839440) and [34:1–5](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p34/a2839441) [@klingeman_Docket26AL0261EHearing_2026]; Attachment DSK-2 at [5](https://pub.switch.box/psco_Docket26AL0261EHearing_2026#p5) and [7](https://pub.switch.box/psco_Docket26AL0261EHearing_2026#p7) [@psco_Docket26AL0261EHearing_2026].
+[^50]: Klingeman Direct at [11:4–8](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p11/a2839429) [@klingeman_Docket26AL0261EHearing_2026]; Attachment DSK-2 at [1](https://pub.switch.box/psco_Docket26AL0261EHearing_2026#p1), [2](https://pub.switch.box/psco_Docket26AL0261EHearing_2026#p2) and [4](https://pub.switch.box/psco_Docket26AL0261EHearing_2026#p4) [@psco_Docket26AL0261EHearing_2026].
 
-[^51]: The E-Filings listing for Docket 26AL-0261E, read December 21, 2026, shows 18 documents, a status of "Effective", and one Commission decision, C26-0464-I, which grants an alternative form of notice.
+[^51]: Klingeman Direct at [7:1–11](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p7/a2839430) and [9:13–15](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p9/a2839431), and Table DSK-D-3 at [10](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p10) [@klingeman_Docket26AL0261EHearing_2026].
 
-[^52]: Murphy Direct at [19:16–17](https://pub.switch.box/murphy_Docket26AL0261EHearing_2026#p19/a2839442), [20:3–21](https://pub.switch.box/murphy_Docket26AL0261EHearing_2026#p20/a2839443) and [21:15–17](https://pub.switch.box/murphy_Docket26AL0261EHearing_2026#p21/a2839444) [@murphy_Docket26AL0261EHearing_2026].
+[^52]: Xcel Energy Colorado, _Direct Testimony of Patrick J. Murphy_, Hearing Exhibit 101, Docket 26AL-0261E, at [7:5–7](https://pub.switch.box/murphy_Docket26AL0261EHearing_2026#p7/a2839432), [15:3–4](https://pub.switch.box/murphy_Docket26AL0261EHearing_2026#p15/a2839433) and [17:3–20](https://pub.switch.box/murphy_Docket26AL0261EHearing_2026#p17/a2839434) (June 30, 2026) [@murphy_Docket26AL0261EHearing_2026]; R-ESH tariff sheets, Sheet [108](https://pub.switch.box/psco_Docket26AL0261EColo_2026#p3/a2839435) [@psco_Docket26AL0261EColo_2026]. The enrollment goal, the cap and the bar on re-enrolling are in the testimony and not in the tariff.
 
-[^53]: Colorado General Assembly, _Senate Bill 21-264, Adopt Programs Reduce Greenhouse Gas Emissions Utilities_ (signed act), § 1, adding C.R.S. § 40-3.2-108, at [7](https://pub.switch.box/coloradogeneralassembly_SenateBill21264_2021#p7/a2839445)–8 and [13](https://pub.switch.box/coloradogeneralassembly_SenateBill21264_2021#p13/a2839446) (June 24, 2021) [@coloradogeneralassembly_SenateBill21264_2021]. The mandate covers gas distribution utilities with more than 90,000 retail customers.
+[^53]: Klingeman Direct at [12:4–8](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p12/a2839436) and [17:17–18](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p17/a2839437) [@klingeman_Docket26AL0261EHearing_2026].
 
-[^54]: Colorado Public Utilities Commission, _Decision C25-0851_, Docket 25R-0309G, ¶ 3 at [3](https://pub.switch.box/copuc_Docket25R0309GDecision_2025#p3/a2839447) (Dec. 1, 2025) [@copuc_Docket25R0309GDecision_2025].
+[^54]: Klingeman Direct at [33:9–10](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p33/a2839438) [@klingeman_Docket26AL0261EHearing_2026].
 
-[^55]: Colorado Public Utilities Commission, _Decision C24-0397_, Docket 23A-0392EG, ¶ 115 at [54](https://pub.switch.box/copuc_Docket23A0392EGDecision_2024#p54), ¶¶ 246–247 at [103](https://pub.switch.box/copuc_Docket23A0392EGDecision_2024#p103/a2839448) and ¶ 291 at [123](https://pub.switch.box/copuc_Docket23A0392EGDecision_2024#p123/a2839449) (June 10, 2024) [@copuc_Docket23A0392EGDecision_2024]. The decision does not name Pueblo.
+[^55]: Klingeman Direct at [6:20–23](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p6/a2839439), [28:3–5](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p28/a2839440) and [34:1–5](https://pub.switch.box/klingeman_Docket26AL0261EHearing_2026#p34/a2839441) [@klingeman_Docket26AL0261EHearing_2026]; Attachment DSK-2 at [5](https://pub.switch.box/psco_Docket26AL0261EHearing_2026#p5) and [7](https://pub.switch.box/psco_Docket26AL0261EHearing_2026#p7) [@psco_Docket26AL0261EHearing_2026].
 
-[^56]: Colorado Public Utilities Commission, _Decision C26-0710_, Docket 23A-0392EG, ¶¶ 1–8 at [1](https://pub.switch.box/copuc_Docket23A0392EGDecision_2026#p1/a2839450)–[4](https://pub.switch.box/copuc_Docket23A0392EGDecision_2026#p4/a2839451) (Oct. 30, 2026) [@copuc_Docket23A0392EGDecision_2026].
+[^56]: The E-Filings listing for Docket 26AL-0261E, read December 21, 2026, shows 18 documents, a status of "Effective", and one Commission decision, C26-0464-I, which grants an alternative form of notice.
 
-[^57]: Colorado Public Utilities Commission, _Decision C26-0790-I_, Docket 26A-0263EG, ¶¶ 1–3 at [1](https://pub.switch.box/copuc_Docket26A0263EGDecision_2026#p1/a2839452)–[2](https://pub.switch.box/copuc_Docket26A0263EGDecision_2026#p2) (Nov. 25, 2026) [@copuc_Docket26A0263EGDecision_2026].
+[^57]: Murphy Direct at [19:16–17](https://pub.switch.box/murphy_Docket26AL0261EHearing_2026#p19/a2839442), [20:3–21](https://pub.switch.box/murphy_Docket26AL0261EHearing_2026#p20/a2839443) and [21:15–17](https://pub.switch.box/murphy_Docket26AL0261EHearing_2026#p21/a2839444) [@murphy_Docket26AL0261EHearing_2026].
 
-[^58]: Black Hills Colorado Gas, _Direct Testimony of Michael J. Harrington_, Hearing Exhibit 101, Docket 23A-0633G, at [10:15–20](https://pub.switch.box/harrington_Docket23A0633GHearing_2023#p10/a2839462), [33:21–22](https://pub.switch.box/harrington_Docket23A0633GHearing_2023#p33/a2839463) and [40:9–10](https://pub.switch.box/harrington_Docket23A0633GHearing_2023#p40/a2839464) (Dec. 29, 2023) [@harrington_Docket23A0633GHearing_2023]. That the statute does not reach cooperatives and municipal utilities is our reading of its words "investor-owned utility".
+[^58]: Colorado General Assembly, _Senate Bill 21-264, Adopt Programs Reduce Greenhouse Gas Emissions Utilities_ (signed act), § 1, adding C.R.S. § 40-3.2-108, at [7](https://pub.switch.box/coloradogeneralassembly_SenateBill21264_2021#p7/a2839445)–8 and [13](https://pub.switch.box/coloradogeneralassembly_SenateBill21264_2021#p13/a2839446) (June 24, 2021) [@coloradogeneralassembly_SenateBill21264_2021]. The mandate covers gas distribution utilities with more than 90,000 retail customers.
 
-[^59]: Colorado Public Utilities Commission, _Decision C25-0091_, Docket 23A-0633G, ¶¶ 5, 23 and 43 at [3](https://pub.switch.box/copuc_Docket23A0633GDecision_2025#p3/a2839453), [8](https://pub.switch.box/copuc_Docket23A0633GDecision_2025#p8/a2839454) and [18](https://pub.switch.box/copuc_Docket23A0633GDecision_2025#p18/a2839455) (Feb. 12, 2025) [@copuc_Docket23A0633GDecision_2025]; Colorado Public Utilities Commission, _Decision C26-0584_, Docket 23A-0633G, ¶ 17 at [5](https://pub.switch.box/copuc_Docket23A0633GDecision_2026#p5/a2839456) (Sept. 9, 2026) [@copuc_Docket23A0633GDecision_2026].
+[^59]: Colorado Public Utilities Commission, _Decision C25-0851_, Docket 25R-0309G, ¶ 3 at [3](https://pub.switch.box/copuc_Docket25R0309GDecision_2025#p3/a2839447) (Dec. 1, 2025) [@copuc_Docket25R0309GDecision_2025].
 
-[^60]: Southwest Energy Efficiency Project, _Answer Testimony of Wael Kanj_, Hearing Exhibit 501, Docket 23A-0633G, at [7:2–3](https://pub.switch.box/kanj_Docket23A0633GHearing_2024#p7/a2839457) and [8:14–19](https://pub.switch.box/kanj_Docket23A0633GHearing_2024#p8/a2839469), and Table WK-2 at [9](https://pub.switch.box/kanj_Docket23A0633GHearing_2024#p9) (June 21, 2024) [@kanj_Docket23A0633GHearing_2024]. The study counts heating costs only, for single-family homes heated with gas.
+[^60]: Colorado Public Utilities Commission, _Decision C24-0397_, Docket 23A-0392EG, ¶ 115 at [54](https://pub.switch.box/copuc_Docket23A0392EGDecision_2024#p54), ¶¶ 246–247 at [103](https://pub.switch.box/copuc_Docket23A0392EGDecision_2024#p103/a2839448) and ¶ 291 at [123](https://pub.switch.box/copuc_Docket23A0392EGDecision_2024#p123/a2839449) (June 10, 2024) [@copuc_Docket23A0392EGDecision_2024]. The decision does not name Pueblo.
 
-[^61]: Decision C26-0584, ¶¶ 65, 67 and 113 at [26](https://pub.switch.box/copuc_Docket23A0633GDecision_2026#p26/a2839458), [27](https://pub.switch.box/copuc_Docket23A0633GDecision_2026#p27/a2839459) and [46](https://pub.switch.box/copuc_Docket23A0633GDecision_2026#p46/a2839460) [@copuc_Docket23A0633GDecision_2026]; Decision C25-0091, ¶ 46 at [19](https://pub.switch.box/copuc_Docket23A0633GDecision_2025#p19/a2839461) [@copuc_Docket23A0633GDecision_2025]. The rehearing applications are from the E-Filings listing for Docket 23A-0633G.
+[^61]: Colorado Public Utilities Commission, _Decision C26-0710_, Docket 23A-0392EG, ¶¶ 1–8 at [1](https://pub.switch.box/copuc_Docket23A0392EGDecision_2026#p1/a2839450)–[4](https://pub.switch.box/copuc_Docket23A0392EGDecision_2026#p4/a2839451) (Oct. 30, 2026) [@copuc_Docket23A0392EGDecision_2026].
 
-[^62]: Decision C26-0554, ordering ¶¶ 6 and 8 at [77](https://pub.switch.box/copuc_Docket25AL0494EDecision_2026#p77/a2839465)–[78](https://pub.switch.box/copuc_Docket25AL0494EDecision_2026#p78/a2839466) [@copuc_Docket25AL0494EDecision_2026].
+[^62]: Colorado Public Utilities Commission, _Decision C26-0790-I_, Docket 26A-0263EG, ¶¶ 1–3 at [1](https://pub.switch.box/copuc_Docket26A0263EGDecision_2026#p1/a2839452)–[2](https://pub.switch.box/copuc_Docket26A0263EGDecision_2026#p2) (Nov. 25, 2026) [@copuc_Docket26A0263EGDecision_2026].
 
-[^63]: AARP, _Answer Testimony of Justin Brant_, Hearing Exhibit 1300, Docket 25AL-0494E, at [25:9–19](https://pub.switch.box/brant_Docket25AL0494EHearing_2026#p25/a2839467) (Apr. 28, 2026) [@brant_Docket25AL0494EHearing_2026]. Xcel's response and the filing and effective dates of its last Phase II case are in the rebuttal testimony of Jason J. Peuquet, Hearing Exhibit 133, at 58:7–21, which we read and did not add to the library; the decision date is from Decision C24-0117 [@copuc_Docket23AL0243EDecision_2024].
+[^63]: Black Hills Colorado Gas, _Direct Testimony of Michael J. Harrington_, Hearing Exhibit 101, Docket 23A-0633G, at [10:15–20](https://pub.switch.box/harrington_Docket23A0633GHearing_2023#p10/a2839462), [33:21–22](https://pub.switch.box/harrington_Docket23A0633GHearing_2023#p33/a2839463) and [40:9–10](https://pub.switch.box/harrington_Docket23A0633GHearing_2023#p40/a2839464) (Dec. 29, 2023) [@harrington_Docket23A0633GHearing_2023]. That the statute does not reach cooperatives and municipal utilities is our reading of its words "investor-owned utility".
+
+[^64]: Colorado Public Utilities Commission, _Decision C25-0091_, Docket 23A-0633G, ¶¶ 5, 23 and 43 at [3](https://pub.switch.box/copuc_Docket23A0633GDecision_2025#p3/a2839453), [8](https://pub.switch.box/copuc_Docket23A0633GDecision_2025#p8/a2839454) and [18](https://pub.switch.box/copuc_Docket23A0633GDecision_2025#p18/a2839455) (Feb. 12, 2025) [@copuc_Docket23A0633GDecision_2025]; Colorado Public Utilities Commission, _Decision C26-0584_, Docket 23A-0633G, ¶ 17 at [5](https://pub.switch.box/copuc_Docket23A0633GDecision_2026#p5/a2839456) (Sept. 9, 2026) [@copuc_Docket23A0633GDecision_2026].
+
+[^65]: Southwest Energy Efficiency Project, _Answer Testimony of Wael Kanj_, Hearing Exhibit 501, Docket 23A-0633G, at [7:2–3](https://pub.switch.box/kanj_Docket23A0633GHearing_2024#p7/a2839457) and [8:14–19](https://pub.switch.box/kanj_Docket23A0633GHearing_2024#p8/a2839469), and Table WK-2 at [9](https://pub.switch.box/kanj_Docket23A0633GHearing_2024#p9) (June 21, 2024) [@kanj_Docket23A0633GHearing_2024]. The study counts heating costs only, for single-family homes heated with gas.
+
+[^66]: Decision C26-0584, ¶¶ 65, 67 and 113 at [26](https://pub.switch.box/copuc_Docket23A0633GDecision_2026#p26/a2839458), [27](https://pub.switch.box/copuc_Docket23A0633GDecision_2026#p27/a2839459) and [46](https://pub.switch.box/copuc_Docket23A0633GDecision_2026#p46/a2839460) [@copuc_Docket23A0633GDecision_2026]; Decision C25-0091, ¶ 46 at [19](https://pub.switch.box/copuc_Docket23A0633GDecision_2025#p19/a2839461) [@copuc_Docket23A0633GDecision_2025]. The rehearing applications are from the E-Filings listing for Docket 23A-0633G.
+
+[^67]: Decision C26-0554, ordering ¶¶ 6 and 8 at [77](https://pub.switch.box/copuc_Docket25AL0494EDecision_2026#p77/a2839465)–[78](https://pub.switch.box/copuc_Docket25AL0494EDecision_2026#p78/a2839466) [@copuc_Docket25AL0494EDecision_2026].
+
+[^68]: AARP, _Answer Testimony of Justin Brant_, Hearing Exhibit 1300, Docket 25AL-0494E, at [25:9–19](https://pub.switch.box/brant_Docket25AL0494EHearing_2026#p25/a2839467) (Apr. 28, 2026) [@brant_Docket25AL0494EHearing_2026]. Xcel's response and the filing and effective dates of its last Phase II case are in the rebuttal testimony of Jason J. Peuquet, Hearing Exhibit 133, at 58:7–21, which we read and did not add to the library; the decision date is from Decision C24-0117 [@copuc_Docket23AL0243EDecision_2024].

@@ -58,11 +58,15 @@ def docket_rows(docket: str) -> dict:
     rows = []
     for tr in re.findall(r"<tr>(.*?)</tr>", grid, flags=re.S):
         tds = re.findall(r"<td[^>]*>(.*?)</td>", tr, flags=re.S)
-        if len(tds) < 4 or "href" not in tds[0]:
+        if len(tds) < 5 or not _text(tds[0]) or _text(tds[0]) == "Title":
             continue
-        href = re.search(r'href="\s*([^"]+)"', tds[0]).group(1)
+        # A title links to a filing, a decision, or (transcripts) straight to a document.
+        # Confidential rows have no link at all: keep them, so the listing shows what is withheld.
+        m = re.search(r'href="\s*([^"]+)"', tds[0])
+        href = m.group(1) if m else ""
         fil = re.search(r"p_fil=([A-Z]_\d+)", href)
         dec = re.search(r"p_dec=(\d+)", href)
+        direct = re.search(r"p_dms_document_id=(\d+)", href)
         submitted = _text(tds[1])
         date = None
         m = re.search(r"(\d{2}/\d{2}/\d{4})", submitted)
@@ -78,6 +82,7 @@ def docket_rows(docket: str) -> dict:
                 "confidentiality": _text(tds[4]) if len(tds) > 4 else None,
                 "filing": fil.group(1) if fil else None,
                 "decision": dec.group(1) if dec else None,
+                "doc_id": direct.group(1) if direct else None,
             }
         )
     if not rows and not meta.get("name"):
@@ -201,7 +206,11 @@ def main() -> int:
         else:
             print(f"# {d['docket']} | {d['name']} | opened {d['open_date']} | {d['status']} | {len(rows)} rows")
             for r in rows:
-                ref = r["filing"] or f"decision:{r['decision']}"
+                ref = (
+                    r["filing"]
+                    or (f"decision:{r['decision']}" if r["decision"] else None)
+                    or (f"doc:{r['doc_id']}" if r["doc_id"] else "no-public-file")
+                )
                 print(f"{r['date']}\t{ref}\t{r['type']}\t{r['party']}\t{r['title']}")
     elif args.cmd == "docs":
         d = docket_rows(args.docket)
@@ -214,6 +223,8 @@ def main() -> int:
                 seen.add(r["decision"])
                 dec = decision(r["decision"])
                 out.append({**r, "doc_id": dec["doc_id"], "original_name": dec["number"], "size": None})
+            elif r["doc_id"] and not r["filing"]:
+                out.append({**r, "original_name": None, "size": None})
             elif r["filing"] and r["filing"] not in seen:
                 seen.add(r["filing"])
                 by_title = {x["title"]: x for x in rows if x["filing"] == r["filing"]}

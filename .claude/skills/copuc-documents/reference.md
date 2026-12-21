@@ -39,11 +39,13 @@ query it more than once.
 
 Document types worth filtering on: `Decision`, `Attachment To Decision`, `Advice Letter`, `Tariff`, `Testimony`,
 `Exhibit`, `Executable Attachment`, `Motion`, `Objection/Protest`, `Settlement Agreement`, `Statement of Position`,
-`Public Comment`, `Transcript`, `Notice`.
+`Public Comment`, `Transcripts`, `Notice`. `--type` is a regex, so `--type Transcript` matches.
 
 ## Quirks
 
-- **Workbooks are served as PDF prints.** A row typed "Executable Attachment" lists an `.xlsx` original name, and the
+- **Workbooks are served as PDF prints.** The server converts each spreadsheet to a PDF (the PDF's producer is
+  "Neevia Document Converter Pro", it has no embedded file, and no parameter or Accept header changes the answer).
+  A row typed "Executable Attachment" lists an `.xlsx` original name, and the
   download is a PDF of every sheet (document 1069044: listed as `.xlsx`, 530 KB, served as a 118-page PDF; document
   1032475: a 4,661-page, 50 MB PDF). Formulas and tab names are lost. Native files go only to the parties.
 - **The file name the server sends is cut at the first period**, so `Hearing Exhibit 101, Direct Testimony of Michael
@@ -55,8 +57,13 @@ Document types worth filtering on: `Decision`, `Attachment To Decision`, `Advice
   or as "Unknown". Read the document's cover for who filed it.
 - **Confidential documents** are listed in a filing with no document id. "Highly confidential" versions of rate
   design and load study workbooks are common; the public version, when there is one, has "Public" in its title.
-- **Transcripts** list with type "Transcript" and often link to neither a filing nor a decision; some are attached to
-  a later filing instead (the December 9, 2024 hearing transcript in 24AL-0275E is document 1054384).
+- **Transcripts** list with type "Transcripts", and their titles link straight to the document
+  (`efi_p2_v2_demo.show_document?p_dms_document_id=<id>`, which serves the same file as `efi.show_document`), with no
+  filing page. `docket` prints such a row as `doc:<id>`; pass the id to `fetch`. Some are attached to a later
+  filing instead (the December 9, 2024 hearing transcript in 24AL-0275E is document 1054384). Confidential and
+  highly confidential sessions list with no link (`no-public-file`); a hearing day can be withheld whole, as
+  December 5, 2024 is in 24AL-0275E, where only "Highly Confidential Transcripts" is listed for the evidentiary
+  session.
 - **Dates.** A decision's listing date is its mailed (issued) date; the PDF's cover also prints an adopted date,
   which is earlier. Revised testimony ("Rev. 1") keeps the original date on its cover; the listing date is the date
   the revision was filed.

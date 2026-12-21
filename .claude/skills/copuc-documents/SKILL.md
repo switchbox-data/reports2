@@ -93,7 +93,8 @@ service list).
   their law firm, one member's name, or "Unknown" (Western Resource Advocates and Sierra Club in 24AL-0275E; even
   a utility's rebuttal can list as "Unknown"). Search titles, not only `--party`.
 - **Not everything listed is public.** Highly confidential documents (rate design workbooks, load studies) appear
-  in a filing with no document id, and hearing transcripts often have no filing id. Say so in the triage table
+  in a filing with no document id. Hearing transcripts have no filing id: `docket --type Transcript` lists them as
+  `doc:<id>` (fetch that id) or `no-public-file` (a confidential session). Say so in the triage table
   instead of dropping them silently.
 - **The outcome** is the last non-interim Commission decision (`C25-0183`), then any decision on applications for
   rehearing, reargument or reconsideration ("RRR"), then the utility's compliance advice letter, which may sit in a

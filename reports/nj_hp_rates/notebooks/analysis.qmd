@@ -1,9 +1,12 @@
 ---
-title: ANALYSIS TEMPLATE
+title: NJ PSE&G Bill Change Analysis — Posted Residential Tariff (Default Mode)
 
 toc: true
 reference-location: margin
 fig-cap-location: bottom
+execute:
+  warning: false
+  message: false
 
 appendix-style: default
 citation-location: document
@@ -14,3 +17,525 @@ format:
   html:
     page-layout: full
 ---
+
+This notebook reads the first set of CAIRO runs for PSE&G, New Jersey's largest electric
+utility, and checks that their outputs make sense. The runs answer one question: if we take
+PSE&G's residential rates as they exist today, how do customers' bills change when they
+switch to a heat pump?
+
+The runs come from rate-design-platform's Prefect pipeline
+(`rate_design/hp_rates/nj/config/scenarios/pipeline_pseg.yaml`, issue #683). There are four:
+upgrade 00 (homes as they are today) and upgrade 02 (the same homes retrofitted with a heat
+pump), each with a delivery run and a supply run. Both bill PSE&G's posted 2025 residential
+tariff exactly as filed.
+
+**Caveat up front.** Some of the batch's inputs are dummies, pending the real data:
+
+- The marginal costs (bulk transmission, distribution and sub-transmission, supply energy and
+  capacity) are all zero. Every building's marginal cost, and so its change in marginal cost,
+  is therefore $0, and the incremental cost of service section below only shows the revenue
+  side.
+- The revenue requirement is a "large number" (1e12), so CAIRO bills the posted tariff
+  without recalibrating it. This is intentional and stays: neither bill change nor
+  incremental cost of service uses the revenue requirement.
+
+Bills do not depend on either dummy, so the bill-change numbers here are real.
+
+## Setup
+
+We use the same helpers as the Maryland notebooks, from
+[`lib/rates_analysis/`](../../../lib/rates_analysis/).
+
+```{python}
+#| label: setup
+
+from __future__ import annotations
+
+import pickle
+from pathlib import Path
+from typing import cast
+
+import polars as pl
+import yaml
+from great_tables import GT
+
+from lib.quarto import display_figure, display_gt
+from lib.rates_analysis.cos_funcs import (
+    incremental_cost_delta_with_gap,
+    incremental_cost_summary_by_heating_type,
+)
+from lib.rates_analysis.rate_case_funcs import (
+    HEATING_TYPE_LABELS,
+    bill_change_incidence,
+    bill_delta_between_segments,
+    load_master_bills,
+    plot_bill_change_quadrants,
+    plot_weighted_bill_change_hist,
+    segment_name,
+    segment_upgrade,
+)
+
+report_vars: dict = {}
+```
+
+## Parameters
+
+The batch lives in `batch_config.yaml` beside this report, so re-pointing the notebook at a
+re-run (for example once the real marginal costs land) is a one-file change.
+
+```{python}
+#| label: params
+
+_batch_config = yaml.safe_load(Path("../batch_config.yaml").read_text())
+
+STATE = _batch_config["STATE"]
+BATCH = _batch_config["BATCH"]
+UTILITY = _batch_config["UTILITY"]
+SCENARIO = _batch_config["BASELINE_BILL_SCENARIO"]
+
+# PSE&G's 2025 residential customer count (EIA-861), the revenue-requirement file's
+# test_year_customer_count. ResStock weights are scaled to sum to it.
+EIA_YEAR = 2025
+PSEG_EIA_UTILITY_ID = 15477
+
+print(f"state={STATE}  batch={BATCH}  utility={UTILITY}  scenario={SCENARIO}")
+```
+
+A Prefect batch writes one master table per `{scenario}_{stage}` segment. For this
+scenario the two "stages" are only slot names: both bill the posted tariff.
+
+- **`precalc`**: ResStock upgrade 00, homes as they are today. This is the **before**.
+- **`calibrated`**: ResStock upgrade 02, the same homes with a heat pump. This is the
+  **after**.
+
+```{python}
+#| label: segments
+
+SEG_BEFORE = segment_name(SCENARIO, "precalc")
+SEG_AFTER = segment_name(SCENARIO, "calibrated")
+print(f"before: {SEG_BEFORE}\nafter:  {SEG_AFTER}")
+```
+
+## Import data
+
+The master bills table has one row per building per month, plus an `Annual` row. We keep
+the annual rows for both segments.
+
+```{python}
+#| label: load-bills
+
+bills_before = cast(
+    "pl.DataFrame",
+    load_master_bills(STATE, BATCH, SEG_BEFORE).filter(pl.col("month") == "Annual").collect(),
+)
+bills_after = cast(
+    "pl.DataFrame",
+    load_master_bills(STATE, BATCH, SEG_AFTER).filter(pl.col("month") == "Annual").collect(),
+)
+print(bills_before.shape, bills_after.shape)
+```
+
+Let's look at a few rows of the before segment.
+
+```{python}
+#| label: show-bills
+
+bills_before.select(
+    "bldg_id",
+    "weight",
+    "postprocess_group.heating_type_v2",
+    "elec_grid_kwh",
+    "elec_fixed_charge",
+    "elec_delivery_bill",
+    "elec_supply_bill",
+    "elec_total_bill",
+    "gas_total_bill",
+    "energy_total_bill",
+).head()
+```
+
+Each row is one ResStock housing unit, standing in for `weight` PSE&G residential customers.
+The columns we use:
+
+| Column                              | Description                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------------- |
+| `weight`                            | PSE&G residential customers this building represents                             |
+| `postprocess_group.heating_type_v2` | Heating fuel before the retrofit (taken from upgrade 00 in both segments)        |
+| `elec_grid_kwh`                     | Annual electricity drawn from the grid, kWh                                      |
+| `elec_fixed_charge`                 | Annual electric customer charge                                                  |
+| `elec_delivery_bill`                | Annual electric delivery charges, volumetric                                     |
+| `elec_supply_bill`                  | Annual electric supply charges (from the supply run)                             |
+| `elec_total_bill`                   | Fixed + delivery + supply                                                        |
+| `gas_total_bill`                    | Annual gas bill, from the building's gas utility tariff                          |
+| `energy_total_bill`                 | Electric + gas + propane + oil                                                   |
+
+## Sanity checks
+
+First, both segments hold the same buildings, so every before/after difference is a
+same-home comparison.
+
+```{python}
+#| label: check-same-buildings
+
+assert bills_before["bldg_id"].is_unique, "duplicate buildings in the before segment"
+assert set(bills_before["bldg_id"]) == set(bills_after["bldg_id"]), "segments hold different buildings"
+n_bldgs = bills_before.height
+report_vars["n_resstock_bldgs"] = n_bldgs
+print(f"{n_bldgs:,} buildings in both segments")
+```
+
+Each segment should come from the upgrade we expect: 00 before, 02 after.
+
+```{python}
+#| label: check-upgrades
+
+upgrade_before = segment_upgrade(STATE, BATCH, SEG_BEFORE)
+upgrade_after = segment_upgrade(STATE, BATCH, SEG_AFTER)
+assert (upgrade_before, upgrade_after) == (0, 2), (upgrade_before, upgrade_after)
+print(f"before: upgrade {upgrade_before:02d}   after: upgrade {upgrade_after:02d}")
+```
+
+The electric bill's three parts should add up to its total, in every building and both
+segments.
+
+```{python}
+#| label: check-bill-components
+
+for _name, _df in [("before", bills_before), ("after", bills_after)]:
+    _gap = _df.select(
+        (
+            pl.col("elec_total_bill")
+            - pl.col("elec_fixed_charge")
+            - pl.col("elec_delivery_bill")
+            - pl.col("elec_supply_bill")
+        )
+        .abs()
+        .max()
+    ).item()
+    assert _gap < 0.01, f"{_name}: electric bill parts do not sum to the total (max gap ${_gap:.4f})"
+print("fixed + delivery + supply = total in every building")
+```
+
+Now we compare the before segment with what PSE&G reports to EIA. We read PSE&G's 2025
+residential row from EIA-861 (via PUDL).
+
+```{python}
+#| label: load-eia
+
+eia = (
+    pl.read_parquet(f"s3://data.sb/eia/861/electric_utility_stats/year={EIA_YEAR}/state=NJ/data.parquet")
+    .filter(pl.col("utility_id_eia") == PSEG_EIA_UTILITY_ID)
+    .select("utility_name", "residential_customers", "residential_sales_mwh", "residential_sales_revenue")
+)
+assert eia.height == 1, "expected one PSE&G row in EIA-861"
+eia
+```
+
+ResStock weights should sum to PSE&G's customer count, and average use and bills should land
+near EIA's. Two differences are expected. ResStock homes tend to use more electricity than
+utility sales imply. And EIA's revenue covers only customers PSE&G supplies; customers who
+buy supply from a third party pay PSE&G delivery only, which lowers EIA's revenue per
+customer.
+
+```{python}
+#| label: tbl-eia-comparison
+#| tbl-cap: "PSE&G residential customers, use and bills: the before segment vs. EIA-861 (2025)."
+
+_w = pl.col("weight")
+_model = bills_before.select(
+    _w.sum().alias("customers"),
+    ((pl.col("elec_grid_kwh") * _w).sum() / _w.sum()).alias("kwh_per_customer"),
+    ((pl.col("elec_total_bill") * _w).sum() / _w.sum()).alias("bill_per_customer"),
+)
+_eia_customers = float(eia["residential_customers"][0])
+_eia_kwh = float(eia["residential_sales_mwh"][0]) * 1000 / _eia_customers
+_eia_bill = float(eia["residential_sales_revenue"][0]) / _eia_customers
+
+eia_comparison = pl.DataFrame(
+    {
+        "metric": ["Residential customers", "kWh per customer", "Electric bill per customer", "$ per kWh"],
+        "model": [
+            _model["customers"][0],
+            _model["kwh_per_customer"][0],
+            _model["bill_per_customer"][0],
+            _model["bill_per_customer"][0] / _model["kwh_per_customer"][0],
+        ],
+        "eia_861": [_eia_customers, _eia_kwh, _eia_bill, _eia_bill / _eia_kwh],
+    }
+).with_columns((pl.col("model") / pl.col("eia_861") - 1).round(6).alias("difference"))
+
+assert abs(eia_comparison["difference"][0]) < 1e-6, "weights do not sum to the EIA customer count"
+report_vars["kwh_per_customer_vs_eia"] = float(eia_comparison["difference"][1])
+
+display_gt(
+    GT(eia_comparison, rowname_col="metric")
+    .fmt_number(columns=["model", "eia_861"], rows=[0, 1], decimals=0)
+    .fmt_currency(columns=["model", "eia_861"], rows=[2], decimals=0)
+    .fmt_currency(columns=["model", "eia_861"], rows=[3], decimals=3)
+    .fmt_percent(columns="difference", decimals=1)
+    .cols_label(model="Model (upgrade 00)", eia_861="EIA-861", difference="Difference")
+)
+```
+
+Weights match EIA's customer count exactly. Average use is
+`{python} f"{report_vars['kwh_per_customer_vs_eia']:.0%}"` above EIA's, which explains most
+of the gap in bills; per kWh the two are close.
+
+Finally, how PSE&G's customers heat their homes today. Each building's weight is the number
+of customers it represents, so weighted shares are customer shares.
+
+```{python}
+#| label: heating-type-shares
+
+heating_shares = (
+    bills_before.group_by(pl.col("postprocess_group.heating_type_v2").alias("heating_type"))
+    .agg(pl.len().alias("buildings"), pl.col("weight").sum().alias("customers"))
+    .with_columns((pl.col("customers") / pl.col("customers").sum()).alias("share"))
+    .sort("customers", descending=True)
+)
+report_vars["pct_customers_natgas"] = float(
+    heating_shares.filter(pl.col("heating_type") == "natgas")["share"][0]
+)
+heating_shares
+```
+
+## Bill change after a heat pump
+
+We diff each building's annual bill between the before and after segments with
+`bill_delta_between_segments()`. We do it twice: once for the electric bill alone, once for
+the total energy bill (electric + gas + oil + propane), since a heat pump raises the electric
+bill and lowers or removes the fuel bill. Homes that already have a heat pump are left out;
+they are not converting.
+
+```{python}
+#| label: compute-bill-deltas
+
+delta_total = bill_delta_between_segments(STATE, BATCH, SEG_BEFORE, SEG_AFTER, bill_col="energy_total_bill").filter(
+    ~pl.col("has_hp")
+)
+delta_elec = bill_delta_between_segments(STATE, BATCH, SEG_BEFORE, SEG_AFTER, bill_col="elec_total_bill").filter(
+    ~pl.col("has_hp")
+)
+delta_total.head()
+```
+
+Here is the weighted average change by heating fuel, and the share of customers whose total
+energy bill rises.
+
+```{python}
+#| label: tbl-bill-change-by-heating-type
+#| tbl-cap: "Average annual bill change after a heat pump, by heating fuel before the retrofit (PSE&G posted residential tariff)."
+
+def _summarize(delta: pl.DataFrame, prefix: str) -> pl.DataFrame:
+    w = pl.col("weight")
+    return delta.group_by("heating_type_v2").agg(
+        ((pl.col("bill_before") * w).sum() / w.sum()).alias(f"{prefix}_before"),
+        ((pl.col("delta") * w).sum() / w.sum()).alias(f"{prefix}_delta"),
+        ((pl.col("delta") > 0).cast(pl.Float64) * w).sum().truediv(w.sum()).alias(f"{prefix}_pct_increase"),
+        w.sum().alias("customers"),
+    )
+
+
+bill_change_by_heating = (
+    _summarize(delta_elec, "elec")
+    .drop("customers")
+    .join(_summarize(delta_total, "total"), on="heating_type_v2")
+    .with_columns(pl.col("heating_type_v2").replace_strict(HEATING_TYPE_LABELS).alias("heating_type"))
+    .sort("customers", descending=True)
+    .select(
+        "heating_type",
+        "customers",
+        "elec_before",
+        "elec_delta",
+        "total_before",
+        "total_delta",
+        "total_pct_increase",
+    )
+)
+
+display_gt(
+    GT(bill_change_by_heating, rowname_col="heating_type")
+    .fmt_number(columns="customers", decimals=0)
+    .fmt_currency(columns=["elec_before", "elec_delta", "total_before", "total_delta"], decimals=0)
+    .fmt_percent(columns="total_pct_increase", decimals=0)
+    .tab_spanner("Electric bill", columns=["elec_before", "elec_delta"])
+    .tab_spanner("Total energy bill", columns=["total_before", "total_delta", "total_pct_increase"])
+    .cols_label(
+        customers="Customers",
+        elec_before="Before",
+        elec_delta="Change",
+        total_before="Before",
+        total_delta="Change",
+        total_pct_increase="Share with an increase",
+    )
+)
+```
+
+Electric resistance homes' electric bills should fall (a heat pump uses far less electricity
+than resistance heat), and fuel-heated homes' electric bills should rise. Let's check both
+directions, since a flipped sign would mean the segments were swapped.
+
+```{python}
+#| label: check-direction
+
+_by_type = {r["heating_type"]: r for r in bill_change_by_heating.iter_rows(named=True)}
+assert _by_type["Electric resistance"]["elec_delta"] < 0, "resistance homes' electric bills should fall"
+for _fuel in ["Natural gas", "Oil/propane"]:
+    assert _by_type[_fuel]["elec_delta"] > 0, f"{_fuel} homes' electric bills should rise"
+print("signs as expected")
+```
+
+Now the incidence for the two largest converting groups: natural gas and oil/propane.
+
+```{python}
+#| label: incidence
+
+incidence_natgas = bill_change_incidence(delta_total.filter(pl.col("heating_type_v2") == "natgas"))
+incidence_delivered = bill_change_incidence(delta_total.filter(pl.col("heating_type_v2") == "delivered_fuels"))
+
+for _key, _inc in [("natgas", incidence_natgas), ("delivered", incidence_delivered)]:
+    report_vars[f"pct_{_key}_hp_bill_increase"] = _inc["pct_increase"]
+    report_vars[f"mean_{_key}_hp_bill_delta"] = _inc["mean_delta"]
+    report_vars[f"median_{_key}_hp_bill_delta"] = _inc["median_delta"]
+
+pl.DataFrame(
+    [
+        {"heating_type": "Natural gas", **incidence_natgas},
+        {"heating_type": "Oil/propane", **incidence_delivered},
+    ]
+)
+```
+
+`{python} f"{report_vars['pct_natgas_hp_bill_increase']:.0%}"` of gas-heated PSE&G homes would
+pay more for energy overall after switching to a heat pump on today's rates, a mean change of
+`{python} f"${report_vars['mean_natgas_hp_bill_delta']:,.0f}"` a year (median
+`{python} f"${report_vars['median_natgas_hp_bill_delta']:,.0f}"`). Oil and propane homes mostly
+save: `{python} f"{1 - report_vars['pct_delivered_hp_bill_increase']:.0%}"` see a decrease,
+a mean change of `{python} ('−' if report_vars['mean_delivered_hp_bill_delta'] < 0 else '') + f"${abs(report_vars['mean_delivered_hp_bill_delta']):,.0f}"` a year.
+
+The quadrant chart bins the same comparison into savings and losses, above and below $1,000
+a year.
+
+```{python}
+#| label: fig-bill-change-quadrants
+#| fig-cap: "Change in total annual energy bill after switching to a heat pump, by heating fuel before the retrofit, on PSE&G's posted residential tariff."
+
+# plotnine output embeds as base64 text in this pipeline; display_figure emits a clean SVG
+display_figure(
+    plot_bill_change_quadrants(
+        STATE,
+        BATCH,
+        SEG_BEFORE,
+        SEG_AFTER,
+        bill_col="energy_total_bill",
+        rate_name="posted PSE&G residential rate",
+    ).draw()
+)
+```
+
+And the full distribution for gas-heated homes:
+
+```{python}
+#| label: fig-hist-natgas-bill-change
+#| fig-cap: "Distribution of the change in total annual energy bill for gas-heated PSE&G homes after switching to a heat pump."
+
+display_figure(
+    plot_weighted_bill_change_hist(
+        delta_total.filter(pl.col("heating_type_v2") == "natgas"),
+        "Gas-heated homes switching to a heat pump, PSE&G posted residential rate",
+    ).draw()
+)
+```
+
+## Incremental cost of service
+
+Incremental cost of service compares, for each home that converts, the change in what it pays
+PSE&G for delivery with the change in the marginal cost it imposes on the delivery system:
+
+- **Change in delivery revenue**: `annual_bill_delivery` (delivery charges plus the customer
+  charge), after minus before.
+- **Change in marginal cost**: `economic_burden_delivery`, the building's hourly load times
+  the hourly delivery marginal cost, after minus before.
+- **Overpayment**: the first minus the second. Positive means the home pays more for its new
+  load than that load costs to serve.
+
+Neither column uses the revenue requirement, so this analysis comes from the same two
+segments as the bill change.
+
+```{python}
+#| label: compute-incremental-cost
+
+cost_delta = incremental_cost_delta_with_gap(STATE, UTILITY, BATCH, SEG_BEFORE, SEG_AFTER)
+cost_delta.select(
+    "bldg_id",
+    "heating_type_v2",
+    "delta_annual_kwh_grid",
+    "delta_annual_bill_delivery",
+    "delta_economic_burden_delivery",
+    "overpayment_volumetric_fc",
+).head()
+```
+
+With the zero dummy marginal costs, every building's marginal cost should be zero, so the
+overpayment should equal the change in delivery revenue exactly. When the real marginal costs
+replace the dummies, this check will fail and should be removed.
+
+```{python}
+#| label: check-dummy-mc
+
+assert cost_delta["economic_burden_delivery_before"].abs().max() == 0
+assert cost_delta["economic_burden_delivery_after"].abs().max() == 0
+assert (cost_delta["overpayment_volumetric_fc"] - cost_delta["delta_annual_bill_delivery"]).abs().max() == 0
+print("marginal costs are zero; overpayment = change in delivery revenue")
+```
+
+The summary by heating fuel:
+
+```{python}
+#| label: tbl-incremental-cost
+#| tbl-cap: "Average change in grid use, delivery revenue and delivery marginal cost after a heat pump, by heating fuel before the retrofit. Marginal costs are zero-filled dummies in this batch."
+
+incremental_cost = incremental_cost_summary_by_heating_type(cost_delta).select(
+    "heating_type",
+    "n_weighted",
+    "avg_kwh_before",
+    "avg_kwh_delta",
+    "revenue_avg_delta",
+    "revenue_dollars_per_incremental_kwh",
+    "mc_avg_delta",
+)
+report_vars["natgas_avg_kwh_delta"] = float(
+    incremental_cost.filter(pl.col("heating_type") == "Natural gas")["avg_kwh_delta"][0]
+)
+
+display_gt(
+    GT(incremental_cost, rowname_col="heating_type")
+    .fmt_number(columns=["n_weighted", "avg_kwh_before", "avg_kwh_delta"], decimals=0)
+    .fmt_currency(columns=["revenue_avg_delta", "mc_avg_delta"], decimals=0)
+    .fmt_currency(columns="revenue_dollars_per_incremental_kwh", decimals=3)
+    .cols_label(
+        n_weighted="Customers",
+        avg_kwh_before="kWh before",
+        avg_kwh_delta="Change in kWh",
+        revenue_avg_delta="Change in delivery revenue",
+        revenue_dollars_per_incremental_kwh="Delivery revenue per added kWh",
+        mc_avg_delta="Change in marginal cost",
+    )
+)
+```
+
+A gas-heated home adds about `{python} f"{report_vars['natgas_avg_kwh_delta']:,.0f}"` kWh a
+year after the retrofit. The revenue side of the comparison is in place; the marginal-cost
+side waits on the real bulk transmission and distribution 8760s.
+
+## Export
+
+The last cell writes the report variables for `index.qmd`.
+
+```{python}
+#| label: export
+
+Path("../cache").mkdir(exist_ok=True)
+Path("../cache/report_variables.pkl").write_bytes(pickle.dumps(report_vars))
+report_vars
+```

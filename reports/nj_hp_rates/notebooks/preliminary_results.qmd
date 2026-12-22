@@ -14,10 +14,11 @@ format:
     page-layout: full
 ---
 
-What happens when PSE&G residential customers switch to a heat pump on today's rates? We
-compare each ResStock home before (upgrade 00) and after (upgrade 02) the retrofit, both
-billed on PSE&G's posted 2025 residential tariff (rate-design-platform batch
-`nj_20261222_a`, issue #701).
+What happens when PSE&G residential customers switch to a heat pump on today's rates, and
+on a fair seasonal rate? We compare each ResStock home before (upgrade 00) and after
+(upgrade 02) the retrofit. Before is always billed on PSE&G's posted 2025 residential
+tariff; after is billed on the posted tariff and then on the fair rate
+(rate-design-platform batch `nj_20261222_b`, issues #701 and #703).
 
 **Caveats.** The distribution marginal cost is PSE&G's embedded cost, used as an upper bound.
 Both delivery marginal costs fall only in May through September. Supply marginal costs are
@@ -44,6 +45,7 @@ from lib.rates_analysis.cos_funcs import (
 from lib.rates_analysis.rate_case_funcs import (
     bill_change_incidence,
     bill_delta_between_segments,
+    load_master_bills,
     plot_bill_change_quadrants,
     plot_weighted_bill_change_hist,
     segment_name,
@@ -57,10 +59,12 @@ STATE = _batch_config["STATE"]
 BATCH = _batch_config["BATCH"]
 UTILITY = _batch_config["UTILITY"]
 SCENARIO = _batch_config["BASELINE_BILL_SCENARIO"]
+FAIR_SCENARIO = _batch_config["FAIR_RATE_SCENARIO"]
 
 # Both "stages" bill the posted tariff; they differ only in the ResStock upgrade.
 SEG_BEFORE = segment_name(SCENARIO, "precalc")  # upgrade 00, homes as they are today
 SEG_AFTER = segment_name(SCENARIO, "calibrated")  # upgrade 02, the same homes with a heat pump
+SEG_AFTER_FAIR = segment_name(FAIR_SCENARIO, "calibrated")  # upgrade 02 on the fair seasonal rate
 ```
 
 ```{python}
@@ -171,6 +175,81 @@ A gas-heated home pays PSE&G
 while its delivery marginal cost changes by
 `{python} ('−' if report_vars['natgas_delivery_mc_delta'] < 0 else '') + f"${abs(report_vars['natgas_delivery_mc_delta']):,.0f}"`,
 an overpayment of `{python} f"${report_vars['natgas_overpayment']:,.0f}"` a year.
+
+## On a fair seasonal rate
+
+```{python}
+#| label: fair-rate-data
+#| echo: false
+#| output: false
+
+delta_total_fair = bill_delta_between_segments(
+    STATE, BATCH, SEG_BEFORE, SEG_AFTER_FAIR, bill_col="energy_total_bill"
+).filter(~pl.col("has_hp"))
+cost_delta_fair = incremental_cost_delta_with_gap(STATE, UTILITY, BATCH, SEG_BEFORE, SEG_AFTER_FAIR)
+assert set(delta_total_fair["bldg_id"]) == set(delta_total["bldg_id"])
+assert segment_upgrade(STATE, BATCH, SEG_AFTER_FAIR) == 2
+
+# The winter cut is the change in January's delivery rate per kWh (every Oct-May month moves
+# by the same amount, and January's two tiers share one rate).
+def _jan_rate(segment: str, name: str) -> pl.DataFrame:
+    return (
+        load_master_bills(STATE, BATCH, segment)
+        .filter((pl.col("month") == "Jan") & (pl.col("elec_grid_kwh") > 0))
+        .select("bldg_id", (pl.col("elec_delivery_bill") / pl.col("elec_grid_kwh")).alias(name))
+        .collect()
+    )
+
+
+_jan = _jan_rate(SEG_AFTER, "posted").join(_jan_rate(SEG_AFTER_FAIR, "fair"), on="bldg_id")
+_cut = _jan["posted"] - _jan["fair"]
+assert _cut.max() - _cut.min() < 1e-6, "the January cut should be the same for every home"
+report_vars["fair_winter_cut_cents"] = float(_cut.mean()) * 100
+
+incidence_natgas_fair = bill_change_incidence(delta_total_fair.filter(pl.col("heating_type_v2") == "natgas"))
+report_vars["pct_natgas_hp_bill_increase_fair"] = incidence_natgas_fair["pct_increase"]
+report_vars["mean_natgas_hp_bill_delta_fair"] = incidence_natgas_fair["mean_delta"]
+
+_summary_fair = incremental_cost_summary_by_heating_type(cost_delta_fair)
+for _label, _key in [("Natural gas", "natgas"), ("Oil/propane", "delivered")]:
+    _row = _summary_fair.filter(pl.col("heating_type") == _label).row(0, named=True)
+    report_vars[f"{_key}_overpayment_fair"] = _row["revenue_avg_delta"] - _row["mc_avg_delta"]
+```
+
+The fair seasonal rate keeps PSE&G's posted June–September rates, including the higher
+rate above 600 kWh a month. It lowers every October–May delivery rate by
+`{python} f"{report_vars['fair_winter_cut_cents']:.2f}"`¢/kWh, the amount that brings the
+average gas- or oil/propane-heated home's delivery overpayment after a heat pump to zero.
+The customer charge does not change. Before the retrofit, homes stay on the posted tariff.
+
+```{python}
+#| label: fig-bill-change-quadrants-fair
+#| echo: false
+#| fig-cap: "Change in total annual energy bill after switching to a heat pump, by heating fuel before the retrofit: before on PSE&G's posted residential tariff, after on the fair seasonal rate."
+
+display_figure(
+    plot_bill_change_quadrants(
+        STATE,
+        BATCH,
+        SEG_BEFORE,
+        SEG_AFTER_FAIR,
+        bill_col="energy_total_bill",
+        rate_name="fair seasonal rate",
+    ).draw()
+)
+```
+
+On the fair rate, `{python} f"{report_vars['pct_natgas_hp_bill_increase_fair']:.0%}"` of
+gas-heated homes pay more for energy overall after switching (versus
+`{python} f"{report_vars['pct_natgas_hp_bill_increase']:.0%}"` on the posted tariff), and
+the mean change is
+`{python} ('−' if report_vars['mean_natgas_hp_bill_delta_fair'] < 0 else '+') + f"${abs(report_vars['mean_natgas_hp_bill_delta_fair']):,.0f}"`
+a year. The average gas-heated home's delivery overpayment falls from
+`{python} f"${report_vars['natgas_overpayment']:,.0f}"` to
+`{python} ('−' if report_vars['natgas_overpayment_fair'] < 0 else '') + f"${abs(report_vars['natgas_overpayment_fair']):,.0f}"`.
+
+The fair rate is not revenue-neutral: it lowers winter bills for every customer on it, and
+nothing here recovers that revenue.
 
 ```{python}
 #| label: export

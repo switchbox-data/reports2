@@ -1,0 +1,182 @@
+---
+title: "NJ PSE&G: Bill Change and Overpayment After a Heat Pump (Preliminary)"
+
+toc: true
+reference-location: margin
+fig-cap-location: bottom
+execute:
+  echo: false
+  warning: false
+  message: false
+
+format:
+  html:
+    page-layout: full
+---
+
+What happens when PSE&G residential customers switch to a heat pump on today's rates? We
+compare each ResStock home before (upgrade 00) and after (upgrade 02) the retrofit, both
+billed on PSE&G's posted 2025 residential tariff (rate-design-platform batch
+`nj_20261222_a`, issue #701).
+
+**Caveats.** The distribution marginal cost is PSE&G's embedded cost, used as an upper bound.
+Both delivery marginal costs fall only in May through September. Supply marginal costs are
+still zero, so overpayment covers delivery only.
+
+```{python}
+#| label: setup
+#| echo: false
+#| output: false
+
+from __future__ import annotations
+
+import pickle
+from pathlib import Path
+
+import polars as pl
+import yaml
+
+from lib.quarto import display_figure
+from lib.rates_analysis.cos_funcs import (
+    incremental_cost_delta_with_gap,
+    incremental_cost_summary_by_heating_type,
+)
+from lib.rates_analysis.rate_case_funcs import (
+    bill_change_incidence,
+    bill_delta_between_segments,
+    plot_bill_change_quadrants,
+    plot_weighted_bill_change_hist,
+    segment_name,
+    segment_upgrade,
+)
+
+report_vars: dict = {}
+
+_batch_config = yaml.safe_load(Path("../batch_config.yaml").read_text())
+STATE = _batch_config["STATE"]
+BATCH = _batch_config["BATCH"]
+UTILITY = _batch_config["UTILITY"]
+SCENARIO = _batch_config["BASELINE_BILL_SCENARIO"]
+
+# Both "stages" bill the posted tariff; they differ only in the ResStock upgrade.
+SEG_BEFORE = segment_name(SCENARIO, "precalc")  # upgrade 00, homes as they are today
+SEG_AFTER = segment_name(SCENARIO, "calibrated")  # upgrade 02, the same homes with a heat pump
+```
+
+```{python}
+#| label: load-data
+#| echo: false
+#| output: false
+
+# Homes that already have a heat pump are not converting, so both frames drop them.
+delta_total = bill_delta_between_segments(STATE, BATCH, SEG_BEFORE, SEG_AFTER, bill_col="energy_total_bill").filter(
+    ~pl.col("has_hp")
+)
+cost_delta = incremental_cost_delta_with_gap(STATE, UTILITY, BATCH, SEG_BEFORE, SEG_AFTER)
+
+assert (segment_upgrade(STATE, BATCH, SEG_BEFORE), segment_upgrade(STATE, BATCH, SEG_AFTER)) == (0, 2)
+assert delta_total["bldg_id"].is_unique and cost_delta["bldg_id"].is_unique
+assert set(delta_total["bldg_id"]) == set(cost_delta["bldg_id"])
+# Real marginal costs: nearly every home has one (a near-empty home with no summer load can be $0).
+assert (cost_delta["economic_burden_delivery_before"] > 0).mean() > 0.99
+_gap = cost_delta["overpayment_volumetric_fc"] - (
+    cost_delta["delta_annual_bill_delivery"] - cost_delta["delta_economic_burden_delivery"]
+)
+assert _gap.abs().max() < 1e-6
+```
+
+```{python}
+#| label: report-vars
+#| echo: false
+#| output: false
+
+incidence_natgas = bill_change_incidence(delta_total.filter(pl.col("heating_type_v2") == "natgas"))
+incidence_delivered = bill_change_incidence(delta_total.filter(pl.col("heating_type_v2") == "delivered_fuels"))
+for _key, _inc in [("natgas", incidence_natgas), ("delivered", incidence_delivered)]:
+    report_vars[f"pct_{_key}_hp_bill_increase"] = _inc["pct_increase"]
+    report_vars[f"mean_{_key}_hp_bill_delta"] = _inc["mean_delta"]
+    report_vars[f"median_{_key}_hp_bill_delta"] = _inc["median_delta"]
+
+_summary = incremental_cost_summary_by_heating_type(cost_delta)
+for _label, _key in [("Natural gas", "natgas"), ("Oil/propane", "delivered"), ("All non-HP", "all")]:
+    _row = _summary.filter(pl.col("heating_type") == _label).row(0, named=True)
+    report_vars[f"{_key}_delivery_revenue_delta"] = _row["revenue_avg_delta"]
+    report_vars[f"{_key}_delivery_mc_delta"] = _row["mc_avg_delta"]
+    report_vars[f"{_key}_overpayment"] = _row["revenue_avg_delta"] - _row["mc_avg_delta"]
+```
+
+## Who saves and who pays more
+
+```{python}
+#| label: fig-bill-change-quadrants
+#| echo: false
+#| fig-cap: "Change in total annual energy bill after switching to a heat pump, by heating fuel before the retrofit, on PSE&G's posted residential tariff."
+
+display_figure(
+    plot_bill_change_quadrants(
+        STATE,
+        BATCH,
+        SEG_BEFORE,
+        SEG_AFTER,
+        bill_col="energy_total_bill",
+        rate_name="posted PSE&G residential rate",
+    ).draw()
+)
+```
+
+`{python} f"{report_vars['pct_natgas_hp_bill_increase']:.0%}"` of gas-heated homes pay more
+for energy overall after switching, a mean change of
+`{python} f"${report_vars['mean_natgas_hp_bill_delta']:,.0f}"` a year. Oil and propane homes
+mostly save.
+
+## Bill change for gas-heated homes
+
+```{python}
+#| label: fig-hist-natgas-bill-change
+#| echo: false
+#| fig-cap: "Distribution of the change in total annual energy bill (electric, gas, oil and propane) for gas-heated PSE&G homes after switching to a heat pump."
+
+display_figure(
+    plot_weighted_bill_change_hist(
+        delta_total.filter(pl.col("heating_type_v2") == "natgas"),
+        "Gas-heated homes switching to a heat pump, PSE&G posted residential rate",
+        show_mean_median=True,
+    ).draw()
+)
+```
+
+## Delivery overpayment
+
+Overpayment is the change in what a home pays PSE&G for delivery (delivery charges plus the
+customer charge) minus the change in the delivery marginal cost it causes. Positive means
+the home pays more for its new load than that load costs to deliver.
+
+```{python}
+#| label: fig-hist-overpayment
+#| echo: false
+#| fig-cap: "Distribution of annual delivery overpayment per home after switching to a heat pump: change in delivery revenue minus change in delivery marginal cost, all PSE&G homes without a heat pump today."
+
+display_figure(
+    plot_weighted_bill_change_hist(
+        cost_delta.select(pl.col("overpayment_volumetric_fc").alias("delta"), "weight"),
+        "Delivery overpayment after a heat pump, PSE&G posted residential rate",
+        show_mean_median=True,
+        x_label="Change in delivery revenue minus change in delivery marginal cost ($/yr)",
+    ).draw()
+)
+```
+
+A gas-heated home pays PSE&G
+`{python} f"${report_vars['natgas_delivery_revenue_delta']:,.0f}"` more a year for delivery,
+while its delivery marginal cost changes by
+`{python} ('−' if report_vars['natgas_delivery_mc_delta'] < 0 else '') + f"${abs(report_vars['natgas_delivery_mc_delta']):,.0f}"`,
+an overpayment of `{python} f"${report_vars['natgas_overpayment']:,.0f}"` a year.
+
+```{python}
+#| label: export
+#| echo: false
+#| output: false
+
+Path("../cache").mkdir(exist_ok=True)
+Path("../cache/report_variables.pkl").write_bytes(pickle.dumps(report_vars))
+```

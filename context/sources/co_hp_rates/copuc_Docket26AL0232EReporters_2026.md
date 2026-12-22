@@ -6,9 +6,9 @@ public_url: https://www.documentcloud.org/documents/29045919-docket-26al-0232e-r
 short_url: https://pub.switch.box/copuc_Docket26AL0232EReporters_2026
 source_url: https://www.dora.state.co.us/pls/efi/efi.show_document?p_dms_document_id=1080307&p_session_id=
 md5: "486040e26ad66b6c382f1ce6deaebb1d"
-validated: 2026-12-21
+validated: 2026-12-22
 citation_scheme: page_line
-extraction_scope: "partial: cover and opening, PDF pp. 1-5; comment on demand-side programs and heat pumps, PDF pp. 67-70; comment asking to preserve tiered rates, PDF pp. 82-84"
+extraction_scope: 'partial: cover and opening, PDF pp. 1-5; end of a comment opposing the end of tiered rates, PDF p. 35; comment on demand-side programs and heat pumps, PDF pp. 67-70; comment asking to preserve tiered rates, PDF pp. 82-84'
 docket: 26AL-0232E
 pages_total: 101
 context: Transcript of the December 2, 2026 public comment hearing set by Decision C26-0694-I in Black Hills' 2026 electric rate case; the card is dated by the hearing and names the Commission as creator because it is the Commission's hearing record.
@@ -156,7 +156,37 @@ _Extractor note (not source text): The PDF's text layer carries a rotated "Submi
 {24} each case, please specify the Proceeding No.
 {25} 26AL-0232E.
 
-[PDF pp. 6-66 not transcribed: public comment by Ken Reliford (6:10), Noah Commerford (9:23), Steve Andrews (12:10), Monique Sanchez (16:16), Melissa Finn (19:5), Susie Jagd (22:9), Mark Aliff (24:14), Dolores Montoya (27:14), Tiffany Ciruli (29:3), Denley Kester (31:7), Dan Neilson (33:14), Sunny Chacon (35:16), Elvis Martinez (39:10), Andrea Naglich (42:24), Dave DeCenzo (47:19), Michael Messervy (52:19), Nick Voss (58:10) and Steven Sandoval (59:25), per the index on printed p. 2]
+[PDF pp. 6-34 not transcribed: public comment by Ken Reliford (6:10), Noah Commerford (9:23), Steve Andrews (12:10), Monique Sanchez (16:16), Melissa Finn (19:5), Susie Jagd (22:9), Mark Aliff (24:14), Dolores Montoya (27:14), Tiffany Ciruli (29:3), Denley Kester (31:7) and the start of the comment by Dan Neilson (33:14), per the index on printed p. 2]
+
+[PDF p. 35 | printed p. 35]
+
+{1} On top of that, eliminating the
+{2} tiered rate structure punishes low usage
+{3} households and seniors who conserve energy just
+{4} to lock in guaranteed corporate revenue.
+{5} Commissioners, your statutory duty is
+{6} to protect captive ratepayers, not Wall Street
+{7} dividends. Please slash Black Hills Energy's
+{8} authorized return on equity to its true low risk
+{9} cost of capital. Audit their capital spending
+{10} for gold plating and reject this rate hike.
+{11} We are not asking. We are not
+{12} begging. We are not pleading. We are telling
+{13} you, grow a backbone and just say no to Black
+{14} Hills Energy. Thank you.
+{15} CHAIRMAN BLANK: Thank you.
+{16} PUBLIC SPEAKER: First, thank you for
+{17} giving me the opportunity to speak about this
+{18} Black Hills Energy rate increase proposal.
+{19} My name is Sunny Chacon. I'm a
+{20} caretaker for my disabled veteran father who lost
+{21} his leg in a car accident in 2015 and is
+{22} wheelchair-bound. I'm here speaking as a Pueblo
+{23} resident and an electricity customer who is
+{24} increasingly concerned about the affordability of
+{25} basic utilities.
+
+[PDF pp. 36-66 not transcribed: rest of the public comment by Sunny Chacon (35:16), Elvis Martinez (39:10), Andrea Naglich (42:24), Dave DeCenzo (47:19), Michael Messervy (52:19), Nick Voss (58:10) and Steven Sandoval (59:25), per the index on printed p. 2]
 
 [PDF p. 67 | printed p. 67]
 

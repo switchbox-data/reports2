@@ -195,7 +195,8 @@ stop people from taking the rate only in winter.[^20]
 The bill evidence came from a ResStock load profile that Rewiring America developed for the Pueblo area. The
 modeled heat pump home with air conditioning used 13,084 kWh a year, against 7,862 kWh before the heat pump. Its
 annual base-rate bill was $2,047 on the flat rate, $2,103 on Black Hills's TOU rate, $1,525 on RS-HP and $1,549 on
-RS-HP-TOU.[^22] So Black Hills's TOU rate cost that home $56 more than the flat rate, and RS-HP saved it $522.
+RS-HP-TOU.[^22] So Black Hills's TOU rate cost that home $56 more than the flat rate, and RS-HP saved it $522. By our recount the $56 comes from counting weekend evenings as on-peak; with weekdays only, the TOU rate costs
+that home about $28 less than the flat rate (moderate confidence; see What we don't know).
 Whited described the saving as "approximately equivalent to the incremental annual operating cost for a heat pump
 relative to a gas furnace, for a customer in Pueblo", a gap that a 2022 SWEEP study put near $500 a year.[^23] The
 workbook behind the rate derivation was filed as highly confidential; the bill workbook is public only as a
@@ -278,8 +279,9 @@ holds a remote public comment hearing on January 19, 2027, from 5 to 7 p.m.[^39]
 
 The public record so far gives the Commission no push toward a heat pump rate. At the in-person comment hearings
 in Cañon City and Pueblo on December 1 and 2, 2026, no speaker raised one. In Pueblo, where the transcript's index
-lists 28 speakers, one asked the Commission to "preserve our tiered rates" and another to "promote things like
-heat pumps" through on-bill financing.[^41] The first request works against heat pump customers, whose added
+lists 28 speakers, two defended the tiered rate (one asked the Commission to "preserve our tiered rates", and
+another said ending it "punishes low usage households and seniors") and one asked it to "promote things like
+heat pumps" through on-bill financing.[^41] The tiered rate works against heat pump customers, whose added
 winter use is billed in the higher tier.
 
 That leaves Black Hills's compliance with the statute unexplained. The statute asks for a proposal "within a
@@ -435,16 +437,16 @@ few people.
 
 ##### Table 3: Four Colorado designs against Switchbox's criteria (our assessment)
 
-| Criterion                                                               | SWEEP pilot for Xcel (2023, denied)                                                          | Whited RS-HP for Black Hills (2024, denied)                                          | Black Hills optional TOU (2024 proposal, adopted at lower prices) | Xcel R-ESH pilot (in effect)                         |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------- | ---------------------------------------------------- |
-| Sized from the cost of serving heat pump load                           | No: four rules of thumb                                                                      | Partly: embedded class costs split 60% to summer, not heat pump customers' own costs | No                                                                | No: solved for the class-average customer            |
-| Deep winter per-kWh cut                                                 | Yes: winter prices half of summer                                                            | Yes: 5.95¢ against 14.8¢                                                             | No seasonal difference                                            | Off-peak only: 4.09¢ against 6.79¢                   |
-| Fixed charge unchanged                                                  | No: $20                                                                                      | Yes                                                                                  | Yes                                                               | No: $20 in winter                                    |
-| No price above the default                                              | No                                                                                           | No: summer 28.38¢ against 14.8¢                                                      | No: on-peak twice off-peak                                        | No: riders about 3.9% higher on-peak and in summer   |
-| Neutral for the class, not for one average customer or for participants | Average-customer test                                                                        | Class-wide if all enrolled; loses revenue as an optional rate                        | Class-wide                                                        | Average-customer test                                |
-| Open to all customers heating with a heat pump                          | Yes, capped at 5,000                                                                         | Yes, primary heat by attestation                                                     | Open to all residential                                           | No: rebate recipients in a date window, about 17,000 |
-| Automatic enrollment                                                    | No                                                                                           | No                                                                                   | No                                                                | No                                                   |
-| Share of the added bill removed for the average heat pump home          | Not computed for an average home; more than the whole increase for SWEEP's two modeled homes | About $522 of the bill; close to the operating-cost gap with gas                     | Raises the bill $56 at the proposed prices                        | About $125 of $396                                   |
+| Criterion                                                               | SWEEP pilot for Xcel (2023, denied)                                                          | Whited RS-HP for Black Hills (2024, denied)                                          | Black Hills optional TOU (2024 proposal, adopted at lower prices)             | Xcel R-ESH pilot (in effect)                         |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Sized from the cost of serving heat pump load                           | No: four rules of thumb                                                                      | Partly: embedded class costs split 60% to summer, not heat pump customers' own costs | No                                                                            | No: solved for the class-average customer            |
+| Deep winter per-kWh cut                                                 | Yes: winter prices half of summer                                                            | Yes: 5.95¢ against 14.8¢                                                             | No seasonal difference                                                        | Off-peak only: 4.09¢ against 6.79¢                   |
+| Fixed charge unchanged                                                  | No: $20                                                                                      | Yes                                                                                  | Yes                                                                           | No: $20 in winter                                    |
+| No price above the default                                              | No                                                                                           | No: summer 28.38¢ against 14.8¢                                                      | No: on-peak twice off-peak                                                    | No: riders about 3.9% higher on-peak and in summer   |
+| Neutral for the class, not for one average customer or for participants | Average-customer test                                                                        | Class-wide if all enrolled; loses revenue as an optional rate                        | Class-wide                                                                    | Average-customer test                                |
+| Open to all customers heating with a heat pump                          | Yes, capped at 5,000                                                                         | Yes, primary heat by attestation                                                     | Open to all residential                                                       | No: rebate recipients in a date window, about 17,000 |
+| Automatic enrollment                                                    | No                                                                                           | No                                                                                   | No                                                                            | No                                                   |
+| Share of the added bill removed for the average heat pump home          | Not computed for an average home; more than the whole increase for SWEEP's two modeled homes | About $522 of the bill; close to the operating-cost gap with gas                     | Raises the bill $56 as filed; lowers it about $28 by our weekday-only recount | About $125 of $396                                   |
 
 _Sources: notes 14, 20 to 23, 31, 47 to 52. The assessments are ours._
 
@@ -587,10 +589,17 @@ those are analyses, and none has been done in public.
   examined. The docket lists that day's transcript only as highly confidential, with no public file. The other
   hearing days are public; we searched them and found nothing on heat pump rates beyond the December 9 testimony
   cited above.
-- **An unverified lead in Whited's bill workbook.** The print shows 480 summer on-peak hours, which is four hours
-  on every summer day, weekends included, though the rate's peak is weekdays only. If weekends were counted, the
-  finding that Black Hills's TOU rate costs a heat pump home $56 more is overstated, and the Commission's finding that such
-  homes would pay more on that rate rests on it. We could not check formulas.
+- **Whited's bill workbook counts weekend evenings as on-peak (our finding, moderate confidence).** Black Hills's
+  TOU peak is 4 to 8 p.m. on non-holiday weekdays. In the workbook's hourly table, four hours are labeled "Peak" on
+  every day that is not a holiday, weekends included: for the heat pump home, 139 of the 474 summer peak hours and
+  260 of the 940 non-summer peak hours fall on Saturdays and Sundays, by the workbook's own 2024 dates. We joined
+  the hourly columns from the PDF print and reproduced her kWh totals exactly and her four bills to within a
+  dollar. Relabeling the weekend hours as off-peak moves about 640 kWh a year off-peak and puts the home's bill on
+  Black Hills's TOU rate at about $2,020, which is $28 less than on the flat rate, not $56 more. The RS-HP bill
+  does not change, and the RS-HP-TOU bill falls from $1,549 to about $1,525. Staff's Attachment ETO-15 is built on
+  the same workbook. The Commission's finding that such homes would pay more on the TOU rate rests on the $56.
+  Confidence is moderate for two reasons. We worked from a print and could not see the formulas. And the labels
+  sit on hours 17 to 20, which is 4 to 8 p.m. only if the hour column marks the end of each hour.
 - **The legislative hearings on the heat pump rate section.** Not obtained.
 - **Whether marginal-cost evidence would carry weight.** Every Colorado proposal so far rests on embedded costs.
 
@@ -648,7 +657,7 @@ memo on that once the conversation with Rewiring America and the Black Hills set
 - Colorado General Assembly, [_Senate Bill 24-214: House Committee of Reference Amendment L.018, Committee on State, Civic, Military, & Veterans Affairs_](https://pub.switch.box/coloradogeneralassembly_SenateBill24214_2024) (2024-05-04) [@coloradogeneralassembly_SenateBill24214_2024]. The amendment that moved the section into Senate Bill 24-214. Read in full.
 - Colorado General Assembly, [_Senate Bill 24-214: Implement State Climate Goals (Signed Act)_](https://pub.switch.box/coloradogeneralassembly_SenateBill24214_2024a) (2024-05-17) [@coloradogeneralassembly_SenateBill24214_2024a]. The enacted text of C.R.S. 40-3.2-110 and the rest of the act. Read in full.
 - Colorado Legislative Council Staff, [_Senate Bill 24-214: Final Fiscal Note, Implement State Climate Goals_](https://pub.switch.box/coloradolegislativecouncilstaff_SenateBill24214_2024) (2024-08-13) [@coloradolegislativecouncilstaff_SenateBill24214_2024]. The effective date and the fiscal note's description of the section. Read in full.
-- Colorado Energy Office, [_Accelerated Adoption of Heat Pump Technology: Analysis of a Potential Point-of-Sale Standard for Residential Air Conditioners in Colorado_](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025) (2025-06-01) [@coloradoenergyoffice_AcceleratedAdoptionHeat_2025]. The study the 2024 act ordered: what a heat pump saves by heating fuel, the price ratio at which it pays, and the recommendation to examine heat pump rates. Read in part: cover, contents and executive summary, PDF pp. 1-13; price tables, PDF pp. 22-24; household economics, PDF pp. 34-37; price ratio and rate structures, PDF pp. 46-51; PDF p. 99; conclusion, PDF pp. 105-106.
+- Colorado Energy Office, [_Accelerated Adoption of Heat Pump Technology: Analysis of a Potential Point-of-Sale Standard for Residential Air Conditioners in Colorado_](https://pub.switch.box/coloradoenergyoffice_AcceleratedAdoptionHeat_2025) (2025-06-01) [@coloradoenergyoffice_AcceleratedAdoptionHeat_2025]. The study the 2024 act ordered: what a heat pump saves by heating fuel, the price ratio at which it pays, and the recommendation to examine heat pump rates. Extracted in full (147 pages). Read in part: cover, contents and executive summary, PDF pp. 1-13; price tables, PDF pp. 22-24; household economics, PDF pp. 34-37; price ratio and rate structures, PDF pp. 46-51; PDF p. 99; conclusion, PDF pp. 105-106.
 
 **Commission decisions**
 
@@ -741,7 +750,7 @@ Claude drafted this memo on December 21, 2026 for Juan-Pablo Velez, from the doc
   filing and the Commission's rulings on heat pump rates. After the draft, four further agents, given only the memo and the library extracts, reread every footnoted
   sentence against its source and reported each difference; the draft was corrected from their reports. Every
   pinpoint was then taken from the extract with the library's citation tool and linked to a highlight of the
-  passage. Of the 177 linked pinpoints, 144 open on a highlighted passage and 33 open on the page only: tables, figures and tariff sheets, where the highlighter could not match the text. Notes 2, 32 and 56 describe material that is not in the library and carry no link.
+  passage. Of the 178 linked pinpoints, 145 open on a highlighted passage and 33 open on the page only: tables, figures and tariff sheets, where the highlighter could not match the text. Notes 2, 32 and 56 describe material that is not in the library and carry no link.
 - **Corrections to the request.** The request referred to the statute as "43.2-110" (it is § 40-3.2-110), to
   Xcel's schedule as "RESH" (it is R-ESH), to a heat pump rate filed in Black Hills's 2026 case (there is none),
   to Xcel's 2025 rate case as the source of the time-of-use baseline and as having concluded in August (the
@@ -756,14 +765,16 @@ Claude drafted this memo on December 21, 2026 for Juan-Pablo Velez, from the doc
   21, 2026, after the first draft. The study was read in part (executive summary, price tables, household
   economics, the discussion of rates and the conclusion). The transcripts were searched by keyword for heat
   pumps, the statute, time-of-use and tiered rates, electric heating and the rate design witnesses, and the
-  matching pages were read; only the December 2, 2026 transcript is cited and in the library.
+  matching pages were read; only the December 2, 2026 transcript is cited and in the library. On December 22 the
+  study was extracted in full, and the hourly columns of Whited's bill workbook were joined from its PDF print to
+  test the weekend on-peak lead; the recount is ours and is described under What we don't know.
 - **Not reached.** Native spreadsheets (the public site serves PDF prints only); Whited's confidential rate
   workbook; the December 5, 2024 evidentiary hearing transcript, which is listed only as highly confidential;
   legislative hearing audio; the
   rehearing applications in the Black Hills gas case; Atmos Energy's clean heat plan. The fate of House Bill
   24-1352 comes from a web summary of the legislature's bill page.
 - **Where a reviewer should look.** The inference that R-ESH took effect by operation of law; the reading that the
-  Phase II case is the likely home of Xcel's permanent rate; the weekend on-peak lead in Whited's workbook; and the
+  Phase II case is the likely home of Xcel's permanent rate; our weekday-only recount of Whited's bill workbook; and the
   appraisal table, which applies criteria written for New England and Mid-Atlantic utilities to designs we have
   not modeled.
 - **Reader check.** Skipped at the requester's instruction to proceed without checking; depth assumes a reader
@@ -851,7 +862,7 @@ Claude drafted this memo on December 21, 2026 for Juan-Pablo Velez, from the doc
 
 [^40]: Colorado Public Utilities Commission, _Decision C26-0452_, Docket 26AL-0232E, ¶ 12 at [4](https://pub.switch.box/copuc_Docket26AL0232EDecision_2026#p4/a2839412) (July 9, 2026) [@copuc_Docket26AL0232EDecision_2026].
 
-[^41]: _Reporter's Transcript of Public Comment Hearing_, Docket 26AL-0232E, at [84:15–18](https://pub.switch.box/copuc_Docket26AL0232EReporters_2026#p84/a2839487) and [69:1–5](https://pub.switch.box/copuc_Docket26AL0232EReporters_2026#p69/a2839488), with the index of speakers at [2](https://pub.switch.box/copuc_Docket26AL0232EReporters_2026#p2) (Dec. 2, 2026) [@copuc_Docket26AL0232EReporters_2026]. We searched both hearing transcripts for "heat pump"; the only match is the passage quoted. The December 1 transcript (E-Filings document 1080041) is not in the library.
+[^41]: _Reporter's Transcript of Public Comment Hearing_, Docket 26AL-0232E, at [84:15–18](https://pub.switch.box/copuc_Docket26AL0232EReporters_2026#p84/a2839487), [35:1–4](https://pub.switch.box/copuc_Docket26AL0232EReporters_2026#p35/a2839525) and [69:1–5](https://pub.switch.box/copuc_Docket26AL0232EReporters_2026#p69/a2839488), with the index of speakers at [2](https://pub.switch.box/copuc_Docket26AL0232EReporters_2026#p2) (Dec. 2, 2026) [@copuc_Docket26AL0232EReporters_2026]. We searched both hearing transcripts for "heat pump"; the only match is the passage quoted. The December 1 transcript (E-Filings document 1080041) is not in the library.
 
 [^42]: Xcel Energy Colorado et al., _Comprehensive Settlement Agreement_, Hearing Exhibit 116, Docket 25A-0044EG, ¶ 21 at [11](https://pub.switch.box/psco_Docket25A0044EGHearing_2025#p11/a2839413)–[12](https://pub.switch.box/psco_Docket25A0044EGHearing_2025#p12/a2839414) and ¶ 41.d at [19](https://pub.switch.box/psco_Docket25A0044EGHearing_2025#p19/a2839415) (July 29, 2025) [@psco_Docket25A0044EGHearing_2025].
 

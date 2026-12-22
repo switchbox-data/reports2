@@ -32,7 +32,8 @@ anything written about it. Most of this came from researching the DOE water heat
 
 ## State regulatory proceedings
 
-- The state skills fetch docket filings: `mdpuc-documents`, `njbpu-documents`, `orpuc-documents`, `ctpura-documents`.
+- The state skills fetch docket filings: `mdpuc-documents`, `njbpu-documents`, `orpuc-documents`, `ctpura-documents`,
+  `copuc-documents`.
   For other states, start at the commission's e-filing system and search by docket number.
 - Read the utility's filing, staff's position, the interveners' testimony and the commission's order, not a summary of
   the case.

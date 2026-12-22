@@ -404,6 +404,28 @@ def cmd_doctor(_: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def cmd_resolve_index(_: argparse.Namespace) -> int:
+    """Resolve a merge conflict in context/README.md by merging its table rows from both sides."""
+    import subprocess
+
+    from lib.sources import indexes
+
+    rel = indexes.GLOBAL_README.relative_to(REPO_ROOT).as_posix()
+
+    def stage(n: int) -> str:
+        out = subprocess.run(["git", "show", f":{n}:{rel}"], cwd=REPO_ROOT, capture_output=True, text=True)
+        if out.returncode != 0:
+            raise SystemExit(f"{rel} has no stage {n}: run this only while git reports a conflict in it")
+        return out.stdout
+
+    merged, warnings = indexes.resolve_conflict(stage(1), stage(2), stage(3))
+    indexes.GLOBAL_README.write_text(merged, encoding="utf-8")
+    for w in warnings:
+        print(f"warning: {w}")
+    print(f"resolved {rel}; check it, then: git add {rel}")
+    return 1 if warnings else 0
+
+
 def cmd_projects(_: argparse.Namespace) -> int:
     """Projects (report folders or memos, Zotero subcollections and source folders), and where each exists."""
     from lib.sources import projects
@@ -777,6 +799,9 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(func=cmd_status)
     sub.add_parser("doctor", help="check credentials, access and tools").set_defaults(func=cmd_doctor)
     sub.add_parser("projects", help="list projects").set_defaults(func=cmd_projects)
+    sub.add_parser("resolve-index", help="resolve a merge conflict in context/README.md row by row").set_defaults(
+        func=cmd_resolve_index
+    )
     p = sub.add_parser("find-doi", help="find and verify a document's DOI")
     p.add_argument("--title")
     p.add_argument("--path-file")

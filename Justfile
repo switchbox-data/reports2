@@ -89,6 +89,10 @@ sources-viewer-receive path_dest_dir:
 sources-pending *flags="":
     uv run python -m lib.sources.cli pending {{ flags }}
 
+# Resolve a merge conflict in context/README.md: keeps both sides' rows, then `git add context/README.md`
+sources-resolve-index:
+    uv run python -m lib.sources.cli resolve-index
+
 # Step checklist for one or more citation keys (green means done)
 sources-status +citekeys:
     uv run python -m lib.sources.cli status {{ citekeys }}

@@ -48,15 +48,19 @@ from lib.rates_analysis.rate_case_funcs import (
     load_master_bills,
     plot_bill_change_quadrants,
     plot_weighted_bill_change_hist,
+    load_tariff_json,
     segment_name,
     segment_upgrade,
 )
+from lib.rates_analysis.rate_structure_diagram import plot_rate_change_diagram, season_block_rates
+from lib.rdp import fetch_rdp_file
 
 report_vars: dict = {}
 
 _batch_config = yaml.safe_load(Path("../batch_config.yaml").read_text())
 STATE = _batch_config["STATE"]
 BATCH = _batch_config["BATCH"]
+RDP_REF = _batch_config["RDP_REF"]  # rate-design-platform commit the batch ran from
 UTILITY = _batch_config["UTILITY"]
 SCENARIO = _batch_config["BASELINE_BILL_SCENARIO"]
 FAIR_SCENARIO = _batch_config["FAIR_RATE_SCENARIO"]
@@ -221,6 +225,61 @@ rate above 600 kWh a month. It lowers every October–May delivery rate by
 `{python} f"{report_vars['fair_winter_cut_cents']:.2f}"`¢/kWh, the amount that brings the
 average gas- or oil/propane-heated home's delivery overpayment after a heat pump to zero.
 The customer charge does not change. Before the retrofit, homes stay on the posted tariff.
+
+```{python}
+#| label: fair-rate-tariffs
+#| echo: false
+#| output: false
+
+# The two rates as the batch billed them: tariff files and winter months at the batch's
+# rate-design-platform commit. Each scenario's files are <utility>_<tariff_base>.json
+# (delivery) and <utility>_<tariff_base>_supply.json (delivery plus supply).
+_RDP_CONFIG = f"rate_design/hp_rates/{STATE.lower()}/config"
+_pipeline = yaml.safe_load(fetch_rdp_file(f"{_RDP_CONFIG}/scenarios/pipeline_{UTILITY}.yaml", ref=RDP_REF))
+WINTER_MONTHS = yaml.safe_load(fetch_rdp_file(f"{_RDP_CONFIG}/periods/{UTILITY}.yaml", ref=RDP_REF))["winter_months"]
+
+
+def _season_rates(scenario: str) -> tuple[pl.DataFrame, float]:
+    stem = f"{UTILITY}_{_pipeline['scenarios'][scenario]['tariff_base']}"
+    delivery = load_tariff_json(STATE, UTILITY, stem, RDP_REF)
+    delivery_plus_supply = load_tariff_json(STATE, UTILITY, f"{stem}_supply", RDP_REF)
+    return season_block_rates(delivery, delivery_plus_supply, WINTER_MONTHS), float(delivery["fixedchargefirstmeter"])
+
+
+rates_posted, fixed_posted = _season_rates(SCENARIO)
+rates_fair, fixed_fair = _season_rates(FAIR_SCENARIO)
+
+# The fair rate moves winter delivery and nothing else, by the cut the bills show.
+_moved = (
+    rates_posted.join(rates_fair, on=["component", "season", "block"], suffix="_fair", validate="1:1")
+    .with_columns((pl.col("cents_per_kwh_fair") - pl.col("cents_per_kwh")).alias("change"))
+    .filter(pl.col("change").abs() > 1e-6)
+)
+assert _moved.select("component", "season").unique().rows() == [("delivery", "winter")]
+assert (_moved["change"] + report_vars["fair_winter_cut_cents"]).abs().max() < 1e-3
+assert fixed_posted == fixed_fair
+# The diagram's season labels below are written out as June–September and October–May.
+assert sorted(WINTER_MONTHS) == [1, 2, 3, 4, 5, 10, 11, 12]
+```
+
+```{python}
+#| label: fig-fair-rate-structure
+#| echo: false
+#| fig-cap: "PSE&G's posted residential rate and the fair seasonal rate, which lowers only the October–May delivery rate. June–September rates step up above 600 kWh a month. Each rate is the average of its season's monthly rates in 2025, before sales tax. The fixed charge (PSE&G's customer charge) is not drawn to the ¢/kWh scale."
+
+display_figure(
+    plot_rate_change_diagram(
+        rates_posted,
+        rates_fair,
+        fixed_charge_before=fixed_posted,
+        fixed_charge_after=fixed_fair,
+        before_title="PSE&G’s posted rate, 2025",
+        after_title="Fair seasonal rate",
+        summer_months="June–September",
+        winter_months="October–May",
+    )
+)
+```
 
 ```{python}
 #| label: fig-bill-change-quadrants-fair
